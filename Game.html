@@ -13,24 +13,30 @@
     #canvas-container { position: fixed; inset: 0; z-index: 1; touch-action: none; }
     canvas { display: block; width: 100%; height: 100%; }
     .glass {
-      background: rgba(13, 25, 16, 0.80);
+      background: rgba(13, 25, 16, 0.72);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1.5px solid rgba(255, 255, 255, 0.22);
     }
+    .glass-hud-trans {
+      background: rgba(10, 22, 14, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+    }
     .glass-light {
-      background: rgba(220, 245, 226, 0.94);
+      background: rgba(226, 247, 231, 0.96);
       backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
       color: #142f1f;
     }
     #toast {
-      position: fixed; top: -64px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: -68px; left: 50%; transform: translateX(-50%);
       z-index: 9999; transition: top 0.28s cubic-bezier(.34,1.56,.64,1);
       padding: 8px 18px; border-radius: 999px; font-weight: 800; font-size: 0.78rem;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.35); white-space: nowrap; pointer-events: none;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.38); white-space: nowrap; pointer-events: none;
     }
-    #toast.show { top: 56px; }
+    #toast.show { top: 20px; }
     .aim-track {
       position: relative; height: 22px; border-radius: 999px; overflow: hidden;
       background: linear-gradient(90deg, #dc2626 0%, #f59e0b 28%, #22c55e 44%, #10b981 56%, #f59e0b 72%, #dc2626 100%);
@@ -40,34 +46,104 @@
       position: absolute; top: -2px; bottom: -2px; width: 10px; border-radius: 999px;
       background: #ffffff; box-shadow: 0 0 12px #fff; transform: translateX(-50%);
     }
+    /* Wrong answer shake animation */
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .btn-wrong {
+      background: linear-gradient(135deg, #ef4444, #b91c1c) !important;
+      border-color: #fca5a5 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.75) !important;
+      animation: shakeWrong 0.42s ease-in-out;
+    }
+    /* Left-side collapsible HUD drawer */
+    #left-hud-panel {
+      transform-origin: left center;
+      transition: transform 0.28s cubic-bezier(.34,1.56,.64,1), opacity 0.24s ease, max-height 0.3s ease;
+    }
+    #left-hud-panel.hud-collapsed {
+      opacity: 0;
+      transform: translateX(-18px) scale(0.85);
+      pointer-events: none;
+      max-height: 0;
+      padding: 0;
+      border-width: 0;
+      overflow: hidden;
+    }
+    #left-hud-panel.hud-open {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      max-height: 82vh;
+    }
+    /* Custom scrollbar for level grid */
+    .level-scroll::-webkit-scrollbar { width: 6px; }
+    .level-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.08); border-radius: 999px; }
+    .level-scroll::-webkit-scrollbar-thumb { background: rgba(16,185,129,0.55); border-radius: 999px; }
   </style>
 </head>
 <body>
   <div id="canvas-container"></div>
   <div id="toast" class="glass text-amber-300">Ready</div>
 
-  <!-- TOP HUD -->
-  <div class="fixed top-0 left-0 right-0 z-20 p-2.5 flex items-center justify-between gap-2 pointer-events-none">
-    <div class="flex items-center gap-1.5 pointer-events-auto">
-      <div class="glass px-3 py-1.5 rounded-full text-white text-xs font-extrabold flex items-center gap-1.5">
-        <span class="text-amber-300">LVL</span> <span id="hud-lvl">1</span>/30
+  <!-- LEFT CENTER COLLAPSIBLE HUD (DOT + EXPANDABLE VERTICAL DRAWER) -->
+  <div class="fixed left-1.5 top-1/2 -translate-y-1/2 z-30 flex items-center gap-1.5 pointer-events-none">
+    <!-- Small Toggle Dot attached to left edge -->
+    <button id="btn-hud-dot" type="button"
+      class="pointer-events-auto glass-hud-trans w-7 h-7 rounded-full flex items-center justify-center shadow-lg active:scale-90 transition"
+      title="Menu / HUD">
+      <span id="hud-dot-core" class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fde047] transition"></span>
+    </button>
+
+    <!-- Collapsible Semi-Transparent Vertical Panel -->
+    <div id="left-hud-panel" class="hud-collapsed glass-hud-trans rounded-2xl p-2 flex flex-col gap-1.5 text-white shadow-2xl min-w-[116px]">
+      <div class="flex items-center justify-between px-2 py-1 rounded-xl bg-white/10 text-[11px] font-extrabold">
+        <span class="text-amber-300">LVL</span>
+        <span><span id="hud-lvl">1</span>/30</span>
       </div>
-      <div class="glass px-3 py-1.5 rounded-full text-white text-xs font-extrabold flex items-center gap-1">
-        <span>💀</span> <span id="hud-left">10</span>
+      <div class="flex items-center justify-between px-2 py-1 rounded-xl bg-white/10 text-[11px] font-extrabold">
+        <span>💀</span>
+        <span id="hud-left">10</span>
       </div>
-      <div class="glass px-3 py-1.5 rounded-full text-white text-xs font-extrabold flex items-center gap-1">
-        <span>🏰</span> <span id="hud-hp">5/5</span>
+      <div class="flex items-center justify-between px-2 py-1 rounded-xl bg-white/10 text-[11px] font-extrabold">
+        <span>🏰</span>
+        <span id="hud-hp">5/5</span>
       </div>
-    </div>
-    <div class="flex items-center gap-1.5 pointer-events-auto">
-      <button id="btn-drone" class="glass px-2.5 py-1.5 rounded-full text-sky-200 text-[11px] font-bold active:scale-95">🛸 Drone</button>
-      <button id="btn-cam" class="glass px-2.5 py-1.5 rounded-full text-emerald-200 text-[11px] font-bold active:scale-95">🎯 Chase</button>
-      <button id="btn-mute" class="glass px-2.5 py-1.5 rounded-full text-white text-xs font-bold active:scale-95">🔊</button>
+      <div class="flex items-center justify-between px-2 py-1 rounded-xl bg-white/10 text-[11px] font-extrabold">
+        <span>🔥</span>
+        <span id="hud-streak">0</span>
+      </div>
+
+      <div class="h-px bg-white/15 my-0.5"></div>
+
+      <button id="btn-levels-hud" class="w-full px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 text-[11px] font-bold flex items-center gap-1.5 active:scale-95">
+        <span>🗺️</span><span>Levels</span>
+      </button>
+      <button id="btn-drone" class="w-full px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-sky-200 text-[11px] font-bold flex items-center gap-1.5 active:scale-95">
+        <span>🛸</span><span>Drone</span>
+      </button>
+      <button id="btn-cam" class="w-full px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-200 text-[11px] font-bold flex items-center gap-1.5 active:scale-95">
+        <span>🎯</span><span id="cam-label">Chase</span>
+      </button>
+      <button id="btn-mute" class="w-full px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold flex items-center gap-1.5 active:scale-95">
+        <span id="mute-icon">🔊</span><span id="mute-label">Sound</span>
+      </button>
     </div>
   </div>
 
-  <!-- RIGHT SIDE ACTIVE BUFF CHIPS ONLY -->
-  <div class="fixed right-2.5 top-14 z-20 flex flex-col items-end gap-1.5 pointer-events-none" id="buff-chips"></div>
+  <!-- RIGHT SIDE: ACTIVE BUFF CHIPS + ZOOM IN / OUT CONTROLS -->
+  <div class="fixed right-2.5 top-4 z-20 flex flex-col items-end gap-2 pointer-events-none">
+    <div class="flex flex-col items-end gap-1.5" id="buff-chips"></div>
+    <div class="flex flex-col gap-1.5 pointer-events-auto mt-1">
+      <button id="btn-zoom-in" class="glass w-9 h-9 rounded-full text-white text-lg font-black flex items-center justify-center shadow-lg active:scale-90 transition" title="Zoom In">+</button>
+      <button id="btn-zoom-out" class="glass w-9 h-9 rounded-full text-white text-lg font-black flex items-center justify-center shadow-lg active:scale-90 transition" title="Zoom Out">−</button>
+    </div>
+  </div>
 
   <!-- BOTTOM PANEL: QUIZ OR AIMING -->
   <div class="fixed bottom-0 left-0 right-0 z-20 p-2.5 flex justify-center pointer-events-none">
@@ -99,25 +175,46 @@
       <div class="text-4xl mb-2">🏹🏰</div>
       <h1 class="text-xl font-black">3D Forest Fortress</h1>
       <p class="text-xs text-slate-700 mt-2 leading-relaxed font-semibold">
-        Long Forest Path • Drone Zoom-Out • Intercept Arrow Tracking<br>
-        3D Castle के पीछे धीरे-धीरे टूटता घर • 5 दुश्मन = Castle Collapse<br>
-        <strong>3D Gift Box</strong> और <strong>3D Airdrop</strong> पर सीधे टैप करें!
+        Dark Monster Cave • Slow-Mo Castle Collapse<br>
+        Left Dot Collapsible HUD • Pinch / + − Zoom<br>
+        <strong>3D Gift Box</strong> में लेवल के हिसाब से Hard सवाल!
       </p>
       <p id="saved-info" class="text-[11px] font-extrabold text-emerald-700 mt-2"></p>
       <button id="btn-start" class="w-full mt-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-sm shadow-lg active:scale-95">
         Start / Continue
       </button>
-      <button id="btn-reset" class="w-full mt-2 py-2 rounded-xl bg-black/10 text-slate-800 font-bold text-xs active:scale-95">
-        Restart from Level 1
+      <button id="btn-view-levels" class="w-full mt-2 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold text-xs shadow-md active:scale-95 flex items-center justify-center gap-1.5">
+        <span>🗺️</span> <span>View Levels (व्यू लेवल)</span>
       </button>
     </div>
   </div>
 
-  <!-- BONUS QUESTION MODAL -->
-  <div id="bonus-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+  <!-- 30-LEVEL SELECTOR MODAL -->
+  <div id="levels-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="glass-light rounded-3xl p-5 w-full max-w-md shadow-2xl flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">🗺️ All 30 Levels</h2>
+          <p class="text-[11px] font-bold text-emerald-700" id="levels-summary">Completed: 0 / 30</p>
+        </div>
+        <button id="btn-close-levels" class="px-3 py-1.5 rounded-xl bg-black/10 hover:bg-black/20 text-slate-800 text-xs font-extrabold active:scale-95">
+          ✕ Close
+        </button>
+      </div>
+      <div class="flex items-center gap-2 text-[10px] font-bold text-slate-600 mb-3">
+        <span class="px-2 py-0.5 rounded-full bg-emerald-500 text-white">✓ Completed</span>
+        <span class="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950">▶ Current</span>
+        <span class="px-2 py-0.5 rounded-full bg-slate-300 text-slate-500">🔒 Locked</span>
+      </div>
+      <div id="levels-grid" class="level-scroll grid grid-cols-5 gap-2.5 overflow-y-auto pr-1 pb-2"></div>
+    </div>
+  </div>
+
+  <!-- BONUS QUESTION MODAL (HARD LEVEL-SCALED) -->
+  <div id="bonus-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
     <div class="glass-light rounded-3xl p-5 w-full max-w-sm text-center shadow-2xl">
-      <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-300 text-amber-950">ONE-TIME GIFT BONUS</span>
-      <div id="bonus-q" class="text-sm font-extrabold my-3"></div>
+      <span id="bonus-badge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-rose-500 text-white">HARD GIFT CHALLENGE</span>
+      <div id="bonus-q" class="text-sm font-extrabold my-3 leading-snug"></div>
       <div id="bonus-opts" class="grid grid-cols-2 gap-2"></div>
       <button onclick="closeBonusModal()" class="w-full mt-3 py-2 rounded-xl bg-black/10 text-xs font-bold">Cancel</button>
     </div>
@@ -129,107 +226,316 @@
       <div id="end-icon" class="text-4xl mb-2">💥</div>
       <h2 id="end-title" class="text-xl font-extrabold">Level Complete!</h2>
       <p id="end-sub" class="text-xs font-semibold text-slate-700 mt-2"></p>
-      <button id="end-btn" class="w-full mt-4 py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm active:scale-95">Next Level</button>
+      <div class="flex flex-col gap-2 mt-4">
+        <button id="end-btn" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm active:scale-95">Next Level</button>
+        <button id="end-levels-btn" class="w-full py-2 rounded-xl bg-black/10 text-slate-800 font-bold text-xs active:scale-95">🗺️ View Levels</button>
+      </div>
     </div>
   </div>
 
   <script>
-    // ===== SAVE =====
-    const SAVE_KEY = 'forest_fortress_3d_lvl_v3';
-    function saveLevel(lvl) {
-      try { localStorage.setItem(SAVE_KEY, String(lvl)); } catch (e) {}
+    // ===== SAVE (TinyDB / AppInventor + localStorage) =====
+    const SAVE_KEY = 'forest_fortress_3d_max_lvl_v4';
+    const COMPLETED_KEY = 'forest_fortress_3d_completed_v4';
+
+    function loadMaxUnlocked() {
       try {
-        if (window.AppInventor && window.AppInventor.setWebViewString) {
-          window.AppInventor.setWebViewString(JSON.stringify({ type: 'SAVE_LEVEL', level: lvl }));
-        }
-      } catch (e) {}
-    }
-    function loadSavedLevel() {
-      try {
-        const v = parseInt(localStorage.getItem(SAVE_KEY) || '1', 10);
+        const v = parseInt(localStorage.getItem(SAVE_KEY) || localStorage.getItem('forest_fortress_3d_lvl_v3') || '1', 10);
         return (isNaN(v) || v < 1 || v > 30) ? 1 : v;
       } catch (e) { return 1; }
     }
+    function loadCompletedList() {
+      try {
+        const raw = localStorage.getItem(COMPLETED_KEY);
+        if (raw) return new Set(JSON.parse(raw));
+      } catch (e) {}
+      const maxU = loadMaxUnlocked();
+      const s = new Set();
+      for (let i = 1; i < maxU; i++) s.add(i);
+      return s;
+    }
 
-    // ===== WEB AUDIO SFX =====
-    let audioCtx = null, muted = false;
+    let maxUnlockedLevel = loadMaxUnlocked();
+    let completedLevels = loadCompletedList();
+
+    function saveProgress(unlockedLvl, completedLvl = null) {
+      if (completedLvl !== null && completedLvl >= 1 && completedLvl <= 30) completedLevels.add(completedLvl);
+      if (unlockedLvl > maxUnlockedLevel) maxUnlockedLevel = Math.min(30, unlockedLvl);
+      try {
+        localStorage.setItem(SAVE_KEY, String(maxUnlockedLevel));
+        localStorage.setItem(COMPLETED_KEY, JSON.stringify(Array.from(completedLevels)));
+      } catch (e) {}
+      try {
+        if (window.AppInventor && window.AppInventor.setWebViewString) {
+          window.AppInventor.setWebViewString(JSON.stringify({ type: 'SAVE_LEVEL', level: maxUnlockedLevel }));
+        }
+      } catch (e) {}
+    }
+
+    // ===== 30-LEVEL SELECTOR MODAL =====
+    function renderLevelsGrid() {
+      const grid = document.getElementById('levels-grid');
+      const summary = document.getElementById('levels-summary');
+      summary.textContent = `Completed: ${completedLevels.size} / 30 • Unlocked up to Level ${maxUnlockedLevel}`;
+      grid.innerHTML = '';
+
+      for (let i = 1; i <= 30; i++) {
+        const isCompleted = completedLevels.has(i) || i < maxUnlockedLevel;
+        const isCurrent = i === maxUnlockedLevel;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'relative aspect-square rounded-2xl font-black text-sm flex flex-col items-center justify-center transition active:scale-90 border-2 ';
+
+        if (isCompleted) {
+          btn.className += 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-emerald-200 shadow-lg hover:brightness-110';
+          btn.innerHTML = `<span>${i}</span><span class="text-[9px] text-amber-200 font-extrabold">✓</span>`;
+          btn.addEventListener('click', () => { closeLevelsModal(); ensureAudio(); startLevel(i); });
+        } else if (isCurrent) {
+          btn.className += 'bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 border-white shadow-xl ring-2 ring-amber-300/70 hover:brightness-105';
+          btn.innerHTML = `<span>${i}</span><span class="text-[9px] font-black">▶</span>`;
+          btn.addEventListener('click', () => { closeLevelsModal(); ensureAudio(); startLevel(i); });
+        } else {
+          btn.className += 'bg-slate-400/35 text-slate-600/70 border-slate-400/40 opacity-50 cursor-not-allowed';
+          btn.innerHTML = `<span class="text-xs">${i}</span><span class="text-[10px]">🔒</span>`;
+          btn.addEventListener('click', () => { toast(`🔒 Level ${i} लॉक है! पहले Level ${maxUnlockedLevel} पूरा करें।`, true); });
+        }
+        grid.appendChild(btn);
+      }
+    }
+    function openLevelsModal() {
+      renderLevelsGrid();
+      document.getElementById('levels-modal').classList.remove('hidden');
+      document.getElementById('levels-modal').classList.add('flex');
+    }
+    function closeLevelsModal() {
+      document.getElementById('levels-modal').classList.add('hidden');
+      document.getElementById('levels-modal').classList.remove('flex');
+    }
+
+    // ===== SMOOTH WEB AUDIO SFX + SOFT AMBIENT BACKGROUND MUSIC =====
+    let audioCtx = null, muted = false, bgmTimer = null, bgmGain = null, bgmStarted = false;
     function ensureAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!bgmStarted) startAmbientBGM();
     }
-    function tone(freq, type, dur, vol = 0.14, to = null) {
+    function smoothTone(freq, type, dur, vol = 0.09, to = null, delay = 0) {
       if (muted || !audioCtx) return;
+      const t0 = audioCtx.currentTime + delay;
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      if (to) o.frequency.exponentialRampToValueAtTime(to, audioCtx.currentTime + dur);
-      g.gain.setValueAtTime(vol, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + dur);
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(1600, t0);
+
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t0);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.025, dur * 0.2));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+      o.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
     }
-    function noiseBurst(dur, vol = 0.22, filterFreq = 420) {
+    function smoothNoise(dur, vol = 0.12, filterFreq = 360) {
       if (muted || !audioCtx) return;
       const len = Math.floor(audioCtx.sampleRate * dur);
       const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
       const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.4);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
       const src = audioCtx.createBufferSource(); src.buffer = buf;
       const flt = audioCtx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = filterFreq;
-      const g = audioCtx.createGain(); g.gain.value = vol;
+      const g = audioCtx.createGain(); g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
       src.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
       src.start();
     }
+    function startAmbientBGM() {
+      bgmStarted = true;
+      // Gentle pentatonic forest melody loop
+      const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66];
+      let step = 0;
+      bgmTimer = setInterval(() => {
+        if (muted || !audioCtx || audioCtx.state !== 'running') return;
+        const f = notes[step % notes.length];
+        smoothTone(f * 0.5, 'sine', 1.6, 0.022);
+        if (step % 2 === 0) smoothTone(f, 'triangle', 0.9, 0.015);
+        step++;
+      }, 1150);
+    }
     const SFX = {
-      shoot: () => tone(660, 'triangle', 0.14, 0.15, 180),
-      superShoot: () => { tone(900, 'sawtooth', 0.15, 0.13, 220); setTimeout(()=>tone(740,'triangle',0.15,0.13,150), 60); },
-      hit: () => { tone(210, 'square', 0.09, 0.1, 80); noiseBurst(0.06, 0.08, 600); },
-      kill: () => tone(480, 'sine', 0.12, 0.14, 880),
-      wrong: () => tone(150, 'sawtooth', 0.22, 0.15, 70),
-      crack: () => { tone(110, 'sawtooth', 0.28, 0.22, 36); noiseBurst(0.26, 0.25, 360); },
-      collapse: () => { tone(85, 'sawtooth', 0.75, 0.28, 26); noiseBurst(0.85, 0.42, 260); setTimeout(()=>noiseBurst(0.5, 0.25, 180), 260); },
-      drop: () => { tone(540, 'sine', 0.14, 0.12, 720); setTimeout(()=>tone(820,'triangle',0.18,0.14,980), 110); },
-      levelUp: () => [440, 554, 659, 880].forEach((f,i)=>setTimeout(()=>tone(f,'triangle',0.16,0.14), i*90))
+      shoot: () => { smoothTone(520, 'triangle', 0.16, 0.09, 190); smoothNoise(0.08, 0.04, 1200); },
+      superShoot: () => { smoothTone(680, 'triangle', 0.18, 0.1, 240); smoothTone(880, 'sine', 0.22, 0.08, 320, 0.05); },
+      hit: () => { smoothTone(220, 'sine', 0.1, 0.09, 95); smoothNoise(0.06, 0.05, 500); },
+      kill: () => { smoothTone(440, 'sine', 0.14, 0.08, 660); smoothTone(660, 'triangle', 0.18, 0.07, 880, 0.07); },
+      wrong: () => { smoothTone(190, 'triangle', 0.22, 0.11, 120); smoothTone(145, 'sine', 0.26, 0.1, 90, 0.1); },
+      crack: () => { smoothTone(120, 'triangle', 0.28, 0.14, 48); smoothNoise(0.24, 0.14, 340); },
+      collapse: () => { smoothTone(92, 'triangle', 1.1, 0.18, 28); smoothNoise(1.2, 0.22, 240); setTimeout(()=>smoothNoise(0.8, 0.15, 190), 380); },
+      drop: () => { smoothTone(520, 'sine', 0.16, 0.08, 680); smoothTone(780, 'triangle', 0.22, 0.08, 980, 0.12); },
+      levelUp: () => [392, 493.88, 587.33, 783.99].forEach((f,i)=>smoothTone(f, 'triangle', 0.26, 0.09, null, i*0.09))
     };
 
-    // ===== PROGRESSIVE QUESTION BANK =====
-    const PHY_CHEM = [
+    // ===== EXPANDED NON-REPEATING QUESTION BANK =====
+    const SCIENCE_POOL = [
       { subj: 'PHYSICS', q: 'SI Unit of Force is?', opts: ['Joule', 'Newton', 'Watt', 'Pascal'], ans: 1 },
       { subj: 'PHYSICS', q: 'Speed = Distance / ___ ?', opts: ['Mass', 'Time', 'Force', 'Area'], ans: 1 },
       { subj: 'PHYSICS', q: 'Ohm’s Law: V = ?', opts: ['I / R', 'I × R', 'R / I', 'I²R'], ans: 1 },
       { subj: 'PHYSICS', q: 'SI Unit of Electric Current?', opts: ['Volt', 'Ohm', 'Ampere', 'Joule'], ans: 2 },
-      { subj: 'PHYSICS', q: 'g (gravity on Earth) ≈', opts: ['9.8 m/s²', '3.8 m/s²', '1.6 m/s²', '12 m/s²'], ans: 0 },
+      { subj: 'PHYSICS', q: 'Gravity (g) on Earth ≈', opts: ['9.8 m/s²', '3.8 m/s²', '1.6 m/s²', '12 m/s²'], ans: 0 },
+      { subj: 'PHYSICS', q: 'SI Unit of Work & Energy?', opts: ['Newton', 'Watt', 'Joule', 'Hertz'], ans: 2 },
+      { subj: 'PHYSICS', q: 'SI Unit of Power is?', opts: ['Watt', 'Joule', 'Volt', 'Tesla'], ans: 0 },
+      { subj: 'PHYSICS', q: 'SI Unit of Frequency?', opts: ['Ohm', 'Hertz', 'Kelvin', 'Lux'], ans: 1 },
+      { subj: 'PHYSICS', q: 'SI Unit of Pressure?', opts: ['Pascal', 'Newton', 'Watt', 'Ampere'], ans: 0 },
+      { subj: 'PHYSICS', q: 'Speed of light in vacuum ≈', opts: ['3×10⁸ m/s', '3×10⁵ m/s', '3×10⁶ m/s', '3×10⁴ m/s'], ans: 0 },
+      { subj: 'PHYSICS', q: 'Instrument to measure electric current?', opts: ['Voltmeter', 'Ammeter', 'Barometer', 'Hydrometer'], ans: 1 },
+      { subj: 'PHYSICS', q: 'Instrument to measure atmospheric pressure?', opts: ['Thermometer', 'Barometer', 'Odometer', 'Ammeter'], ans: 1 },
+      { subj: 'PHYSICS', q: 'Mirror used in car headlights?', opts: ['Convex', 'Concave', 'Plane', 'Prism'], ans: 1 },
+      { subj: 'PHYSICS', q: 'Unit of Electrical Resistance?', opts: ['Volt', 'Ohm', 'Watt', 'Coulomb'], ans: 1 },
+      { subj: 'PHYSICS', q: 'Which wave needs NO medium to travel?', opts: ['Sound', 'Water', 'Light', 'Seismic'], ans: 2 },
       { subj: 'CHEMISTRY', q: 'Chemical symbol of Gold?', opts: ['Ag', 'Gd', 'Au', 'Fe'], ans: 2 },
       { subj: 'CHEMISTRY', q: 'pH value of pure water?', opts: ['5', '7', '9', '2'], ans: 1 },
       { subj: 'CHEMISTRY', q: 'Atomic number of Carbon?', opts: ['6', '8', '12', '4'], ans: 0 },
       { subj: 'CHEMISTRY', q: 'Formula of Common Salt?', opts: ['HCl', 'NaOH', 'NaCl', 'CO₂'], ans: 2 },
-      { subj: 'CHEMISTRY', q: 'Lightest element is?', opts: ['Helium', 'Hydrogen', 'Oxygen', 'Lithium'], ans: 1 }
+      { subj: 'CHEMISTRY', q: 'Lightest element is?', opts: ['Helium', 'Hydrogen', 'Oxygen', 'Lithium'], ans: 1 },
+      { subj: 'CHEMISTRY', q: 'Chemical symbol of Silver?', opts: ['Si', 'Sr', 'Ag', 'Au'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'Chemical symbol of Iron?', opts: ['Ir', 'Fe', 'In', 'I'], ans: 1 },
+      { subj: 'CHEMISTRY', q: 'Most abundant gas in Earth’s air?', opts: ['Oxygen', 'CO₂', 'Nitrogen', 'Argon'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'Formula of Water?', opts: ['HO₂', 'H₂O', 'H₂O₂', 'OH'], ans: 1 },
+      { subj: 'CHEMISTRY', q: 'Liquid metal at room temperature?', opts: ['Gallium', 'Sodium', 'Mercury', 'Lead'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'Hardest natural substance?', opts: ['Iron', 'Quartz', 'Diamond', 'Gold'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'Gas used in photosynthesis?', opts: ['O₂', 'CO₂', 'N₂', 'H₂'], ans: 1 },
+      { subj: 'CHEMISTRY', q: 'pH less than 7 means?', opts: ['Acidic', 'Basic', 'Neutral', 'Salty'], ans: 0 },
+      { subj: 'CHEMISTRY', q: 'Chemical symbol of Potassium?', opts: ['P', 'Po', 'K', 'Pt'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'Which gas is called Laughing Gas?', opts: ['NO₂', 'N₂O', 'CO', 'SO₂'], ans: 1 },
+      { subj: 'BIOLOGY', q: 'Powerhouse of the cell?', opts: ['Nucleus', 'Ribosome', 'Mitochondria', 'Vacuole'], ans: 2 },
+      { subj: 'BIOLOGY', q: 'Largest organ of the human body?', opts: ['Heart', 'Liver', 'Skin', 'Brain'], ans: 2 },
+      { subj: 'BIOLOGY', q: 'Vitamin produced by sunlight?', opts: ['Vitamin A', 'Vitamin B', 'Vitamin C', 'Vitamin D'], ans: 3 },
+      { subj: 'BIOLOGY', q: 'Number of bones in an adult human?', opts: ['200', '206', '212', '196'], ans: 1 },
+      { subj: 'BIOLOGY', q: 'Red pigment in human blood?', opts: ['Chlorophyll', 'Melanin', 'Hemoglobin', 'Insulin'], ans: 2 },
+      { subj: 'BIOLOGY', q: 'Green pigment in plant leaves?', opts: ['Chlorophyll', 'Keratin', 'Carotene', 'Glucose'], ans: 0 },
+      { subj: 'BIOLOGY', q: 'Control center of the cell?', opts: ['Cytoplasm', 'Nucleus', 'Membrane', 'Lysosome'], ans: 1 },
+      { subj: 'BIOLOGY', q: 'Which blood group is Universal Donor?', opts: ['AB+', 'A+', 'O-', 'B-'], ans: 2 },
+      { subj: 'BIOLOGY', q: 'Human heart has how many chambers?', opts: ['2', '3', '4', '5'], ans: 2 },
+      { subj: 'BIOLOGY', q: 'Normal human body temperature?', opts: ['35°C', '37°C', '39°C', '40°C'], ans: 1 },
+      { subj: 'SCIENCE', q: 'Red Planet of our solar system?', opts: ['Venus', 'Jupiter', 'Mars', 'Saturn'], ans: 2 },
+      { subj: 'SCIENCE', q: 'Closest planet to the Sun?', opts: ['Mercury', 'Venus', 'Earth', 'Mars'], ans: 0 },
+      { subj: 'SCIENCE', q: 'Largest planet in solar system?', opts: ['Saturn', 'Neptune', 'Jupiter', 'Earth'], ans: 2 },
+      { subj: 'SCIENCE', q: 'Natural satellite of Earth?', opts: ['Titan', 'Phobos', 'Moon', 'Europa'], ans: 2 },
+      { subj: 'SCIENCE', q: 'Boiling point of water (at sea level)?', opts: ['90°C', '100°C', '110°C', '120°C'], ans: 1 }
     ];
+
+    const usedQuestionKeys = new Set();
     function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+
     function genMath(lvl) {
       let ans, text;
+      const mode = rand(1, 9);
       if (lvl <= 3) {
-        const a = rand(1, 7 + lvl * 2), b = rand(1, 7 + lvl);
-        ans = a + b; text = `${a} + ${b} = ?`;
+        if (mode <= 5) {
+          const a = rand(2, 9 + lvl * 2), b = rand(2, 8 + lvl * 2);
+          ans = a + b; text = `${a} + ${b} = ?`;
+        } else {
+          const a = rand(8, 18 + lvl * 3), b = rand(2, a - 1);
+          ans = a - b; text = `${a} - ${b} = ?`;
+        }
       } else if (lvl <= 8) {
-        const a = rand(10, 35), b = rand(4, 18);
-        ans = a * 2 - b; text = `(2 × ${a}) - ${b} = ?`;
+        if (mode <= 3) {
+          const a = rand(4, 14), b = rand(3, 12);
+          ans = a * b; text = `${a} × ${b} = ?`;
+        } else if (mode <= 6) {
+          const b = rand(3, 12), q = rand(3, 14);
+          ans = q; text = `${b * q} ÷ ${b} = ?`;
+        } else {
+          const a = rand(10, 35), b = rand(4, 18);
+          ans = a * 2 - b; text = `(2 × ${a}) - ${b} = ?`;
+        }
       } else if (lvl <= 16) {
-        const x = rand(3, 12), k = rand(2, 6), c = rand(4, 20);
-        ans = x; text = `${k}x + ${c} = ${k * x + c}, x = ?`;
+        if (mode <= 3) {
+          const x = rand(3, 13), k = rand(2, 6), c = rand(4, 22);
+          ans = x; text = `${k}x + ${c} = ${k * x + c}, x = ?`;
+        } else if (mode <= 6) {
+          const n = rand(4, 18);
+          ans = n; text = `√${n * n} = ?`;
+        } else {
+          const p = [10, 20, 25, 50][rand(0, 3)], val = rand(2, 12) * 20;
+          ans = (p * val) / 100; text = `${p}% of ${val} = ?`;
+        }
       } else if (lvl <= 23) {
-        const n = rand(6, 15), c = rand(5, 25);
-        ans = n * n + c; text = `${n}² + ${c} = ?`;
+        if (mode <= 5) {
+          const n = rand(6, 15), c = rand(5, 28);
+          ans = n * n + c; text = `${n}² + ${c} = ?`;
+        } else {
+          const a = rand(5, 16), b = rand(3, 11), c = rand(2, 15);
+          ans = a * b - c; text = `(${a} × ${b}) - ${c} = ?`;
+        }
       } else {
         const a = rand(4, 12), b = rand(2, 6), c = rand(3, 9);
         ans = a * b * c - (a + b); text = `(${a}×${b}×${c}) - (${a}+${b}) = ?`;
       }
+
       const s = new Set([ans]);
-      while (s.size < 4) s.add(Math.max(0, ans + rand(-8, 10)));
+      while (s.size < 4) s.add(Math.max(0, ans + rand(-9, 11)));
       const arr = Array.from(s).sort(() => Math.random() - 0.5);
       return { subj: lvl >= 15 ? 'HARD MATH' : 'MATH', q: text, opts: arr.map(String), ans: arr.indexOf(ans) };
     }
+
+    // Extra-Hard Level-Scaled Gift Question Generator (distinctly harder than normal)
+    function genHardGiftQuestion(lvl) {
+      let ans, text, label = 'HARD GIFT';
+      if (lvl <= 5) {
+        const a = rand(5, 10 + lvl), b = rand(3, 7), c = rand(4, 12);
+        ans = (a * b) + (c * 2);
+        text = `🔥 (${a} × ${b}) + (2 × ${c}) = ?`;
+        label = `HARD LVL ${lvl}`;
+      } else if (lvl <= 12) {
+        const a = rand(6, 14), b = rand(4, 10), x = rand(3, 9);
+        ans = a * b - (x * 2);
+        text = `🔥 (${a} × ${b}) − (2 × ${x}) = ?`;
+        label = `HARD LVL ${lvl}`;
+      } else if (lvl <= 20) {
+        const n = rand(7, 15), m = rand(4, 9), c = rand(10, 30);
+        ans = (n * n) - (m * m) + c;
+        text = `🔥 ${n}² − ${m}² + ${c} = ?`;
+        label = `EXPERT LVL ${lvl}`;
+      } else if (lvl <= 27) {
+        const k = rand(3, 7), x = rand(6, 15), p = rand(12, 28);
+        ans = x;
+        text = `🔥 ${k}x − ${p} = ${k * x - p}, तो x = ?`;
+        label = `MASTER LVL ${lvl}`;
+      } else {
+        const a = rand(9, 15), b = rand(5, 9), c = rand(4, 8), d = rand(15, 40);
+        ans = (a * b) + (c * c * 2) - d;
+        text = `🔥 (${a}×${b}) + (2×${c}²) − ${d} = ?`;
+        label = `EXTREME LVL ${lvl}`;
+      }
+      const s = new Set([ans]);
+      while (s.size < 4) s.add(Math.max(0, ans + rand(-14, 18)));
+      const arr = Array.from(s).sort(() => Math.random() - 0.5);
+      return { subj: label, q: text, opts: arr.map(String), ans: arr.indexOf(ans) };
+    }
+
     function pickQuestion(lvl, isSuper = false) {
-      const q = (lvl <= 2 || Math.random() < 0.65) ? genMath(lvl) : { ...PHY_CHEM[rand(0, PHY_CHEM.length - 1)] };
+      let q = null;
+      let tries = 0;
+      const useMath = (lvl <= 2 || Math.random() < 0.52);
+
+      while (!q && tries < 25) {
+        tries++;
+        if (useMath) {
+          const cand = genMath(lvl);
+          const key = `M:${cand.q}`;
+          if (!usedQuestionKeys.has(key)) { usedQuestionKeys.add(key); q = cand; }
+        } else {
+          const unused = SCIENCE_POOL.filter(item => !usedQuestionKeys.has(`S:${item.q}`));
+          if (unused.length === 0) SCIENCE_POOL.forEach(item => usedQuestionKeys.delete(`S:${item.q}`));
+          const avail = SCIENCE_POOL.filter(item => !usedQuestionKeys.has(`S:${item.q}`));
+          const chosen = avail[rand(0, avail.length - 1)];
+          usedQuestionKeys.add(`S:${chosen.q}`);
+          q = { ...chosen };
+        }
+      }
+      if (!q) q = genMath(lvl);
       q.isSuper = isSuper;
       return q;
     }
@@ -240,18 +546,20 @@
       t.style.color = isErr ? '#fca5a5' : '#fde047';
       t.classList.add('show');
       clearTimeout(window._tt);
-      window._tt = setTimeout(() => t.classList.remove('show'), 2200);
+      window._tt = setTimeout(() => t.classList.remove('show'), 2300);
     }
 
-    // ===== THREE.JS SCENE & EXTRA-LONG CURVED PATH =====
+    // ===== THREE.JS SCENE =====
     let scene, camera, renderer, clock = new THREE.Clock();
-    let orbitTarget = new THREE.Vector3(6, 2.5, 0);
-    let sph = new THREE.Spherical(34, Math.PI * 0.36, -0.25);
+    let orbitTarget = new THREE.Vector3(-12.5, 3.2, 0);
+    let sph = new THREE.Spherical(32, Math.PI * 0.37, -0.58);
     let isDragging = false, prevPt = { x: 0, y: 0 };
+    let pinchStartDist = null, pinchStartRadius = null;
+    let droneRadius = 62;
     let autoChaseCam = true, droneMode = false, trackingArrow = null;
-    const camCurrentLook = new THREE.Vector3(6, 2.5, 0);
+    const camCurrentLook = new THREE.Vector3(-12.5, 3.2, 0);
 
-    // Extra-long curved S-Path stretching far into the forest
+    // Path starts inside the dark forest cave at (84, 0, -12)
     const pathCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(84, 0.05, -12),
       new THREE.Vector3(66, 0.05,  10),
@@ -260,35 +568,42 @@
       new THREE.Vector3(12, 0.05,  -6.5),
       new THREE.Vector3(-4, 0.05,   4.2),
       new THREE.Vector3(-13, 0.05,  1.6),
-      new THREE.Vector3(-19.5, 0.05, 0)
+      new THREE.Vector3(-19.0, 0.05, 0)
     ]);
 
     let heroArcher, bowGroup, topLimb, bottomLimb, bowStringLine, bowDrawAmount = 0;
     let giftBoyObj = null, giftBoyState = 'waiting', giftBoyWalkTimer = 0;
     let giftHitMesh = null;
     let castleGroup, castleParts = [], castleCollapseTimer = 0, castleCollapsed = false, castleShake = 0;
+    let castleHpBarGroup = null, castleHpBarFill = null, castleCrackMeshes = [], castleFlags = [];
     let barrierMesh = null, barrierHP = 0;
-    let activeArrows = [], smokePuffs = [], monsters = [], dustParticles = [];
+    let activeArrows = [], smokePuffs = [], monsters = [], dyingMonsters = [], dustParticles = [];
     let airplaneGroup = null, activeDrop = null;
 
     let state = 'menu';
-    let level = loadSavedLevel();
+    let level = maxUnlockedLevel;
     let fortHP = 5, maxFortHP = 5;
     let totalSpawn = 10, spawned = 0, spawnTimer = 1;
     let currentQ = null, currentBonusQ = null, qCount = 0;
-    let doubleArrowEnd = 0, hasBarrierReady = false, bonusReady = false, bonusCooldown = 5;
+    let doubleArrowEnd = 0, bonusReady = false, bonusCooldown = 5;
     let dropCooldown = 13, giftOpenedThisLevel = false;
+    let quizLocked = false, streak = 0;
 
     let aimPos = 50, aimDir = 1, pendingArrowCount = 1, pendingSuper = false;
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
 
+    function zoomCamera(factor) {
+      if (droneMode) droneRadius = THREE.MathUtils.clamp(droneRadius * factor, 24, 115);
+      else sph.radius = THREE.MathUtils.clamp(sph.radius * factor, 8, 95);
+    }
+
     function init3D() {
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x88c999);
-      scene.fog = new THREE.FogExp2(0x7ec492, 0.0052);
+      scene.fog = new THREE.FogExp2(0x7ec492, 0.0044);
 
-      camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 450);
+      camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 450);
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -297,13 +612,13 @@
       renderer.outputEncoding = THREE.sRGBEncoding;
       document.getElementById('canvas-container').appendChild(renderer.domElement);
 
-      const hemi = new THREE.HemisphereLight(0xe6ffec, 0x2d4c2b, 0.88);
+      const hemi = new THREE.HemisphereLight(0xe6ffec, 0x2d4c2b, 0.9);
       scene.add(hemi);
-      const sun = new THREE.DirectionalLight(0xfff4d4, 1.35);
+      const sun = new THREE.DirectionalLight(0xfff4d4, 1.38);
       sun.position.set(22, 48, 30);
       sun.castShadow = true;
       sun.shadow.mapSize.set(2048, 2048);
-      const d = 75;
+      const d = 80;
       sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
       sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
       scene.add(sun);
@@ -316,22 +631,22 @@
       ground.receiveShadow = true;
       scene.add(ground);
 
-      // Long Curved Path
+      // Curved dirt path
       const pathPts = pathCurve.getPoints(140);
       const pathMat = new THREE.MeshStandardMaterial({ color: 0x6b583e, roughness: 0.95 });
       for (let i = 0; i < pathPts.length - 1; i++) {
         const a = pathPts[i], b = pathPts[i + 1];
-        const seg = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 3.6), pathMat);
+        const seg = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.08, 3.6), pathMat);
         seg.position.copy(a).lerp(b, 0.5);
         seg.lookAt(b);
         seg.receiveShadow = true;
         scene.add(seg);
       }
 
-      // Forest Trees along the long path
-      for (let x = -30; x <= 95; x += 14) {
-        createJungleTree(x, -18 - (Math.abs(x) % 5), 1.25 + (Math.abs(x) % 3) * 0.18);
-        createJungleTree(x + 4, 18 + (Math.abs(x) % 4), 1.2 + (Math.abs(x) % 3) * 0.16);
+      // Forest Trees
+      for (let x = -34; x <= 95; x += 14) {
+        createJungleTree(x, -19 - (Math.abs(x) % 5), 1.25 + (Math.abs(x) % 3) * 0.18);
+        createJungleTree(x + 4, 19 + (Math.abs(x) % 4), 1.2 + (Math.abs(x) % 3) * 0.16);
       }
 
       const pGeo = new THREE.SphereGeometry(0.07, 6, 6);
@@ -344,16 +659,18 @@
         dustParticles.push(p);
       }
 
+      buildMonsterCave();
       buildRealisticCastleAndFortress();
+
+      // Detailed Archer WITH LEGS & BOOTS standing on castle wall
       heroArcher = createDetailedArcher(0xdc2626, 0x28543c);
-      heroArcher.root.position.set(-19.6, 2.38, 0);
+      heroArcher.root.position.set(-19.5, 2.55, 0);
       scene.add(heroArcher.root);
       buildDetailedBowAndAttach(heroArcher);
 
       buildGiftBoy();
       buildAirplane();
 
-      // Pointer drag (orbit) + Direct 3D tap (Gift Box / Airdrop)
       const el = renderer.domElement;
       let downPt = { x: 0, y: 0 };
       el.addEventListener('pointerdown', (e) => {
@@ -362,7 +679,7 @@
         downPt = { x: e.clientX, y: e.clientY };
       });
       window.addEventListener('pointermove', (e) => {
-        if (!isDragging || (autoChaseCam && !droneMode && trackingArrow)) return;
+        if (!isDragging || pinchStartDist !== null || (autoChaseCam && !droneMode && trackingArrow) || castleCollapsed) return;
         const dx = e.clientX - prevPt.x, dy = e.clientY - prevPt.y;
         prevPt = { x: e.clientX, y: e.clientY };
         sph.theta -= dx * 0.0065;
@@ -373,14 +690,71 @@
         isDragging = false;
         if (moved < 9) check3DObjectClick(e.clientX, e.clientY);
       });
-      el.addEventListener('wheel', (e) => {
-        sph.radius = THREE.MathUtils.clamp(sph.radius * (e.deltaY > 0 ? 1.12 : 0.88), 5, 115);
+      el.addEventListener('wheel', (e) => { zoomCamera(e.deltaY > 0 ? 1.12 : 0.88); }, { passive: true });
+      el.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          isDragging = false;
+          pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          pinchStartRadius = droneMode ? droneRadius : sph.radius;
+        }
       }, { passive: true });
+      el.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchStartDist !== null) {
+          const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          const scale = pinchStartDist / Math.max(10, dist);
+          if (droneMode) droneRadius = THREE.MathUtils.clamp(pinchStartRadius * scale, 24, 115);
+          else sph.radius = THREE.MathUtils.clamp(pinchStartRadius * scale, 8, 95);
+        }
+      }, { passive: true });
+      el.addEventListener('touchend', () => { pinchStartDist = null; });
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
+    }
+
+    // ===== 3D MONSTER CAVE AT PATH START =====
+    function buildMonsterCave() {
+      const cave = new THREE.Group();
+      const startPt = pathCurve.getPoint(0);
+      const nextPt = pathCurve.getPoint(0.05);
+      cave.position.set(startPt.x, 0, startPt.z);
+      cave.lookAt(nextPt.x, 0, nextPt.z);
+
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.95, flatShading: true });
+      const darkRockMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.96, flatShading: true });
+      const holeMat = new THREE.MeshBasicMaterial({ color: 0x050811 });
+
+      // Big rocky mountain shell
+      const dome = new THREE.Mesh(new THREE.DodecahedronGeometry(8.5, 1), rockMat);
+      dome.scale.set(1.25, 0.95, 1.45);
+      dome.position.set(0, 3.2, -3.5);
+      dome.castShadow = true; dome.receiveShadow = true;
+      cave.add(dome);
+
+      // Left & right rocky entrance pillars
+      const pL = new THREE.Mesh(new THREE.DodecahedronGeometry(3.6, 1), darkRockMat);
+      pL.position.set(-4.2, 2.4, 2.4); pL.scale.set(0.85, 1.3, 0.9); pL.castShadow = true; cave.add(pL);
+      const pR = new THREE.Mesh(new THREE.DodecahedronGeometry(3.6, 1), darkRockMat);
+      pR.position.set(4.2, 2.4, 2.4); pR.scale.set(0.85, 1.3, 0.9); pR.castShadow = true; cave.add(pR);
+
+      // Top rocky arch overhang
+      const top = new THREE.Mesh(new THREE.DodecahedronGeometry(4.2, 1), rockMat);
+      top.position.set(0, 6.2, 1.8); top.scale.set(1.6, 0.72, 1.0); top.castShadow = true; cave.add(top);
+
+      // Pitch-black cave mouth opening
+      const mouth = new THREE.Mesh(new THREE.CircleGeometry(3.4, 16), holeMat);
+      mouth.position.set(0, 2.7, 2.8);
+      cave.add(mouth);
+
+      // Glowing red warning eyes/torches inside cave entrance
+      const glowMat = new THREE.MeshBasicMaterial({ color: 0xff5722 });
+      const tL = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), glowMat);
+      tL.position.set(-3.1, 4.4, 4.2); cave.add(tL);
+      const tR = tL.clone(); tR.position.x = 3.1; cave.add(tR);
+
+      scene.add(cave);
     }
 
     function check3DObjectClick(clientX, clientY) {
@@ -396,13 +770,8 @@
 
       const hits = raycaster.intersectObjects(targets, false);
       if (!hits.length) return;
-      const hitObj = hits[0].object;
-
-      if (hitObj === giftHitMesh) {
-        openBonusModal();
-      } else if (activeDrop && hitObj === activeDrop.hitMesh) {
-        openAirdrop();
-      }
+      if (hits[0].object === giftHitMesh) openBonusModal();
+      else if (activeDrop && hits[0].object === activeDrop.hitMesh) openAirdrop();
     }
 
     function createJungleTree(x, z, scale) {
@@ -423,80 +792,159 @@
       scene.add(tree);
     }
 
-    // Realistic 3D Castle / House behind the archer that breaks piece-by-piece
+    // ===== DETAILED 3D CASTLE =====
     function buildRealisticCastleAndFortress() {
       if (castleGroup) scene.remove(castleGroup);
       castleGroup = new THREE.Group();
       castleParts = [];
+      castleCrackMeshes = [];
+      castleFlags = [];
       castleCollapsed = false;
       castleCollapseTimer = 0;
       castleShake = 0;
 
-      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x788496, roughness: 0.85 });
-      const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 });
-      const roofMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.72 });
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.82 });
+      const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.88 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.65 });
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x5c3415, roughness: 0.88 });
+      const winGlowMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
 
-      // Front fortress wall where archer stands
-      const frontWall = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.38, 6.4), stoneMat);
-      frontWall.position.set(-20.4, 1.19, 0); frontWall.castShadow = true; frontWall.receiveShadow = true;
+      const frontWall = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.55, 7.2), stoneMat);
+      frontWall.position.set(-20.4, 1.275, 0); frontWall.castShadow = true; frontWall.receiveShadow = true;
       castleGroup.add(frontWall);
 
-      // Rear castle keep & towers (break sequentially as HP drops)
-      const partsSpec = [
-        { pos: [-24.5, 2.2, 0], size: [4.2, 4.4, 5.2], mat: stoneMat },
-        { pos: [-24.5, 5.2, 0], size: [3.2, 1.6, 3.2], mat: roofMat },
-        { pos: [-23.8, 2.8, -3.4], size: [2.2, 5.6, 2.2], mat: darkStoneMat },
-        { pos: [-23.8, 2.8,  3.4], size: [2.2, 5.6, 2.2], mat: darkStoneMat },
-        { pos: [-21.2, 1.8, -3.2], size: [2.0, 3.6, 2.0], mat: stoneMat },
-        { pos: [-21.2, 1.8,  3.2], size: [2.0, 3.6, 2.0], mat: stoneMat }
-      ];
-      partsSpec.forEach((s) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(...s.size), s.mat);
-        m.position.set(...s.pos);
-        m.castShadow = true; m.receiveShadow = true;
-        m.userData = {
-          homePos: new THREE.Vector3(...s.pos),
-          vel: new THREE.Vector3((Math.random() - 0.5) * 4, 2 + Math.random() * 3, (Math.random() - 0.5) * 5),
-          rotVel: new THREE.Vector3((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 3),
-          broken: false
-        };
-        castleGroup.add(m);
-        castleParts.push(m);
+      for (let z = -3.1; z <= 3.1; z += 1.24) {
+        const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.72), darkStoneMat);
+        merlon.position.set(-18.85, 2.88, z); merlon.castShadow = true;
+        castleGroup.add(merlon);
+      }
+
+      const gate = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.9, 2.1), woodMat);
+      gate.position.set(-18.42, 0.95, 0); castleGroup.add(gate);
+      const gateArch = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.28, 14, 1, false, 0, Math.PI), darkStoneMat);
+      gateArch.rotation.z = Math.PI / 2; gateArch.position.set(-18.4, 1.9, 0); castleGroup.add(gateArch);
+
+      [-2.1, 2.1].forEach(wz => {
+        const w = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.65, 0.5), winGlowMat);
+        w.position.set(-18.42, 1.65, wz); castleGroup.add(w);
       });
 
+      const crackMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+      const crackSpecs = [
+        { pos: [-18.46, 1.4, -1.35], rot: 0.35, h: 1.5 },
+        { pos: [-18.46, 1.2,  1.25], rot: -0.45, h: 1.6 },
+        { pos: [-18.46, 0.9, -2.5], rot: -0.28, h: 1.8 },
+        { pos: [-18.46, 1.55, 2.3], rot: 0.52, h: 1.9 }
+      ];
+      crackSpecs.forEach(cs => {
+        const cg = new THREE.Group(); cg.position.set(...cs.pos);
+        const mainLine = new THREE.Mesh(new THREE.BoxGeometry(0.12, cs.h, 0.14), crackMat);
+        mainLine.rotation.x = cs.rot; cg.add(mainLine);
+        const branch = new THREE.Mesh(new THREE.BoxGeometry(0.12, cs.h * 0.55, 0.11), crackMat);
+        branch.position.set(0, 0.2, 0.22); branch.rotation.x = -cs.rot * 1.4; cg.add(branch);
+        cg.visible = false; castleGroup.add(cg); castleCrackMeshes.push(cg);
+      });
+
+      const addPart = (mesh, homeVec) => {
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        mesh.userData = {
+          homePos: homeVec.clone(),
+          vel: new THREE.Vector3((Math.random() - 0.5) * 4.5, 2.8 + Math.random() * 3.5, (Math.random() - 0.5) * 5.5),
+          rotVel: new THREE.Vector3((Math.random() - 0.5) * 3.2, (Math.random() - 0.5) * 2.2, (Math.random() - 0.5) * 3.2),
+          broken: false
+        };
+        castleGroup.add(mesh);
+        castleParts.push(mesh);
+      };
+
+      const keep = new THREE.Mesh(new THREE.BoxGeometry(4.6, 5.2, 5.8), stoneMat);
+      keep.position.set(-24.8, 2.6, 0); addPart(keep, keep.position);
+      const keepRoof = new THREE.Mesh(new THREE.ConeGeometry(4.1, 2.6, 4), roofMat);
+      keepRoof.rotation.y = Math.PI / 4; keepRoof.position.set(-24.8, 6.5, 0); addPart(keepRoof, keepRoof.position);
+
+      [-3.8, 3.8].forEach(tz => {
+        const turret = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.6, 6.2, 12), darkStoneMat);
+        turret.position.set(-24.2, 3.1, tz); addPart(turret, turret.position);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(1.9, 2.4, 12), roofMat);
+        cone.position.set(-24.2, 7.3, tz); addPart(cone, cone.position);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.8, 6), woodMat);
+        pole.position.set(-24.2, 9.2, tz); castleGroup.add(pole);
+        const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.65), new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide }));
+        flag.position.set(-23.55, 9.6, tz); castleGroup.add(flag); castleFlags.push(flag);
+      });
+
+      castleHpBarGroup = new THREE.Group();
+      castleHpBarGroup.position.set(-21.2, 8.6, 0);
+      castleHpBarGroup.add(new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.65), new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide })));
+      castleHpBarFill = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.42), new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide }));
+      castleHpBarFill.position.z = 0.02;
+      castleHpBarGroup.add(castleHpBarFill);
+      castleGroup.add(castleHpBarGroup);
+
       scene.add(castleGroup);
+      updateCastleHealthBar3D();
+    }
+
+    function updateCastleHealthBar3D() {
+      if (!castleHpBarFill) return;
+      const ratio = Math.max(0, fortHP / maxFortHP);
+      castleHpBarFill.scale.x = Math.max(0.01, ratio);
+      castleHpBarFill.position.x = -(1 - ratio) * 2.6;
+      if (ratio > 0.6) castleHpBarFill.material.color.setHex(0x22c55e);
+      else if (ratio > 0.3) castleHpBarFill.material.color.setHex(0xf59e0b);
+      else castleHpBarFill.material.color.setHex(0xef4444);
     }
 
     function damageCastle() {
-      castleShake = 0.85;
-      // Break 1 tower/part per lost HP
+      castleShake = 0.9;
+      SFX.crack();
+      updateCastleHealthBar3D();
+
+      const hitsTaken = maxFortHP - fortHP;
+      for (let i = 0; i < Math.min(hitsTaken, castleCrackMeshes.length); i++) castleCrackMeshes[i].visible = true;
+
       const intact = castleParts.filter(p => !p.userData.broken);
       if (intact.length > 0) {
         const part = intact[intact.length - 1];
         part.userData.broken = true;
-        part.position.y -= 1.1;
-        part.rotation.z += (Math.random() > 0.5 ? 0.22 : -0.22);
+        part.position.y -= 1.05;
+        part.rotation.z += (Math.random() > 0.5 ? 0.2 : -0.2);
         for (let i = 0; i < 10; i++) spawnSmoke(part.position.clone().add(new THREE.Vector3((Math.random()-0.5)*2, Math.random()*1.5, (Math.random()-0.5)*2)), 0.35);
       }
+
       if (fortHP <= 0 && !castleCollapsed) {
         castleCollapsed = true;
         castleCollapseTimer = 0;
+        droneMode = false;
+        trackingArrow = null;
         SFX.collapse();
-        toast('🏚️ Castle Collapsed!', true);
+        toast('🏚️ Castle Collapsing (Slow-Mo)...', true);
         castleParts.forEach(p => { p.userData.broken = true; });
-        for (let i = 0; i < 28; i++) spawnSmoke(new THREE.Vector3(-23.5 + (Math.random()-0.5)*4, 1 + Math.random()*3.5, (Math.random()-0.5)*6), 0.55);
+        for (let i = 0; i < 32; i++) spawnSmoke(new THREE.Vector3(-23.5 + (Math.random()-0.5)*4, 1 + Math.random()*3.5, (Math.random()-0.5)*6), 0.55);
       }
     }
 
-    // ===== DETAILED 3D ARCHER =====
+    // ===== DETAILED 3D ARCHER (WITH LEGS & BOOTS FIXED!) =====
     function createDetailedArcher(blindfoldHex, tunicHex) {
       const root = new THREE.Group();
       const skinMat = new THREE.MeshStandardMaterial({ color: 0xebb68d, roughness: 0.58 });
       const tunicMat = new THREE.MeshStandardMaterial({ color: tunicHex, roughness: 0.78 });
       const pantsMat = new THREE.MeshStandardMaterial({ color: 0x362c28, roughness: 0.82 });
-      const bootMat = new THREE.MeshStandardMaterial({ color: 0x1d1613, roughness: 0.65 });
+      const bootMat = new THREE.MeshStandardMaterial({ color: 0x1d140e, roughness: 0.7 });
       const hairMat = new THREE.MeshStandardMaterial({ color: 0x1f140f, roughness: 0.88 });
       const blindfoldMat = new THREE.MeshStandardMaterial({ color: blindfoldHex, roughness: 0.55 });
+
+      // Legs & Boots firmly grounded at y = 0
+      [-0.18, 0.18].forEach((lz) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.095, 1.05, 12), pantsMat);
+        leg.position.set(0, 0.78, lz); leg.castShadow = true; root.add(leg);
+
+        const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.11, 0.34, 12), bootMat);
+        boot.position.set(0.03, 0.17, lz); boot.castShadow = true; root.add(boot);
+
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.16), bootMat);
+        foot.position.set(0.11, 0.06, lz); foot.castShadow = true; root.add(foot);
+      });
 
       const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.23, 0.24, 14), pantsMat);
       pelvis.position.set(0, 1.32, 0); pelvis.scale.set(0.85, 1, 1.25); root.add(pelvis);
@@ -555,7 +1003,7 @@
       heroArcher.rightElbowGroup.rotation.y = THREE.MathUtils.lerp(0.68, 1.92, pull);
     }
 
-    // ===== GIFT BOY (Direct 3D Gift Box Click) =====
+    // ===== GIFT BOY =====
     function buildGiftBoy() {
       if (giftBoyObj && giftBoyObj.root) scene.remove(giftBoyObj.root);
       const root = new THREE.Group();
@@ -584,7 +1032,6 @@
       const rib = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.16, 0.96), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
       giftGroup.add(rib);
 
-      // Invisible larger hitbox for easy mobile tap
       giftHitMesh = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.6, 1.7), new THREE.MeshBasicMaterial({ visible: false }));
       giftGroup.add(giftHitMesh);
       root.add(giftGroup);
@@ -595,7 +1042,7 @@
       giftBoyWalkTimer = 0;
     }
 
-    // ===== REALISTIC 3D AIRDROP (Parachute + Ropes + Direct 3D Tap) =====
+    // ===== AIRDROP =====
     function buildAirplane() {
       airplaneGroup = new THREE.Group();
       airplaneGroup.add(new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.7, 0.85), new THREE.MeshStandardMaterial({ color: 0xf1f5f9 })));
@@ -618,14 +1065,12 @@
       const crate = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.45 }));
       crate.castShadow = true; crateGroup.add(crate);
 
-      const chuteGroup = new THREE.Group();
-      chuteGroup.position.y = 3.2;
+      const chuteGroup = new THREE.Group(); chuteGroup.position.y = 3.2;
       const dome = new THREE.Mesh(new THREE.SphereGeometry(2.3, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: 0xfef08a, side: THREE.DoubleSide }));
       chuteGroup.add(dome);
       const ropeMat = new THREE.LineBasicMaterial({ color: 0xf8fafc });
       [-1.5, 1.5].forEach(rx => {
-        const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(rx, 0, 0), new THREE.Vector3(rx * 0.4, -2.5, 0)]);
-        chuteGroup.add(new THREE.Line(g, ropeMat));
+        chuteGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(rx, 0, 0), new THREE.Vector3(rx * 0.4, -2.5, 0)]), ropeMat));
       });
       crateGroup.add(chuteGroup);
 
@@ -645,7 +1090,7 @@
       const r = Math.random();
       if (r < 0.42) { doubleArrowEnd = Date.now() + 20000; toast('🎁 Airdrop: 2x Arrows (20s)!'); }
       else if (r < 0.78) { place3DBarrier(); }
-      else { fortHP = Math.min(maxFortHP, fortHP + 2); toast('🎁 Airdrop: +2 Castle HP!'); updateHUD(); }
+      else { fortHP = Math.min(maxFortHP, fortHP + 2); updateCastleHealthBar3D(); toast('🎁 Airdrop: +2 Castle HP!'); updateHUD(); }
       renderBuffChips();
     }
 
@@ -658,12 +1103,15 @@
       SFX.hit(); toast('🪵 3D Fence Barrier Placed!');
     }
 
-    // ===== MONSTERS / VIRUSES =====
-    function spawnMonster() {
+    // ===== MONSTERS / ENEMIES =====
+    function spawnMonster(isExtraStrong = false) {
       const r = Math.random();
       let type = 'normal', hp = 1, speed = 0.024 + level * 0.0009, scale = 0.9, color = 0x16a34a;
-      if (level >= 3 && r > 0.85) { type = 'mega'; hp = 5 + Math.floor(level / 8); speed = 0.014 + level * 0.0006; scale = 1.55; color = 0x7c3aed; }
-      else if (level >= 2 && r > 0.65) { type = 'boss'; hp = 3; speed = 0.019 + level * 0.0008; scale = 1.2; color = 0xdc2626; }
+      if (isExtraStrong || (level >= 3 && r > 0.85)) {
+        type = 'mega'; hp = 4 + Math.floor(level / 8); speed = 0.016 + level * 0.0007; scale = 1.45; color = 0x7c3aed;
+      } else if (level >= 2 && r > 0.65) {
+        type = 'boss'; hp = 3; speed = 0.019 + level * 0.0008; scale = 1.2; color = 0xdc2626;
+      }
 
       const g = new THREE.Group();
       const body = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75 * scale, 1), new THREE.MeshStandardMaterial({ color, flatShading: true }));
@@ -680,19 +1128,56 @@
 
       g.position.copy(pathCurve.getPoint(0));
       scene.add(g);
-      monsters.push({ mesh: g, hpBar, t: 0, hp, maxHp: hp, speed, type, scale, atkTimer: 0 });
+      monsters.push({ mesh: g, hpBar, t: 0, hp, maxHp: hp, speed, type, scale, atkTimer: 0, color });
     }
 
-    // ===== INTERCEPT / LEAD-PREDICTION ARROW LAUNCH =====
+    // Monster death: falls flat, breaks into chunks & sinks into the ground
+    function triggerMonsterDeath(m) {
+      const pos = m.mesh.position.clone();
+      scene.remove(m.mesh);
+
+      // Hide hp bar & fall/sink corpse
+      m.hpBar.visible = false;
+      const bodyFall = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.75 * m.scale, 1),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, flatShading: true })
+      );
+      bodyFall.position.set(pos.x, 0.7 * m.scale, pos.z);
+      bodyFall.castShadow = true;
+      scene.add(bodyFall);
+
+      const shards = [];
+      for (let i = 0; i < 6; i++) {
+        const sh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28 * m.scale, 0.28 * m.scale, 0.28 * m.scale),
+          new THREE.MeshStandardMaterial({ color: m.color, flatShading: true })
+        );
+        sh.position.set(pos.x, 0.8 * m.scale, pos.z);
+        scene.add(sh);
+        shards.push({
+          mesh: sh,
+          vel: new THREE.Vector3((Math.random() - 0.5) * 4.5, 2.5 + Math.random() * 3.0, (Math.random() - 0.5) * 4.5)
+        });
+      }
+
+      dyingMonsters.push({
+        body: bodyFall,
+        shards,
+        age: 0,
+        maxAge: 2.1,
+        fallSide: Math.random() > 0.5 ? 1 : -1
+      });
+    }
+
+    // ===== INTERCEPT ARROW LAUNCH =====
     function launchArrow(targetMonster, isSuper, accuracyFactor) {
-      const start = new THREE.Vector3(-18.5, 4.1, 0);
+      const start = new THREE.Vector3(-18.5, 4.2, 0);
       let end = new THREE.Vector3(12, 0.8, 0);
       let duration = 0.95;
 
       if (targetMonster) {
         const distNow = start.distanceTo(targetMonster.mesh.position);
         duration = THREE.MathUtils.clamp(distNow * 0.022, 0.45, 1.35);
-        // Predict exact future position of closest virus at impact time!
         const predictedT = Math.min(1.0, targetMonster.t + targetMonster.speed * duration);
         end = pathCurve.getPoint(predictedT);
         end.y = 0.85 * targetMonster.scale;
@@ -734,6 +1219,7 @@
       document.getElementById('hud-lvl').textContent = level;
       document.getElementById('hud-left').textContent = Math.max(0, monsters.length + (totalSpawn - spawned));
       document.getElementById('hud-hp').textContent = `${Math.max(0, fortHP)}/${maxFortHP}`;
+      document.getElementById('hud-streak').textContent = streak;
     }
 
     function renderBuffChips() {
@@ -743,14 +1229,15 @@
     }
 
     function startLevel(lvl) {
-      level = lvl; saveLevel(level);
+      level = lvl;
       monsters.forEach(m => scene.remove(m.mesh)); monsters = [];
+      dyingMonsters.forEach(d => { scene.remove(d.body); d.shards.forEach(s => scene.remove(s.mesh)); }); dyingMonsters = [];
       activeArrows.forEach(a => scene.remove(a.mesh)); activeArrows = [];
       trackingArrow = null;
       if (barrierMesh) { scene.remove(barrierMesh); barrierMesh = null; barrierHP = 0; }
-      spawned = 0; spawnTimer = 0.7; qCount = 0;
+      spawned = 0; spawnTimer = 0.7; qCount = 0; quizLocked = false; streak = 0;
       totalSpawn = Math.min(10 + level * 2, 36);
-      maxFortHP = 5; // 5 enemies can break the castle
+      maxFortHP = 5;
       fortHP = maxFortHP;
       buildRealisticCastleAndFortress();
       giftOpenedThisLevel = false; bonusReady = false; bonusCooldown = 4; dropCooldown = 12;
@@ -763,6 +1250,7 @@
 
     function loadNextQ() {
       qCount++;
+      quizLocked = false;
       const isSuper = (qCount % 5 === 0);
       currentQ = pickQuestion(level, isSuper);
       document.getElementById('quiz-box').classList.remove('hidden');
@@ -771,25 +1259,49 @@
       document.getElementById('q-reward').textContent = isSuper ? '5 Arrows!' : (Date.now() < doubleArrowEnd ? '2x Active!' : '1 Arrow');
       document.getElementById('q-text').textContent = currentQ.q;
       document.getElementById('q-opts').innerHTML = currentQ.opts.map((o, i) =>
-        `<button onclick="answerQ(${i})" class="py-2.5 px-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-extrabold text-xs sm:text-sm active:scale-95">${o}</button>`
+        `<button id="q-opt-${i}" onclick="answerQ(${i}, this)" class="py-2.5 px-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-extrabold text-xs sm:text-sm transition active:scale-95">${o}</button>`
       ).join('');
       state = 'quiz';
     }
 
-    function answerQ(i) {
-      if (state !== 'quiz') return;
+    function answerQ(i, btnEl) {
+      if (state !== 'quiz' || quizLocked) return;
       ensureAudio();
+
       if (i === currentQ.ans) {
+        streak++;
         pendingArrowCount = currentQ.isSuper ? 5 : (Date.now() < doubleArrowEnd ? 2 : 1);
         pendingSuper = currentQ.isSuper;
         document.getElementById('quiz-box').classList.add('hidden');
         document.getElementById('aim-box').classList.remove('hidden');
         state = 'aiming';
         aimPos = 10; aimDir = 1; bowDrawAmount = 0;
+        updateHUD();
       } else {
+        streak = 0;
+        quizLocked = true;
+        if (btnEl) btnEl.classList.add('btn-wrong');
         SFX.wrong();
-        if (Math.random() < 0.5) { spawnMonster(); toast('Wrong! +1 Virus!', true); }
-        else { monsters.forEach(m => m.speed *= 1.15); toast('Wrong! Viruses Sped Up!', true); }
+        updateHUD();
+
+        const r = Math.random();
+        if (r < 0.36 && monsters.length > 0) {
+          monsters.forEach(m => { m.speed *= 1.14; });
+          toast('❌ गलत! दुश्मनों की स्पीड बढ़ गई!', true);
+        } else if (r < 0.72 && monsters.length > 0) {
+          monsters.forEach(m => {
+            m.hp += 1; m.maxHp += 1;
+            m.scale = Math.min(2.0, m.scale * 1.07);
+            m.mesh.scale.setScalar(1.07);
+          });
+          toast('❌ गलत! दुश्मनों की पावर (+1 HP) बढ़ गई!', true);
+        } else {
+          spawnMonster(true);
+          updateHUD();
+          toast('❌ गलत! +1 ताकतवर दुश्मन गुफा से निकला!', true);
+        }
+
+        setTimeout(() => { if (state === 'quiz') loadNextQ(); }, 600);
       }
     }
 
@@ -800,7 +1312,6 @@
       if (pendingSuper) SFX.superShoot(); else SFX.shoot();
       updateBowDraw(0);
 
-      // Always target the closest virus first!
       const sorted = [...monsters].sort((a, b) => b.t - a.t);
       const closest = sorted[0] || null;
       for (let i = 0; i < pendingArrowCount; i++) {
@@ -812,7 +1323,8 @@
 
     function openBonusModal() {
       if (giftOpenedThisLevel) return;
-      currentBonusQ = pickQuestion(Math.max(1, level), false);
+      currentBonusQ = genHardGiftQuestion(level);
+      document.getElementById('bonus-badge').textContent = `${currentBonusQ.subj} • GIFT BONUS`;
       document.getElementById('bonus-q').textContent = currentBonusQ.q;
       document.getElementById('bonus-opts').innerHTML = currentBonusQ.opts.map((o, i) =>
         `<button onclick="answerBonus(${i})" class="py-2 rounded-xl bg-emerald-600/20 border border-emerald-700/30 font-extrabold text-xs">${o}</button>`
@@ -834,8 +1346,8 @@
       }
       if (i === currentBonusQ.ans) {
         SFX.levelUp();
-        if (Math.random() < 0.5) { doubleArrowEnd = Date.now() + 9000; toast('🎁 Gift: 2x Arrows (9s)!'); }
-        else { fortHP = Math.min(maxFortHP, fortHP + 1); toast('🎁 Gift: +1 Castle HP!'); updateHUD(); }
+        if (Math.random() < 0.5) { doubleArrowEnd = Date.now() + 12000; toast('🎁 Hard Gift Won: 2x Arrows (12s)!'); }
+        else { fortHP = Math.min(maxFortHP, fortHP + 2); updateCastleHealthBar3D(); toast('🎁 Hard Gift Won: +2 Castle HP!'); updateHUD(); }
       } else { SFX.wrong(); toast('Gift Box vanished!', true); }
       renderBuffChips();
     }
@@ -845,21 +1357,25 @@
       const ov = document.getElementById('end-overlay');
       const btn = document.getElementById('end-btn');
       ov.classList.remove('hidden'); ov.classList.add('flex');
+
       if (isLevelClear) {
+        saveProgress(level + 1, level);
         SFX.levelUp();
         document.getElementById('end-icon').textContent = '🏆';
         document.getElementById('end-title').textContent = `Level ${level} Complete!`;
-        document.getElementById('end-sub').textContent = `Saved! Ready for Level ${level + 1}/30.`;
+        document.getElementById('end-sub').textContent = `Saved! Unlocked Level ${level + 1}/30.`;
         btn.textContent = `Go to Level ${level + 1}`;
         btn.onclick = () => startLevel(level + 1);
       } else if (isWin) {
+        saveProgress(30, 30);
         SFX.levelUp();
         document.getElementById('end-icon').textContent = '👑';
         document.getElementById('end-title').textContent = 'All 30 Levels Cleared!';
         document.getElementById('end-sub').textContent = 'Ultimate 3D Archery Defender!';
-        btn.textContent = 'Play Again';
+        btn.textContent = 'Play Level 1 Again';
         btn.onclick = () => startLevel(1);
       } else {
+        SFX.wrong();
         document.getElementById('end-icon').textContent = '🏚️';
         document.getElementById('end-title').textContent = 'Castle Destroyed!';
         document.getElementById('end-sub').textContent = `5 enemies breached your castle at Level ${level}/30.`;
@@ -875,8 +1391,41 @@
       const elapsed = clock.getElapsedTime();
 
       dustParticles.forEach(p => { p.position.y = p.userData.baseY + Math.sin(elapsed * p.userData.speed + p.userData.offset) * 0.4; });
+      castleFlags.forEach((f, idx) => { f.rotation.y = Math.sin(elapsed * 4.5 + idx) * 0.25; });
+      if (castleHpBarGroup) castleHpBarGroup.lookAt(camera.position);
 
-      // Castle shake & collapse
+      // Dying monsters: fall flat, burst chunks, then sink underground
+      for (let i = dyingMonsters.length - 1; i >= 0; i--) {
+        const d = dyingMonsters[i];
+        d.age += dt;
+
+        // Fall over onto ground in first 0.5s
+        if (d.age < 0.5) {
+          d.body.rotation.z = THREE.MathUtils.lerp(d.body.rotation.z, d.fallSide * (Math.PI / 2), dt * 8);
+          d.body.position.y = Math.max(0.25, d.body.position.y - dt * 2.2);
+        } else {
+          // Sink gently underground
+          d.body.position.y -= dt * 0.95;
+        }
+
+        d.shards.forEach(sh => {
+          sh.vel.y -= 9.8 * dt;
+          sh.mesh.position.addScaledVector(sh.vel, dt);
+          sh.mesh.rotation.x += dt * 4;
+          sh.mesh.rotation.z += dt * 3;
+          if (sh.mesh.position.y < 0.15) {
+            sh.mesh.position.y = 0.15 - Math.max(0, d.age - 0.8) * 0.7;
+          }
+        });
+
+        if (d.age >= d.maxAge) {
+          scene.remove(d.body);
+          d.shards.forEach(sh => scene.remove(sh.mesh));
+          dyingMonsters.splice(i, 1);
+        }
+      }
+
+      // Castle shake & SLOW-MO collapse (shows end modal 3.0s after collapse starts)
       if (castleShake > 0) {
         castleShake = Math.max(0, castleShake - dt * 1.6);
         castleGroup.position.x = (Math.random() - 0.5) * castleShake * 0.4;
@@ -885,12 +1434,13 @@
       }
       if (castleCollapsed) {
         castleCollapseTimer += dt;
+        const slowDt = dt * 0.32; // cinematic slow motion!
         castleParts.forEach(p => {
           if (p.position.y > 0.45) {
-            p.position.addScaledVector(p.userData.vel, dt * 0.45);
-            p.userData.vel.y -= 9.8 * dt;
-            p.rotation.x += p.userData.rotVel.x * dt;
-            p.rotation.z += p.userData.rotVel.z * dt;
+            p.position.addScaledVector(p.userData.vel, slowDt * 0.6);
+            p.userData.vel.y -= 9.8 * slowDt;
+            p.rotation.x += p.userData.rotVel.x * slowDt;
+            p.rotation.z += p.userData.rotVel.z * slowDt;
           }
         });
       }
@@ -941,7 +1491,7 @@
 
         if (spawned < totalSpawn) {
           spawnTimer -= dt;
-          if (spawnTimer <= 0) { spawnMonster(); spawned++; spawnTimer = Math.max(1.3, 3.1 - level * 0.05); updateHUD(); }
+          if (spawnTimer <= 0) { spawnMonster(false); spawned++; spawnTimer = Math.max(1.3, 3.1 - level * 0.05); updateHUD(); }
         }
 
         for (let i = monsters.length - 1; i >= 0; i--) {
@@ -958,7 +1508,12 @@
             fortHP = Math.max(0, fortHP - 1);
             scene.remove(m.mesh); monsters.splice(i, 1); updateHUD();
             damageCastle();
-            if (fortHP <= 0) { setTimeout(() => showEnd(false, false), 950); state = 'collapsing'; return; }
+            if (fortHP <= 0) {
+              state = 'collapsing';
+              // Show Retry / View Levels exactly 3 seconds after castle collapse begins!
+              setTimeout(() => showEnd(false, false), 3000);
+              return;
+            }
           } else {
             m.mesh.position.copy(pathCurve.getPoint(m.t));
             m.hpBar.lookAt(camera.position);
@@ -984,8 +1539,14 @@
             if (a.willHit && a.target && monsters.includes(a.target)) {
               a.target.hp -= a.dmg;
               a.target.hpBar.scale.x = Math.max(0.01, a.target.hp / a.target.maxHp);
-              if (a.target.hp <= 0) { SFX.kill(); scene.remove(a.target.mesh); monsters = monsters.filter(x => x !== a.target); updateHUD(); }
-              else SFX.hit();
+              if (a.target.hp <= 0) {
+                SFX.kill();
+                triggerMonsterDeath(a.target);
+                monsters = monsters.filter(x => x !== a.target);
+                updateHUD();
+              } else {
+                SFX.hit();
+              }
             }
             activeArrows.splice(i, 1);
           }
@@ -1004,11 +1565,17 @@
         }
       }
 
-      // Camera: Drone View, Arrow Chase Cam, or Free Orbit/Zoom
-      if (droneMode) {
-        const desired = new THREE.Vector3(14, 62, 18);
+      // Camera: Auto-lock onto crumbling castle during collapse!
+      if (castleCollapsed) {
+        const angle = castleCollapseTimer * 0.35;
+        const desired = new THREE.Vector3(-22 + Math.cos(angle) * 20, 11.5, Math.sin(angle) * 18);
         camera.position.lerp(desired, 0.08);
-        camCurrentLook.lerp(new THREE.Vector3(16, 0, 0), 0.08);
+        camCurrentLook.lerp(new THREE.Vector3(-22.5, 3.2, 0), 0.1);
+        camera.lookAt(camCurrentLook);
+      } else if (droneMode) {
+        const desired = new THREE.Vector3(12, droneRadius, droneRadius * 0.3);
+        camera.position.lerp(desired, 0.08);
+        camCurrentLook.lerp(new THREE.Vector3(10, 0, 0), 0.08);
         camera.lookAt(camCurrentLook);
       } else if (autoChaseCam && trackingArrow) {
         const ap = trackingArrow.mesh.position;
@@ -1026,24 +1593,46 @@
     }
 
     // ===== UI BINDINGS =====
+    const hudPanel = document.getElementById('left-hud-panel');
+    const hudDotCore = document.getElementById('hud-dot-core');
+    document.getElementById('btn-hud-dot').addEventListener('click', () => {
+      const isOpen = hudPanel.classList.contains('hud-open');
+      hudPanel.classList.toggle('hud-open', !isOpen);
+      hudPanel.classList.toggle('hud-collapsed', isOpen);
+      hudDotCore.classList.toggle('bg-amber-300', isOpen);
+      hudDotCore.classList.toggle('bg-emerald-400', !isOpen);
+    });
+
     document.getElementById('btn-fire').addEventListener('click', fireFromAim);
-    document.getElementById('btn-start').addEventListener('click', () => { ensureAudio(); startLevel(loadSavedLevel()); });
-    document.getElementById('btn-reset').addEventListener('click', () => { ensureAudio(); startLevel(1); });
+    document.getElementById('btn-start').addEventListener('click', () => { ensureAudio(); startLevel(maxUnlockedLevel); });
+    document.getElementById('btn-view-levels').addEventListener('click', () => { ensureAudio(); openLevelsModal(); });
+    document.getElementById('btn-levels-hud').addEventListener('click', () => { ensureAudio(); openLevelsModal(); });
+    document.getElementById('btn-close-levels').addEventListener('click', closeLevelsModal);
+    document.getElementById('end-levels-btn').addEventListener('click', () => {
+      document.getElementById('end-overlay').classList.add('hidden');
+      openLevelsModal();
+    });
+    document.getElementById('btn-zoom-in').addEventListener('click', () => zoomCamera(0.82));
+    document.getElementById('btn-zoom-out').addEventListener('click', () => zoomCamera(1.22));
+
     document.getElementById('btn-mute').addEventListener('click', () => {
-      muted = !muted; document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
+      muted = !muted;
+      document.getElementById('mute-icon').textContent = muted ? '🔇' : '🔊';
+      document.getElementById('mute-label').textContent = muted ? 'Muted' : 'Sound';
     });
     document.getElementById('btn-drone').addEventListener('click', () => {
       droneMode = !droneMode;
       document.getElementById('btn-drone').classList.toggle('text-amber-300', droneMode);
-      toast(droneMode ? '🛸 Drone Shot ON (Zoom with scroll/pinch)' : '🛸 Drone Shot OFF');
+      toast(droneMode ? '🛸 Drone Shot ON (Use + / − or Pinch)' : '🛸 Drone Shot OFF');
     });
     document.getElementById('btn-cam').addEventListener('click', () => {
       droneMode = false; autoChaseCam = !autoChaseCam;
-      document.getElementById('btn-cam').textContent = autoChaseCam ? '🎯 Chase' : '🎥 Free';
+      document.getElementById('cam-label').textContent = autoChaseCam ? 'Chase' : 'Free';
     });
 
-    const savedLvl = loadSavedLevel();
-    document.getElementById('saved-info').textContent = savedLvl > 1 ? `Saved Progress: Level ${savedLvl}` : '';
+    document.getElementById('saved-info').textContent = maxUnlockedLevel > 1
+      ? `Saved Progress: Level ${maxUnlockedLevel}/30 (${completedLevels.size} completed)`
+      : 'Start your 30-level adventure!';
 
     init3D();
     animate();
