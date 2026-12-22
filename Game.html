@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D Forest Fortress - Arrow Defense</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #142819; }
+    #canvas-container { position: fixed; inset: 0; z-index: 1; touch-action: none; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .glass {
+      background: rgba(13, 25, 16, 0.80);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+    }
+    .glass-light {
+      background: rgba(220, 245, 226, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      color: #142f1f;
+    }
+    #toast {
+      position: fixed; top: -64px; left: 50%; transform: translateX(-50%);
+      z-index: 9999; transition: top 0.28s cubic-bezier(.34,1.56,.64,1);
+      padding: 8px 18px; border-radius: 999px; font-weight: 800; font-size: 0.78rem;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.35); white-space: nowrap; pointer-events: none;
+    }
+    #toast.show { top: 56px; }
+    .aim-track {
+      position: relative; height: 22px; border-radius: 999px; overflow: hidden;
+      background: linear-gradient(90deg, #dc2626 0%, #f59e0b 28%, #22c55e 44%, #10b981 56%, #f59e0b 72%, #dc2626 100%);
+      border: 2px solid rgba(255,255,255,0.85);
+    }
+    .aim-cursor {
+      position: absolute; top: -2px; bottom: -2px; width: 10px; border-radius: 999px;
+      background: #ffffff; box-shadow: 0 0 12px #fff; transform: translateX(-50%);
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="toast" class="glass text-amber-300">Ready</div>
+
+  <!-- TOP HUD -->
+  <div class="fixed top-0 left-0 right-0 z-20 p-2.5 flex items-center justify-between gap-2 pointer-events-none">
+    <div class="flex items-center gap-1.5 pointer-events-auto">
+      <div class="glass px-3 py-1.5 rounded-full text-white text-xs font-extrabold flex items-center gap-1.5">
+        <span class="text-amber-300">LVL</span> <span id="hud-lvl">1</span>/30
+      </div>
+      <div class="glass px-3 py-1.5 rounded-full text-white text-xs font-extrabold flex items-center gap-1">
+        <span>💀</span> <span id="hud-left">10</span>
+      </div>
+      <div class="glass px-3 py-1.5 rounded-full text-white text-xs font-extrabold flex items-center gap-1">
+        <span>🏰</span> <span id="hud-hp">5/5</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 pointer-events-auto">
+      <button id="btn-drone" class="glass px-2.5 py-1.5 rounded-full text-sky-200 text-[11px] font-bold active:scale-95">🛸 Drone</button>
+      <button id="btn-cam" class="glass px-2.5 py-1.5 rounded-full text-emerald-200 text-[11px] font-bold active:scale-95">🎯 Chase</button>
+      <button id="btn-mute" class="glass px-2.5 py-1.5 rounded-full text-white text-xs font-bold active:scale-95">🔊</button>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDE ACTIVE BUFF CHIPS ONLY -->
+  <div class="fixed right-2.5 top-14 z-20 flex flex-col items-end gap-1.5 pointer-events-none" id="buff-chips"></div>
+
+  <!-- BOTTOM PANEL: QUIZ OR AIMING -->
+  <div class="fixed bottom-0 left-0 right-0 z-20 p-2.5 flex justify-center pointer-events-none">
+    <div class="w-full max-w-md glass rounded-3xl p-3 text-white shadow-2xl pointer-events-auto" id="bottom-panel">
+      <div id="quiz-box">
+        <div class="flex items-center justify-between mb-1.5">
+          <span id="q-badge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/30 border border-emerald-300/50 text-emerald-200">MATH</span>
+          <span id="q-reward" class="text-[11px] font-extrabold text-amber-300">1 Arrow</span>
+        </div>
+        <div id="q-text" class="text-sm sm:text-base font-extrabold mb-2 leading-snug">Loading...</div>
+        <div id="q-opts" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <div id="aim-box" class="hidden text-center">
+        <div class="text-xs font-extrabold text-amber-300 mb-1.5">🎯 बीच (Green) में आते ही TAP करो!</div>
+        <div class="aim-track mb-2.5" id="aim-track">
+          <div class="aim-cursor" id="aim-cursor" style="left: 50%;"></div>
+        </div>
+        <button id="btn-fire" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg active:scale-95">
+          🏹 SHOOT ARROW!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- START OVERLAY -->
+  <div id="start-overlay" class="fixed inset-0 z-40 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4">
+    <div class="glass-light rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl">
+      <div class="text-4xl mb-2">🏹🏰</div>
+      <h1 class="text-xl font-black">3D Forest Fortress</h1>
+      <p class="text-xs text-slate-700 mt-2 leading-relaxed font-semibold">
+        Long Forest Path • Drone Zoom-Out • Intercept Arrow Tracking<br>
+        3D Castle के पीछे धीरे-धीरे टूटता घर • 5 दुश्मन = Castle Collapse<br>
+        <strong>3D Gift Box</strong> और <strong>3D Airdrop</strong> पर सीधे टैप करें!
+      </p>
+      <p id="saved-info" class="text-[11px] font-extrabold text-emerald-700 mt-2"></p>
+      <button id="btn-start" class="w-full mt-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-sm shadow-lg active:scale-95">
+        Start / Continue
+      </button>
+      <button id="btn-reset" class="w-full mt-2 py-2 rounded-xl bg-black/10 text-slate-800 font-bold text-xs active:scale-95">
+        Restart from Level 1
+      </button>
+    </div>
+  </div>
+
+  <!-- BONUS QUESTION MODAL -->
+  <div id="bonus-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+    <div class="glass-light rounded-3xl p-5 w-full max-w-sm text-center shadow-2xl">
+      <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-300 text-amber-950">ONE-TIME GIFT BONUS</span>
+      <div id="bonus-q" class="text-sm font-extrabold my-3"></div>
+      <div id="bonus-opts" class="grid grid-cols-2 gap-2"></div>
+      <button onclick="closeBonusModal()" class="w-full mt-3 py-2 rounded-xl bg-black/10 text-xs font-bold">Cancel</button>
+    </div>
+  </div>
+
+  <!-- LEVEL TRANSITION / GAME OVER -->
+  <div id="end-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
+    <div class="glass-light rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl">
+      <div id="end-icon" class="text-4xl mb-2">💥</div>
+      <h2 id="end-title" class="text-xl font-extrabold">Level Complete!</h2>
+      <p id="end-sub" class="text-xs font-semibold text-slate-700 mt-2"></p>
+      <button id="end-btn" class="w-full mt-4 py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm active:scale-95">Next Level</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== SAVE =====
+    const SAVE_KEY = 'forest_fortress_3d_lvl_v3';
+    function saveLevel(lvl) {
+      try { localStorage.setItem(SAVE_KEY, String(lvl)); } catch (e) {}
+      try {
+        if (window.AppInventor && window.AppInventor.setWebViewString) {
+          window.AppInventor.setWebViewString(JSON.stringify({ type: 'SAVE_LEVEL', level: lvl }));
+        }
+      } catch (e) {}
+    }
+    function loadSavedLevel() {
+      try {
+        const v = parseInt(localStorage.getItem(SAVE_KEY) || '1', 10);
+        return (isNaN(v) || v < 1 || v > 30) ? 1 : v;
+      } catch (e) { return 1; }
+    }
+
+    // ===== WEB AUDIO SFX =====
+    let audioCtx = null, muted = false;
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function tone(freq, type, dur, vol = 0.14, to = null) {
+      if (muted || !audioCtx) return;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, audioCtx.currentTime + dur);
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    }
+    function noiseBurst(dur, vol = 0.22, filterFreq = 420) {
+      if (muted || !audioCtx) return;
+      const len = Math.floor(audioCtx.sampleRate * dur);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.4);
+      const src = audioCtx.createBufferSource(); src.buffer = buf;
+      const flt = audioCtx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = filterFreq;
+      const g = audioCtx.createGain(); g.gain.value = vol;
+      src.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+      src.start();
+    }
+    const SFX = {
+      shoot: () => tone(660, 'triangle', 0.14, 0.15, 180),
+      superShoot: () => { tone(900, 'sawtooth', 0.15, 0.13, 220); setTimeout(()=>tone(740,'triangle',0.15,0.13,150), 60); },
+      hit: () => { tone(210, 'square', 0.09, 0.1, 80); noiseBurst(0.06, 0.08, 600); },
+      kill: () => tone(480, 'sine', 0.12, 0.14, 880),
+      wrong: () => tone(150, 'sawtooth', 0.22, 0.15, 70),
+      crack: () => { tone(110, 'sawtooth', 0.28, 0.22, 36); noiseBurst(0.26, 0.25, 360); },
+      collapse: () => { tone(85, 'sawtooth', 0.75, 0.28, 26); noiseBurst(0.85, 0.42, 260); setTimeout(()=>noiseBurst(0.5, 0.25, 180), 260); },
+      drop: () => { tone(540, 'sine', 0.14, 0.12, 720); setTimeout(()=>tone(820,'triangle',0.18,0.14,980), 110); },
+      levelUp: () => [440, 554, 659, 880].forEach((f,i)=>setTimeout(()=>tone(f,'triangle',0.16,0.14), i*90))
+    };
+
+    // ===== PROGRESSIVE QUESTION BANK =====
+    const PHY_CHEM = [
+      { subj: 'PHYSICS', q: 'SI Unit of Force is?', opts: ['Joule', 'Newton', 'Watt', 'Pascal'], ans: 1 },
+      { subj: 'PHYSICS', q: 'Speed = Distance / ___ ?', opts: ['Mass', 'Time', 'Force', 'Area'], ans: 1 },
+      { subj: 'PHYSICS', q: 'Ohm’s Law: V = ?', opts: ['I / R', 'I × R', 'R / I', 'I²R'], ans: 1 },
+      { subj: 'PHYSICS', q: 'SI Unit of Electric Current?', opts: ['Volt', 'Ohm', 'Ampere', 'Joule'], ans: 2 },
+      { subj: 'PHYSICS', q: 'g (gravity on Earth) ≈', opts: ['9.8 m/s²', '3.8 m/s²', '1.6 m/s²', '12 m/s²'], ans: 0 },
+      { subj: 'CHEMISTRY', q: 'Chemical symbol of Gold?', opts: ['Ag', 'Gd', 'Au', 'Fe'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'pH value of pure water?', opts: ['5', '7', '9', '2'], ans: 1 },
+      { subj: 'CHEMISTRY', q: 'Atomic number of Carbon?', opts: ['6', '8', '12', '4'], ans: 0 },
+      { subj: 'CHEMISTRY', q: 'Formula of Common Salt?', opts: ['HCl', 'NaOH', 'NaCl', 'CO₂'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'Lightest element is?', opts: ['Helium', 'Hydrogen', 'Oxygen', 'Lithium'], ans: 1 }
+    ];
+    function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+    function genMath(lvl) {
+      let ans, text;
+      if (lvl <= 3) {
+        const a = rand(1, 7 + lvl * 2), b = rand(1, 7 + lvl);
+        ans = a + b; text = `${a} + ${b} = ?`;
+      } else if (lvl <= 8) {
+        const a = rand(10, 35), b = rand(4, 18);
+        ans = a * 2 - b; text = `(2 × ${a}) - ${b} = ?`;
+      } else if (lvl <= 16) {
+        const x = rand(3, 12), k = rand(2, 6), c = rand(4, 20);
+        ans = x; text = `${k}x + ${c} = ${k * x + c}, x = ?`;
+      } else if (lvl <= 23) {
+        const n = rand(6, 15), c = rand(5, 25);
+        ans = n * n + c; text = `${n}² + ${c} = ?`;
+      } else {
+        const a = rand(4, 12), b = rand(2, 6), c = rand(3, 9);
+        ans = a * b * c - (a + b); text = `(${a}×${b}×${c}) - (${a}+${b}) = ?`;
+      }
+      const s = new Set([ans]);
+      while (s.size < 4) s.add(Math.max(0, ans + rand(-8, 10)));
+      const arr = Array.from(s).sort(() => Math.random() - 0.5);
+      return { subj: lvl >= 15 ? 'HARD MATH' : 'MATH', q: text, opts: arr.map(String), ans: arr.indexOf(ans) };
+    }
+    function pickQuestion(lvl, isSuper = false) {
+      const q = (lvl <= 2 || Math.random() < 0.65) ? genMath(lvl) : { ...PHY_CHEM[rand(0, PHY_CHEM.length - 1)] };
+      q.isSuper = isSuper;
+      return q;
+    }
+
+    function toast(msg, isErr = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.color = isErr ? '#fca5a5' : '#fde047';
+      t.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // ===== THREE.JS SCENE & EXTRA-LONG CURVED PATH =====
+    let scene, camera, renderer, clock = new THREE.Clock();
+    let orbitTarget = new THREE.Vector3(6, 2.5, 0);
+    let sph = new THREE.Spherical(34, Math.PI * 0.36, -0.25);
+    let isDragging = false, prevPt = { x: 0, y: 0 };
+    let autoChaseCam = true, droneMode = false, trackingArrow = null;
+    const camCurrentLook = new THREE.Vector3(6, 2.5, 0);
+
+    // Extra-long curved S-Path stretching far into the forest
+    const pathCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(84, 0.05, -12),
+      new THREE.Vector3(66, 0.05,  10),
+      new THREE.Vector3(48, 0.05,  -9),
+      new THREE.Vector3(30, 0.05,   8.5),
+      new THREE.Vector3(12, 0.05,  -6.5),
+      new THREE.Vector3(-4, 0.05,   4.2),
+      new THREE.Vector3(-13, 0.05,  1.6),
+      new THREE.Vector3(-19.5, 0.05, 0)
+    ]);
+
+    let heroArcher, bowGroup, topLimb, bottomLimb, bowStringLine, bowDrawAmount = 0;
+    let giftBoyObj = null, giftBoyState = 'waiting', giftBoyWalkTimer = 0;
+    let giftHitMesh = null;
+    let castleGroup, castleParts = [], castleCollapseTimer = 0, castleCollapsed = false, castleShake = 0;
+    let barrierMesh = null, barrierHP = 0;
+    let activeArrows = [], smokePuffs = [], monsters = [], dustParticles = [];
+    let airplaneGroup = null, activeDrop = null;
+
+    let state = 'menu';
+    let level = loadSavedLevel();
+    let fortHP = 5, maxFortHP = 5;
+    let totalSpawn = 10, spawned = 0, spawnTimer = 1;
+    let currentQ = null, currentBonusQ = null, qCount = 0;
+    let doubleArrowEnd = 0, hasBarrierReady = false, bonusReady = false, bonusCooldown = 5;
+    let dropCooldown = 13, giftOpenedThisLevel = false;
+
+    let aimPos = 50, aimDir = 1, pendingArrowCount = 1, pendingSuper = false;
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    function init3D() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x88c999);
+      scene.fog = new THREE.FogExp2(0x7ec492, 0.0052);
+
+      camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 450);
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+      const hemi = new THREE.HemisphereLight(0xe6ffec, 0x2d4c2b, 0.88);
+      scene.add(hemi);
+      const sun = new THREE.DirectionalLight(0xfff4d4, 1.35);
+      sun.position.set(22, 48, 30);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      const d = 75;
+      sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
+      sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+      scene.add(sun);
+
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(420, 420, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0x3b7a3e, roughness: 0.92, metalness: 0.04 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      // Long Curved Path
+      const pathPts = pathCurve.getPoints(140);
+      const pathMat = new THREE.MeshStandardMaterial({ color: 0x6b583e, roughness: 0.95 });
+      for (let i = 0; i < pathPts.length - 1; i++) {
+        const a = pathPts[i], b = pathPts[i + 1];
+        const seg = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 3.6), pathMat);
+        seg.position.copy(a).lerp(b, 0.5);
+        seg.lookAt(b);
+        seg.receiveShadow = true;
+        scene.add(seg);
+      }
+
+      // Forest Trees along the long path
+      for (let x = -30; x <= 95; x += 14) {
+        createJungleTree(x, -18 - (Math.abs(x) % 5), 1.25 + (Math.abs(x) % 3) * 0.18);
+        createJungleTree(x + 4, 18 + (Math.abs(x) % 4), 1.2 + (Math.abs(x) % 3) * 0.16);
+      }
+
+      const pGeo = new THREE.SphereGeometry(0.07, 6, 6);
+      const pMat = new THREE.MeshBasicMaterial({ color: 0xfff59d, transparent: true, opacity: 0.65 });
+      for (let i = 0; i < 45; i++) {
+        const p = new THREE.Mesh(pGeo, pMat);
+        p.position.set(-20 + Math.random() * 115, 1 + Math.random() * 10, (Math.random() - 0.5) * 40);
+        p.userData = { baseY: p.position.y, speed: 0.6 + Math.random(), offset: Math.random() * Math.PI * 2 };
+        scene.add(p);
+        dustParticles.push(p);
+      }
+
+      buildRealisticCastleAndFortress();
+      heroArcher = createDetailedArcher(0xdc2626, 0x28543c);
+      heroArcher.root.position.set(-19.6, 2.38, 0);
+      scene.add(heroArcher.root);
+      buildDetailedBowAndAttach(heroArcher);
+
+      buildGiftBoy();
+      buildAirplane();
+
+      // Pointer drag (orbit) + Direct 3D tap (Gift Box / Airdrop)
+      const el = renderer.domElement;
+      let downPt = { x: 0, y: 0 };
+      el.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        prevPt = { x: e.clientX, y: e.clientY };
+        downPt = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging || (autoChaseCam && !droneMode && trackingArrow)) return;
+        const dx = e.clientX - prevPt.x, dy = e.clientY - prevPt.y;
+        prevPt = { x: e.clientX, y: e.clientY };
+        sph.theta -= dx * 0.0065;
+        sph.phi = THREE.MathUtils.clamp(sph.phi - dy * 0.0065, 0.14, Math.PI / 2 - 0.05);
+      });
+      window.addEventListener('pointerup', (e) => {
+        const moved = Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y);
+        isDragging = false;
+        if (moved < 9) check3DObjectClick(e.clientX, e.clientY);
+      });
+      el.addEventListener('wheel', (e) => {
+        sph.radius = THREE.MathUtils.clamp(sph.radius * (e.deltaY > 0 ? 1.12 : 0.88), 5, 115);
+      }, { passive: true });
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    function check3DObjectClick(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      const targets = [];
+      if (giftHitMesh && giftBoyObj && giftBoyObj.giftGroup.visible && !giftOpenedThisLevel) targets.push(giftHitMesh);
+      if (activeDrop && activeDrop.hitMesh) targets.push(activeDrop.hitMesh);
+      if (!targets.length) return;
+
+      const hits = raycaster.intersectObjects(targets, false);
+      if (!hits.length) return;
+      const hitObj = hits[0].object;
+
+      if (hitObj === giftHitMesh) {
+        openBonusModal();
+      } else if (activeDrop && hitObj === activeDrop.hitMesh) {
+        openAirdrop();
+      }
+    }
+
+    function createJungleTree(x, z, scale) {
+      const tree = new THREE.Group();
+      tree.position.set(x, 0, z);
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32 * scale, 0.55 * scale, 4.5 * scale, 7),
+        new THREE.MeshStandardMaterial({ color: 0x5c3d28, roughness: 0.9, flatShading: true })
+      );
+      trunk.position.y = 2.25 * scale; trunk.castShadow = true; trunk.receiveShadow = true;
+      tree.add(trunk);
+      const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x245e2a, roughness: 0.8, flatShading: true });
+      const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x357a38, roughness: 0.8, flatShading: true });
+      const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.3 * scale, 1), leafMat1);
+      c1.position.set(0, 4.8 * scale, 0); c1.castShadow = true; tree.add(c1);
+      const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.7 * scale, 1), leafMat2);
+      c2.position.set(0.9 * scale, 5.8 * scale, 0.5 * scale); c2.castShadow = true; tree.add(c2);
+      scene.add(tree);
+    }
+
+    // Realistic 3D Castle / House behind the archer that breaks piece-by-piece
+    function buildRealisticCastleAndFortress() {
+      if (castleGroup) scene.remove(castleGroup);
+      castleGroup = new THREE.Group();
+      castleParts = [];
+      castleCollapsed = false;
+      castleCollapseTimer = 0;
+      castleShake = 0;
+
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x788496, roughness: 0.85 });
+      const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.72 });
+
+      // Front fortress wall where archer stands
+      const frontWall = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.38, 6.4), stoneMat);
+      frontWall.position.set(-20.4, 1.19, 0); frontWall.castShadow = true; frontWall.receiveShadow = true;
+      castleGroup.add(frontWall);
+
+      // Rear castle keep & towers (break sequentially as HP drops)
+      const partsSpec = [
+        { pos: [-24.5, 2.2, 0], size: [4.2, 4.4, 5.2], mat: stoneMat },
+        { pos: [-24.5, 5.2, 0], size: [3.2, 1.6, 3.2], mat: roofMat },
+        { pos: [-23.8, 2.8, -3.4], size: [2.2, 5.6, 2.2], mat: darkStoneMat },
+        { pos: [-23.8, 2.8,  3.4], size: [2.2, 5.6, 2.2], mat: darkStoneMat },
+        { pos: [-21.2, 1.8, -3.2], size: [2.0, 3.6, 2.0], mat: stoneMat },
+        { pos: [-21.2, 1.8,  3.2], size: [2.0, 3.6, 2.0], mat: stoneMat }
+      ];
+      partsSpec.forEach((s) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(...s.size), s.mat);
+        m.position.set(...s.pos);
+        m.castShadow = true; m.receiveShadow = true;
+        m.userData = {
+          homePos: new THREE.Vector3(...s.pos),
+          vel: new THREE.Vector3((Math.random() - 0.5) * 4, 2 + Math.random() * 3, (Math.random() - 0.5) * 5),
+          rotVel: new THREE.Vector3((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 3),
+          broken: false
+        };
+        castleGroup.add(m);
+        castleParts.push(m);
+      });
+
+      scene.add(castleGroup);
+    }
+
+    function damageCastle() {
+      castleShake = 0.85;
+      // Break 1 tower/part per lost HP
+      const intact = castleParts.filter(p => !p.userData.broken);
+      if (intact.length > 0) {
+        const part = intact[intact.length - 1];
+        part.userData.broken = true;
+        part.position.y -= 1.1;
+        part.rotation.z += (Math.random() > 0.5 ? 0.22 : -0.22);
+        for (let i = 0; i < 10; i++) spawnSmoke(part.position.clone().add(new THREE.Vector3((Math.random()-0.5)*2, Math.random()*1.5, (Math.random()-0.5)*2)), 0.35);
+      }
+      if (fortHP <= 0 && !castleCollapsed) {
+        castleCollapsed = true;
+        castleCollapseTimer = 0;
+        SFX.collapse();
+        toast('🏚️ Castle Collapsed!', true);
+        castleParts.forEach(p => { p.userData.broken = true; });
+        for (let i = 0; i < 28; i++) spawnSmoke(new THREE.Vector3(-23.5 + (Math.random()-0.5)*4, 1 + Math.random()*3.5, (Math.random()-0.5)*6), 0.55);
+      }
+    }
+
+    // ===== DETAILED 3D ARCHER =====
+    function createDetailedArcher(blindfoldHex, tunicHex) {
+      const root = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xebb68d, roughness: 0.58 });
+      const tunicMat = new THREE.MeshStandardMaterial({ color: tunicHex, roughness: 0.78 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x362c28, roughness: 0.82 });
+      const bootMat = new THREE.MeshStandardMaterial({ color: 0x1d1613, roughness: 0.65 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x1f140f, roughness: 0.88 });
+      const blindfoldMat = new THREE.MeshStandardMaterial({ color: blindfoldHex, roughness: 0.55 });
+
+      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.23, 0.24, 14), pantsMat);
+      pelvis.position.set(0, 1.32, 0); pelvis.scale.set(0.85, 1, 1.25); root.add(pelvis);
+
+      const torsoGroup = new THREE.Group(); torsoGroup.position.set(0, 1.38, 0); root.add(torsoGroup);
+      const ribcage = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.25, 0.96, 16), tunicMat);
+      ribcage.position.y = 0.48; ribcage.scale.set(0.84, 1, 1.28); ribcage.castShadow = true; torsoGroup.add(ribcage);
+
+      const headGroup = new THREE.Group(); headGroup.position.set(0.03, 1.34, 0); torsoGroup.add(headGroup);
+      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.23, 20, 20), skinMat);
+      cranium.scale.set(1.04, 1.12, 0.94); cranium.castShadow = true; headGroup.add(cranium);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.242, 18, 18, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+      hair.position.set(-0.01, 0.02, 0); headGroup.add(hair);
+      const blindfold = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.12, 22), blindfoldMat);
+      blindfold.position.set(0.01, 0.015, 0); headGroup.add(blindfold);
+
+      const leftShoulderGroup = new THREE.Group(); leftShoulderGroup.position.set(0.06, 0.88, -0.36); torsoGroup.add(leftShoulderGroup);
+      const lUA = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.078, 0.78, 12), skinMat);
+      lUA.rotation.z = -Math.PI / 2; lUA.position.set(0.39, 0, 0); leftShoulderGroup.add(lUA);
+      const bowMount = new THREE.Group(); bowMount.position.set(0.82, 0, 0); leftShoulderGroup.add(bowMount);
+
+      const rightShoulderGroup = new THREE.Group(); rightShoulderGroup.position.set(-0.04, 0.88, 0.36); torsoGroup.add(rightShoulderGroup);
+      const rUA = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.078, 0.42, 12), skinMat);
+      rUA.rotation.z = -Math.PI / 2; rUA.position.set(0.21, 0, 0); rightShoulderGroup.add(rUA);
+      const rightElbowGroup = new THREE.Group(); rightElbowGroup.position.set(0.42, 0, 0); rightShoulderGroup.add(rightElbowGroup);
+      const rFA = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.065, 0.42, 12), skinMat);
+      rFA.rotation.z = -Math.PI / 2; rFA.position.set(0.21, 0, 0); rightElbowGroup.add(rFA);
+
+      return { root, torsoGroup, headGroup, rightShoulderGroup, rightElbowGroup, bowMount };
+    }
+
+    function buildDetailedBowAndAttach(archerObj) {
+      bowGroup = new THREE.Group();
+      const bowWoodMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.5 });
+      topLimb = new THREE.Group(); topLimb.position.set(0, 0.2, 0); bowGroup.add(topLimb);
+      const tMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.036, 0.95, 10), bowWoodMat);
+      tMesh.position.set(-0.12, 0.45, 0); tMesh.rotation.z = 0.26; topLimb.add(tMesh);
+      bottomLimb = new THREE.Group(); bottomLimb.position.set(0, -0.2, 0); bowGroup.add(bottomLimb);
+      const bMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.022, 0.95, 10), bowWoodMat);
+      bMesh.position.set(-0.12, -0.45, 0); bMesh.rotation.z = -0.26; bottomLimb.add(bMesh);
+      const sGeo = new THREE.BufferGeometry();
+      sGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.24, 1.08, 0, -0.24, 0, 0, -0.24, -1.08, 0]), 3));
+      bowStringLine = new THREE.Line(sGeo, new THREE.LineBasicMaterial({ color: 0xf8fafc }));
+      bowGroup.add(bowStringLine);
+      archerObj.bowMount.add(bowGroup);
+    }
+
+    function updateBowDraw(pull) {
+      if (!bowStringLine || !heroArcher) return;
+      topLimb.rotation.z = pull * 0.16; bottomLimb.rotation.z = -pull * 0.16;
+      const tipX = -0.24 - pull * 0.12, tipY = 1.08 - pull * 0.05, nockX = -0.24 - pull * 0.78;
+      const attr = bowStringLine.geometry.attributes.position;
+      attr.setXYZ(0, tipX, tipY, 0); attr.setXYZ(1, nockX, 0, 0); attr.setXYZ(2, tipX, -tipY, 0);
+      attr.needsUpdate = true;
+      heroArcher.rightShoulderGroup.rotation.y = THREE.MathUtils.lerp(0.55, -0.58, pull);
+      heroArcher.rightElbowGroup.rotation.y = THREE.MathUtils.lerp(0.68, 1.92, pull);
+    }
+
+    // ===== GIFT BOY (Direct 3D Gift Box Click) =====
+    function buildGiftBoy() {
+      if (giftBoyObj && giftBoyObj.root) scene.remove(giftBoyObj.root);
+      const root = new THREE.Group();
+      root.position.set(-8.5, 0, 8.8);
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xebb68d, roughness: 0.6 });
+      const whiteShirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+      const darkBluePantsMat = new THREE.MeshStandardMaterial({ color: 0x0f2557, roughness: 0.78 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e1612, roughness: 0.88 });
+
+      const legGeo = new THREE.CylinderGeometry(0.135, 0.105, 1.16, 12);
+      const leftLeg = new THREE.Mesh(legGeo, darkBluePantsMat); leftLeg.position.set(-0.18, 0.60, 0); leftLeg.castShadow = true; root.add(leftLeg);
+      const rightLeg = new THREE.Mesh(legGeo, darkBluePantsMat); rightLeg.position.set(0.18, 0.60, 0); rightLeg.castShadow = true; root.add(rightLeg);
+
+      const shirt = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.94, 16), whiteShirtMat);
+      shirt.position.set(0, 1.64, 0); shirt.scale.set(1.2, 1, 0.82); shirt.castShadow = true; root.add(shirt);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 18), skinMat);
+      head.position.set(0, 2.32, 0.02); head.castShadow = true; root.add(head);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.232, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+      hair.position.set(0, 2.34, 0.01); root.add(hair);
+
+      const giftGroup = new THREE.Group();
+      giftGroup.position.set(0, 1.68, 0.75);
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.8, 0.9), new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.3, emissive: 0x854d0e, emissiveIntensity: 0.35 }));
+      box.castShadow = true; giftGroup.add(box);
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.16, 0.96), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+      giftGroup.add(rib);
+
+      // Invisible larger hitbox for easy mobile tap
+      giftHitMesh = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.6, 1.7), new THREE.MeshBasicMaterial({ visible: false }));
+      giftGroup.add(giftHitMesh);
+      root.add(giftGroup);
+
+      scene.add(root);
+      giftBoyObj = { root, leftLeg, rightLeg, giftGroup };
+      giftBoyState = 'waiting';
+      giftBoyWalkTimer = 0;
+    }
+
+    // ===== REALISTIC 3D AIRDROP (Parachute + Ropes + Direct 3D Tap) =====
+    function buildAirplane() {
+      airplaneGroup = new THREE.Group();
+      airplaneGroup.add(new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.7, 0.85), new THREE.MeshStandardMaterial({ color: 0xf1f5f9 })));
+      airplaneGroup.add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.16, 5.5), new THREE.MeshStandardMaterial({ color: 0xdc2626 })));
+      airplaneGroup.position.set(70, 22, 0);
+      airplaneGroup.visible = false;
+      scene.add(airplaneGroup);
+    }
+
+    function spawnAirdrop() {
+      if (activeDrop) return;
+      airplaneGroup.visible = true;
+      airplaneGroup.position.set(65, 22, 0);
+
+      const crateGroup = new THREE.Group();
+      const dropX = 6 + Math.random() * 14;
+      const dropZ = (Math.random() - 0.5) * 6;
+      crateGroup.position.set(dropX, 21, dropZ);
+
+      const crate = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.45 }));
+      crate.castShadow = true; crateGroup.add(crate);
+
+      const chuteGroup = new THREE.Group();
+      chuteGroup.position.y = 3.2;
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(2.3, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: 0xfef08a, side: THREE.DoubleSide }));
+      chuteGroup.add(dome);
+      const ropeMat = new THREE.LineBasicMaterial({ color: 0xf8fafc });
+      [-1.5, 1.5].forEach(rx => {
+        const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(rx, 0, 0), new THREE.Vector3(rx * 0.4, -2.5, 0)]);
+        chuteGroup.add(new THREE.Line(g, ropeMat));
+      });
+      crateGroup.add(chuteGroup);
+
+      const hitMesh = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.2, 3.2), new THREE.MeshBasicMaterial({ visible: false }));
+      crateGroup.add(hitMesh);
+
+      scene.add(crateGroup);
+      activeDrop = { group: crateGroup, chuteGroup, hitMesh, landed: false, sway: Math.random() * 6 };
+      toast('✈️ Airdrop गिर रहा है! बॉक्स पर टैप करो!');
+    }
+
+    function openAirdrop() {
+      if (!activeDrop) return;
+      SFX.drop();
+      scene.remove(activeDrop.group);
+      activeDrop = null;
+      const r = Math.random();
+      if (r < 0.42) { doubleArrowEnd = Date.now() + 20000; toast('🎁 Airdrop: 2x Arrows (20s)!'); }
+      else if (r < 0.78) { place3DBarrier(); }
+      else { fortHP = Math.min(maxFortHP, fortHP + 2); toast('🎁 Airdrop: +2 Castle HP!'); updateHUD(); }
+      renderBuffChips();
+    }
+
+    function place3DBarrier() {
+      if (barrierMesh) scene.remove(barrierMesh);
+      const pt = pathCurve.getPoint(0.76);
+      barrierMesh = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.0, 4.2), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 }));
+      barrierMesh.position.set(pt.x, 1.0, pt.z); barrierMesh.castShadow = true;
+      scene.add(barrierMesh); barrierHP = 6;
+      SFX.hit(); toast('🪵 3D Fence Barrier Placed!');
+    }
+
+    // ===== MONSTERS / VIRUSES =====
+    function spawnMonster() {
+      const r = Math.random();
+      let type = 'normal', hp = 1, speed = 0.024 + level * 0.0009, scale = 0.9, color = 0x16a34a;
+      if (level >= 3 && r > 0.85) { type = 'mega'; hp = 5 + Math.floor(level / 8); speed = 0.014 + level * 0.0006; scale = 1.55; color = 0x7c3aed; }
+      else if (level >= 2 && r > 0.65) { type = 'boss'; hp = 3; speed = 0.019 + level * 0.0008; scale = 1.2; color = 0xdc2626; }
+
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75 * scale, 1), new THREE.MeshStandardMaterial({ color, flatShading: true }));
+      body.position.y = 0.85 * scale; body.castShadow = true; g.add(body);
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      const eL = new THREE.Mesh(new THREE.BoxGeometry(0.16*scale, 0.12*scale, 0.16*scale), eyeMat);
+      eL.position.set(-0.42*scale, 1.0*scale, 0.25*scale); g.add(eL);
+      const eR = eL.clone(); eR.position.z = -0.25*scale; g.add(eR);
+
+      const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(1.3 * scale, 0.18), new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide }));
+      hpBg.position.y = 2.0 * scale; g.add(hpBg);
+      const hpBar = new THREE.Mesh(new THREE.PlaneGeometry(1.2 * scale, 0.12), new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide }));
+      hpBar.position.set(0, 2.0 * scale, 0.01); g.add(hpBar);
+
+      g.position.copy(pathCurve.getPoint(0));
+      scene.add(g);
+      monsters.push({ mesh: g, hpBar, t: 0, hp, maxHp: hp, speed, type, scale, atkTimer: 0 });
+    }
+
+    // ===== INTERCEPT / LEAD-PREDICTION ARROW LAUNCH =====
+    function launchArrow(targetMonster, isSuper, accuracyFactor) {
+      const start = new THREE.Vector3(-18.5, 4.1, 0);
+      let end = new THREE.Vector3(12, 0.8, 0);
+      let duration = 0.95;
+
+      if (targetMonster) {
+        const distNow = start.distanceTo(targetMonster.mesh.position);
+        duration = THREE.MathUtils.clamp(distNow * 0.022, 0.45, 1.35);
+        // Predict exact future position of closest virus at impact time!
+        const predictedT = Math.min(1.0, targetMonster.t + targetMonster.speed * duration);
+        end = pathCurve.getPoint(predictedT);
+        end.y = 0.85 * targetMonster.scale;
+      }
+
+      const willHit = accuracyFactor >= 0.45;
+      if (!willHit) {
+        end.z += (Math.random() > 0.5 ? 3.2 : -3.2);
+        end.x += (Math.random() - 0.5) * 3.0;
+        toast('⚠️ Aim Off! Arrow Missed!', true);
+      } else if (accuracyFactor < 0.72) {
+        end.z += (Math.random() > 0.5 ? 0.55 : -0.55);
+      }
+
+      const dist = start.distanceTo(end);
+      const arcHeight = Math.max(2.4, dist * 0.16);
+
+      const arrow = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.8, 8), new THREE.MeshStandardMaterial({ color: isSuper ? 0xfacc15 : 0xd9a05b }));
+      shaft.rotation.z = -Math.PI / 2; arrow.add(shaft);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8 }));
+      tip.rotation.z = -Math.PI / 2; tip.position.x = 0.98; arrow.add(tip);
+      arrow.position.copy(start);
+      scene.add(arrow);
+
+      const obj = { mesh: arrow, start, end, arcHeight, duration, elapsed: 0, target: targetMonster, isSuper, dmg: isSuper ? 5 : 1, willHit };
+      activeArrows.push(obj);
+      trackingArrow = obj;
+    }
+
+    function spawnSmoke(pos, scale = 0.16) {
+      const m = new THREE.Mesh(new THREE.DodecahedronGeometry(scale, 1), new THREE.MeshBasicMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.72 }));
+      m.position.copy(pos); scene.add(m);
+      smokePuffs.push({ mesh: m, age: 0, maxAge: 1.05 });
+    }
+
+    // ===== GAME FLOW =====
+    function updateHUD() {
+      document.getElementById('hud-lvl').textContent = level;
+      document.getElementById('hud-left').textContent = Math.max(0, monsters.length + (totalSpawn - spawned));
+      document.getElementById('hud-hp').textContent = `${Math.max(0, fortHP)}/${maxFortHP}`;
+    }
+
+    function renderBuffChips() {
+      const box = document.getElementById('buff-chips');
+      const rem = Math.max(0, Math.ceil((doubleArrowEnd - Date.now()) / 1000));
+      box.innerHTML = rem > 0 ? `<div class="glass px-2.5 py-1 rounded-xl text-emerald-300 text-[10px] font-extrabold">2x Arrows: ${rem}s</div>` : '';
+    }
+
+    function startLevel(lvl) {
+      level = lvl; saveLevel(level);
+      monsters.forEach(m => scene.remove(m.mesh)); monsters = [];
+      activeArrows.forEach(a => scene.remove(a.mesh)); activeArrows = [];
+      trackingArrow = null;
+      if (barrierMesh) { scene.remove(barrierMesh); barrierMesh = null; barrierHP = 0; }
+      spawned = 0; spawnTimer = 0.7; qCount = 0;
+      totalSpawn = Math.min(10 + level * 2, 36);
+      maxFortHP = 5; // 5 enemies can break the castle
+      fortHP = maxFortHP;
+      buildRealisticCastleAndFortress();
+      giftOpenedThisLevel = false; bonusReady = false; bonusCooldown = 4; dropCooldown = 12;
+      buildGiftBoy();
+      state = 'quiz';
+      document.getElementById('start-overlay').classList.add('hidden');
+      document.getElementById('end-overlay').classList.add('hidden');
+      updateHUD(); renderBuffChips(); loadNextQ();
+    }
+
+    function loadNextQ() {
+      qCount++;
+      const isSuper = (qCount % 5 === 0);
+      currentQ = pickQuestion(level, isSuper);
+      document.getElementById('quiz-box').classList.remove('hidden');
+      document.getElementById('aim-box').classList.add('hidden');
+      document.getElementById('q-badge').textContent = isSuper ? `SUPER ${currentQ.subj}` : currentQ.subj;
+      document.getElementById('q-reward').textContent = isSuper ? '5 Arrows!' : (Date.now() < doubleArrowEnd ? '2x Active!' : '1 Arrow');
+      document.getElementById('q-text').textContent = currentQ.q;
+      document.getElementById('q-opts').innerHTML = currentQ.opts.map((o, i) =>
+        `<button onclick="answerQ(${i})" class="py-2.5 px-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-extrabold text-xs sm:text-sm active:scale-95">${o}</button>`
+      ).join('');
+      state = 'quiz';
+    }
+
+    function answerQ(i) {
+      if (state !== 'quiz') return;
+      ensureAudio();
+      if (i === currentQ.ans) {
+        pendingArrowCount = currentQ.isSuper ? 5 : (Date.now() < doubleArrowEnd ? 2 : 1);
+        pendingSuper = currentQ.isSuper;
+        document.getElementById('quiz-box').classList.add('hidden');
+        document.getElementById('aim-box').classList.remove('hidden');
+        state = 'aiming';
+        aimPos = 10; aimDir = 1; bowDrawAmount = 0;
+      } else {
+        SFX.wrong();
+        if (Math.random() < 0.5) { spawnMonster(); toast('Wrong! +1 Virus!', true); }
+        else { monsters.forEach(m => m.speed *= 1.15); toast('Wrong! Viruses Sped Up!', true); }
+      }
+    }
+
+    function fireFromAim() {
+      if (state !== 'aiming') return;
+      ensureAudio();
+      const acc = 1 - (Math.abs(aimPos - 50) / 50);
+      if (pendingSuper) SFX.superShoot(); else SFX.shoot();
+      updateBowDraw(0);
+
+      // Always target the closest virus first!
+      const sorted = [...monsters].sort((a, b) => b.t - a.t);
+      const closest = sorted[0] || null;
+      for (let i = 0; i < pendingArrowCount; i++) {
+        const tgt = i === 0 ? closest : (sorted[i % Math.max(1, sorted.length)] || closest);
+        launchArrow(tgt, pendingSuper, i === 0 ? acc : Math.max(0.75, acc));
+      }
+      loadNextQ();
+    }
+
+    function openBonusModal() {
+      if (giftOpenedThisLevel) return;
+      currentBonusQ = pickQuestion(Math.max(1, level), false);
+      document.getElementById('bonus-q').textContent = currentBonusQ.q;
+      document.getElementById('bonus-opts').innerHTML = currentBonusQ.opts.map((o, i) =>
+        `<button onclick="answerBonus(${i})" class="py-2 rounded-xl bg-emerald-600/20 border border-emerald-700/30 font-extrabold text-xs">${o}</button>`
+      ).join('');
+      document.getElementById('bonus-modal').classList.remove('hidden');
+      document.getElementById('bonus-modal').classList.add('flex');
+    }
+    function closeBonusModal() {
+      document.getElementById('bonus-modal').classList.add('hidden');
+      document.getElementById('bonus-modal').classList.remove('flex');
+    }
+    function answerBonus(i) {
+      closeBonusModal();
+      giftOpenedThisLevel = true; bonusReady = false;
+      if (giftBoyObj) {
+        giftBoyObj.giftGroup.visible = false;
+        giftBoyState = 'walking_away';
+        giftBoyWalkTimer = 0;
+      }
+      if (i === currentBonusQ.ans) {
+        SFX.levelUp();
+        if (Math.random() < 0.5) { doubleArrowEnd = Date.now() + 9000; toast('🎁 Gift: 2x Arrows (9s)!'); }
+        else { fortHP = Math.min(maxFortHP, fortHP + 1); toast('🎁 Gift: +1 Castle HP!'); updateHUD(); }
+      } else { SFX.wrong(); toast('Gift Box vanished!', true); }
+      renderBuffChips();
+    }
+
+    function showEnd(isWin, isLevelClear) {
+      state = isLevelClear ? 'transition' : (isWin ? 'victory' : 'gameover');
+      const ov = document.getElementById('end-overlay');
+      const btn = document.getElementById('end-btn');
+      ov.classList.remove('hidden'); ov.classList.add('flex');
+      if (isLevelClear) {
+        SFX.levelUp();
+        document.getElementById('end-icon').textContent = '🏆';
+        document.getElementById('end-title').textContent = `Level ${level} Complete!`;
+        document.getElementById('end-sub').textContent = `Saved! Ready for Level ${level + 1}/30.`;
+        btn.textContent = `Go to Level ${level + 1}`;
+        btn.onclick = () => startLevel(level + 1);
+      } else if (isWin) {
+        SFX.levelUp();
+        document.getElementById('end-icon').textContent = '👑';
+        document.getElementById('end-title').textContent = 'All 30 Levels Cleared!';
+        document.getElementById('end-sub').textContent = 'Ultimate 3D Archery Defender!';
+        btn.textContent = 'Play Again';
+        btn.onclick = () => startLevel(1);
+      } else {
+        document.getElementById('end-icon').textContent = '🏚️';
+        document.getElementById('end-title').textContent = 'Castle Destroyed!';
+        document.getElementById('end-sub').textContent = `5 enemies breached your castle at Level ${level}/30.`;
+        btn.textContent = 'Retry Level';
+        btn.onclick = () => startLevel(level);
+      }
+    }
+
+    // ===== MAIN LOOP =====
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      dustParticles.forEach(p => { p.position.y = p.userData.baseY + Math.sin(elapsed * p.userData.speed + p.userData.offset) * 0.4; });
+
+      // Castle shake & collapse
+      if (castleShake > 0) {
+        castleShake = Math.max(0, castleShake - dt * 1.6);
+        castleGroup.position.x = (Math.random() - 0.5) * castleShake * 0.4;
+      } else if (castleGroup) {
+        castleGroup.position.x = 0;
+      }
+      if (castleCollapsed) {
+        castleCollapseTimer += dt;
+        castleParts.forEach(p => {
+          if (p.position.y > 0.45) {
+            p.position.addScaledVector(p.userData.vel, dt * 0.45);
+            p.userData.vel.y -= 9.8 * dt;
+            p.rotation.x += p.userData.rotVel.x * dt;
+            p.rotation.z += p.userData.rotVel.z * dt;
+          }
+        });
+      }
+
+      // Gift boy animation
+      if (giftBoyObj) {
+        if (giftBoyState === 'waiting') {
+          giftBoyObj.root.rotation.y = Math.atan2(camera.position.x - giftBoyObj.root.position.x, camera.position.z - giftBoyObj.root.position.z);
+        } else if (giftBoyState === 'walking_away') {
+          giftBoyWalkTimer += dt;
+          giftBoyObj.root.rotation.y = Math.PI * 0.12;
+          giftBoyObj.root.position.z += dt * 4.2;
+          giftBoyObj.root.position.x += dt * 1.5;
+          const sw = Math.sin(giftBoyWalkTimer * 10) * 0.55;
+          giftBoyObj.leftLeg.rotation.x = sw; giftBoyObj.rightLeg.rotation.x = -sw;
+          if (giftBoyWalkTimer > 6.5) { scene.remove(giftBoyObj.root); giftBoyObj = null; giftBoyState = 'gone'; }
+        }
+      }
+
+      if (state === 'quiz' || state === 'aiming') {
+        if (state === 'aiming') {
+          aimPos += aimDir * dt * 115;
+          if (aimPos >= 96) { aimPos = 96; aimDir = -1; }
+          if (aimPos <= 4) { aimPos = 4; aimDir = 1; }
+          document.getElementById('aim-cursor').style.left = aimPos + '%';
+          bowDrawAmount = Math.min(1, bowDrawAmount + dt * 2.5);
+          updateBowDraw(bowDrawAmount);
+        }
+
+        if (!giftOpenedThisLevel && !bonusReady) { bonusCooldown -= dt; if (bonusCooldown <= 0) bonusReady = true; }
+        if (!activeDrop) { dropCooldown -= dt; if (dropCooldown <= 0) { dropCooldown = 22; spawnAirdrop(); } }
+        if (Date.now() < doubleArrowEnd) renderBuffChips();
+
+        if (airplaneGroup.visible) { airplaneGroup.position.x -= dt * 22; if (airplaneGroup.position.x < -55) airplaneGroup.visible = false; }
+        if (activeDrop) {
+          activeDrop.sway += dt * 2.4;
+          activeDrop.chuteGroup.rotation.z = Math.sin(activeDrop.sway) * 0.14;
+          if (!activeDrop.landed) {
+            activeDrop.group.position.y -= dt * 2.1;
+            if (activeDrop.group.position.y <= 0.75) {
+              activeDrop.group.position.y = 0.75;
+              activeDrop.chuteGroup.visible = false;
+              activeDrop.landed = true;
+              toast('📦 Airdrop ज़मीन पर! टैप करके खोलो!');
+            }
+          }
+        }
+
+        if (spawned < totalSpawn) {
+          spawnTimer -= dt;
+          if (spawnTimer <= 0) { spawnMonster(); spawned++; spawnTimer = Math.max(1.3, 3.1 - level * 0.05); updateHUD(); }
+        }
+
+        for (let i = monsters.length - 1; i >= 0; i--) {
+          const m = monsters[i];
+          if (barrierMesh && barrierHP > 0 && m.t >= 0.74 && m.t <= 0.80) {
+            m.atkTimer += dt;
+            if (m.atkTimer >= 0.85) {
+              m.atkTimer = 0; barrierHP--; SFX.hit();
+              if (barrierHP <= 0) { scene.remove(barrierMesh); barrierMesh = null; toast('Barrier Broken!', true); }
+            }
+          } else { m.t += m.speed * dt; }
+
+          if (m.t >= 1) {
+            fortHP = Math.max(0, fortHP - 1);
+            scene.remove(m.mesh); monsters.splice(i, 1); updateHUD();
+            damageCastle();
+            if (fortHP <= 0) { setTimeout(() => showEnd(false, false), 950); state = 'collapsing'; return; }
+          } else {
+            m.mesh.position.copy(pathCurve.getPoint(m.t));
+            m.hpBar.lookAt(camera.position);
+          }
+        }
+
+        for (let i = activeArrows.length - 1; i >= 0; i--) {
+          const a = activeArrows[i];
+          a.elapsed += dt;
+          const p = Math.min(1, a.elapsed / a.duration);
+          const pos = new THREE.Vector3().lerpVectors(a.start, a.end, p);
+          pos.y += Math.sin(p * Math.PI) * a.arcHeight;
+          const np = Math.min(1, p + 0.02);
+          const npos = new THREE.Vector3().lerpVectors(a.start, a.end, np);
+          npos.y += Math.sin(np * Math.PI) * a.arcHeight;
+          a.mesh.position.copy(pos);
+          a.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), npos.clone().sub(pos).normalize());
+          if (Math.random() < 0.75) spawnSmoke(pos, 0.14);
+
+          if (p >= 1) {
+            scene.remove(a.mesh);
+            if (trackingArrow === a) trackingArrow = null;
+            if (a.willHit && a.target && monsters.includes(a.target)) {
+              a.target.hp -= a.dmg;
+              a.target.hpBar.scale.x = Math.max(0.01, a.target.hp / a.target.maxHp);
+              if (a.target.hp <= 0) { SFX.kill(); scene.remove(a.target.mesh); monsters = monsters.filter(x => x !== a.target); updateHUD(); }
+              else SFX.hit();
+            }
+            activeArrows.splice(i, 1);
+          }
+        }
+
+        for (let i = smokePuffs.length - 1; i >= 0; i--) {
+          const s = smokePuffs[i]; s.age += dt;
+          s.mesh.position.y += dt * 0.8;
+          s.mesh.scale.addScalar(dt * 1.4);
+          s.mesh.material.opacity = Math.max(0, (1 - s.age / s.maxAge) * 0.65);
+          if (s.age >= s.maxAge) { scene.remove(s.mesh); smokePuffs.splice(i, 1); }
+        }
+
+        if (spawned >= totalSpawn && monsters.length === 0) {
+          if (level >= 30) showEnd(true, false); else showEnd(false, true);
+        }
+      }
+
+      // Camera: Drone View, Arrow Chase Cam, or Free Orbit/Zoom
+      if (droneMode) {
+        const desired = new THREE.Vector3(14, 62, 18);
+        camera.position.lerp(desired, 0.08);
+        camCurrentLook.lerp(new THREE.Vector3(16, 0, 0), 0.08);
+        camera.lookAt(camCurrentLook);
+      } else if (autoChaseCam && trackingArrow) {
+        const ap = trackingArrow.mesh.position;
+        camera.position.lerp(new THREE.Vector3(ap.x - 4.2, ap.y + 1.7, ap.z + 3.2), 0.14);
+        camCurrentLook.lerp(new THREE.Vector3(ap.x + 5.5, ap.y - 0.1, ap.z), 0.16);
+        camera.lookAt(camCurrentLook);
+      } else {
+        const desired = orbitTarget.clone().add(new THREE.Vector3().setFromSpherical(sph));
+        camera.position.lerp(desired, 0.1);
+        camCurrentLook.lerp(orbitTarget, 0.1);
+        camera.lookAt(camCurrentLook);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // ===== UI BINDINGS =====
+    document.getElementById('btn-fire').addEventListener('click', fireFromAim);
+    document.getElementById('btn-start').addEventListener('click', () => { ensureAudio(); startLevel(loadSavedLevel()); });
+    document.getElementById('btn-reset').addEventListener('click', () => { ensureAudio(); startLevel(1); });
+    document.getElementById('btn-mute').addEventListener('click', () => {
+      muted = !muted; document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
+    });
+    document.getElementById('btn-drone').addEventListener('click', () => {
+      droneMode = !droneMode;
+      document.getElementById('btn-drone').classList.toggle('text-amber-300', droneMode);
+      toast(droneMode ? '🛸 Drone Shot ON (Zoom with scroll/pinch)' : '🛸 Drone Shot OFF');
+    });
+    document.getElementById('btn-cam').addEventListener('click', () => {
+      droneMode = false; autoChaseCam = !autoChaseCam;
+      document.getElementById('btn-cam').textContent = autoChaseCam ? '🎯 Chase' : '🎥 Free';
+    });
+
+    const savedLvl = loadSavedLevel();
+    document.getElementById('saved-info').textContent = savedLvl > 1 ? `Saved Progress: Level ${savedLvl}` : '';
+
+    init3D();
+    animate();
+  </script>
+</body>
+</html>
