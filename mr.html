@@ -81,6 +81,18 @@
       100% { background-position: -200% 0; }
     }
 
+    /* SKELETON LOADING SHIMMER */
+    .skeleton-shimmer {
+      background: linear-gradient(90deg, rgba(255,255,255,0.35) 25%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0.35) 75%);
+      background-size: 200% 100%;
+      animation: skeletonWave 1.3s infinite linear;
+      border-radius: 12px;
+    }
+    @keyframes skeletonWave {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
     .top-bar {
       padding: 14px 20px;
       background: rgba(220, 240, 225, 0.55);
@@ -168,10 +180,11 @@
       flex: 1;
       overflow-y: auto;
       padding: 16px;
-      padding-bottom: 140px;
+      padding-bottom: 160px;
       scroll-behavior: smooth;
       z-index: 10;
       -webkit-overflow-scrolling: touch;
+      position: relative;
     }
     .content-area::-webkit-scrollbar { display: none; }
 
@@ -256,33 +269,98 @@
     .badge-silver-overlay { background: #64748b; }
     .badge-bronze-overlay { background: #b45309; }
 
-    /* TEACHER TAG BADGES */
-    .teacher-badge-tag {
+    /* SIR TAG BADGES */
+    .sir-badge-tag {
       display: inline-block;
       font-size: 0.6rem;
       font-weight: 800;
       padding: 1px 6px;
       border-radius: 8px;
-      background: rgba(255, 165, 0, 0.32);
+      background: rgba(255, 165, 0, 0.35);
       color: #7c2d12;
-      border: 1px solid rgba(255, 165, 0, 0.85);
+      border: 1px solid rgba(255, 165, 0, 0.9);
       margin-left: 4px;
       vertical-align: middle;
+      letter-spacing: 0.4px;
     }
-    .teacher-avatar-pill {
+    .sir-avatar-pill {
       position: absolute;
       bottom: -4px;
       left: 50%;
       transform: translateX(-50%);
       background: #FFA500;
       color: #1f1300;
-      font-size: 0.52rem;
+      font-size: 0.55rem;
       font-weight: 800;
-      padding: 0px 5px;
-      border-radius: 6px;
-      border: 1px solid #fff;
+      padding: 1px 6px;
+      border-radius: 8px;
+      border: 1.5px solid #fff;
       white-space: nowrap;
-      line-height: 1.25;
+      line-height: 1.2;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    /* VERTICAL BUILDING GRAPH FOR TEACHER POSTED QUIZZES */
+    .vertical-graph-container {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 10px;
+      height: 140px;
+      padding: 12px 8px 6px 8px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      margin-top: 10px;
+    }
+    .vbar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+    .vbar-count {
+      font-size: 0.68rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--text-dark);
+      white-space: nowrap;
+    }
+    .vbar-track {
+      width: 100%;
+      max-width: 44px;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      background: rgba(20, 45, 30, 0.08);
+      border-radius: 10px 10px 4px 4px;
+      overflow: hidden;
+    }
+    .vbar-fill {
+      width: 100%;
+      border-radius: 10px 10px 0 0;
+      transition: height 0.4s ease;
+      min-height: 4px;
+    }
+    .vbar-fill.correct {
+      background: linear-gradient(180deg, #10b981, #047857);
+    }
+    .vbar-fill.wrong {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+    }
+    .vbar-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      margin-top: 5px;
+      color: var(--text-muted);
+      text-align: center;
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* QUIZ LOADER ABOVE QUESTION */
@@ -347,60 +425,137 @@
       background: rgba(215, 242, 222, 0.4); border-radius: 26px; border: 1.5px solid var(--card-border);
       overflow: hidden; margin-bottom: 16px; cursor: pointer; position: relative;
     }
-    .video-thumb { width: 100%; height: 180px; object-fit: cover; background: #9cb3a8; display: block; }
+    .video-thumb-wrap {
+      position: relative;
+      width: 100%;
+      height: 180px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.4);
+    }
+    .video-thumb { width: 100%; height: 180px; object-fit: cover; background: transparent; display: block; position: relative; z-index: 2; }
     .video-type-badge {
       position: absolute; top: 10px; right: 10px; padding: 4px 10px; border-radius: 12px;
-      font-size: 0.7rem; font-weight: 800; color: #fff; backdrop-filter: blur(8px);
+      font-size: 0.7rem; font-weight: 800; color: #fff; backdrop-filter: blur(8px); z-index: 5;
     }
     .badge-yt { background: rgba(220, 38, 38, 0.85); }
     .badge-cloud { background: rgba(16, 185, 129, 0.85); }
 
-    /* YOUTUBE SLIDE-DOWN & DRAGGABLE MINI-PLAYER */
-    #yt-mini-player {
+    /* FLOATING CLEAN YOUTUBE PLAYER (FROM hide.html: 150% -> 200% ZOOM) */
+    #floatingPlayer {
       position: fixed;
-      top: 66px;
+      top: 70px;
       left: 50%;
       transform: translateX(-50%);
-      width: 92%;
-      max-width: 420px;
-      background: #0f172a;
-      border: 1.5px solid rgba(255, 255, 255, 0.8);
-      border-radius: 20px;
+      width: 85vw;
+      max-width: 720px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 16px;
       overflow: hidden;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       z-index: 999999;
       display: none;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
-      transition: width 0.25s ease, border-radius 0.25s ease;
-    }
-    #yt-mini-player.docked {
-      width: 192px;
-      max-width: 192px;
-      border-radius: 16px;
-    }
-    #yt-mini-player .yt-drag-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 7px 10px;
-      background: rgba(15, 23, 42, 0.94);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: grab;
+      transition: width 0.2s ease, border-radius 0.2s ease, box-shadow 0.2s ease;
       touch-action: none;
     }
-    #yt-mini-player .yt-drag-bar:active { cursor: grabbing; }
-    #yt-mini-player iframe {
-      width: 100%;
-      height: 210px;
-      display: block;
-      border: 0;
-      background: #000;
-      transition: height 0.25s ease;
+    #floatingPlayer.mini {
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+      border-radius: 12px;
     }
-    #yt-mini-player.docked iframe {
-      height: 112px;
+    #dragHandle {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 30px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent);
+      touch-action: none;
+    }
+    #dragHandle:active {
+      cursor: grabbing;
+    }
+    .handle-bar {
+      width: 46px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 10px;
+    }
+    .fp-close-btn {
+      position: absolute;
+      right: 8px;
+      top: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(239, 68, 68, 0.9);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 12;
+    }
+    .video-inner {
+      width: 100%;
+      height: 100%;
+      transform: scale(1.5) translateY(0%);
+      transform-origin: center center;
+      transition: transform 0.15s ease-out;
+    }
+    #floatingPlayer iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    /* ADMIN GAME MODE VIEW (DIRECTLY ABOVE NAV BAR) */
+    #view-game {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 85px;
+      background: #0f172a;
+      z-index: 15;
+      display: none;
+    }
+    #view-game.active {
+      display: block;
+    }
+    #game-iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #fff;
+    }
+    #game-skeleton-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 40% 30%, #dbe8df, #9cb3a8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 5;
+      padding: 20px;
+    }
+    .game-skel-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      letter-spacing: 0.4px;
     }
 
     .poll-building-bar {
@@ -446,7 +601,7 @@
     .my-message .chat-bubble { background: rgba(185, 230, 198, 0.85); color: #1f3a2b; border-bottom-right-radius: 4px; }
     .other-message .chat-bubble { background: rgba(255, 255, 255, 0.7); color: var(--text-dark); border-bottom-left-radius: 4px; }
     .admin-message .chat-bubble { background: rgba(234, 179, 8, 0.85); color: #000; font-weight: 800; border-bottom-left-radius: 4px; }
-    .chat-bubble.teacher-bubble {
+    .chat-bubble.sir-bubble {
       background: rgba(255, 165, 0, 0.22) !important;
       border-color: rgba(255, 165, 0, 0.75) !important;
       color: var(--text-dark);
@@ -469,18 +624,69 @@
       box-shadow: 0 4px 10px rgba(0,0,0,0.1);
     }
 
+    /* LIVE TYPING INDICATOR BAR */
+    #typing-indicator-bar {
+      display: none;
+      width: 100%;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #15803d;
+      align-items: center;
+      gap: 4px;
+    }
+    .typing-dots {
+      display: inline-flex;
+      gap: 2px;
+      align-items: center;
+    }
+    .typing-dots span {
+      width: 4px;
+      height: 4px;
+      background: #15803d;
+      border-radius: 50%;
+      display: inline-block;
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* NEW MESSAGE SCROLL-TO-BOTTOM BUTTON */
+    #new-msg-scroll-btn {
+      position: absolute;
+      bottom: 165px;
+      right: 18px;
+      background: #15803d;
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.85);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      z-index: 9998;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.22);
+    }
+
     .chat-input-bar {
       position: absolute;
       bottom: 85px;
       left: 0;
       right: 0;
-      padding: 10px 16px;
+      padding: 8px 16px 10px 16px;
       background: rgba(220, 240, 225, 0.85);
       backdrop-filter: blur(16px);
       border-top: 1.5px solid var(--card-border);
       display: none;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
       z-index: 9999;
       flex-direction: column;
     }
@@ -491,11 +697,11 @@
     }
     .nav-item {
       display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-dark);
-      cursor: pointer; width: 58px; height: 54px; border: 1.5px solid var(--card-border);
+      cursor: pointer; width: 54px; height: 54px; border: 1.5px solid var(--card-border);
       background: rgba(200, 238, 208, 0.55); border-radius: 48% 52% 45% 55% / 53% 47% 53% 47%;
     }
-    .nav-item i { font-size: 1.2rem; pointer-events: none; }
-    .nav-item span { font-size: 0.6rem; margin-top: 2px; font-weight: 800; pointer-events: none; }
+    .nav-item i { font-size: 1.15rem; pointer-events: none; }
+    .nav-item span { font-size: 0.58rem; margin-top: 2px; font-weight: 800; pointer-events: none; }
     .nav-item.active { transform: translateY(-3px) scale(1.05); border-color: rgba(255, 255, 255, 0.95); background: rgba(185, 232, 198, 0.85); }
 
     .modal-overlay {
@@ -657,14 +863,20 @@
     </div>
   </div>
 
-  <!-- SLIDE-DOWN & DRAGGABLE YOUTUBE MINI-PLAYER -->
-  <div id="yt-mini-player">
-    <div class="yt-drag-bar" id="yt-mini-drag-handle" title="Slide down or drag anywhere">
-      <span id="yt-mini-title" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;">YouTube Video</span>
-      <button type="button" onclick="openMiniPlayerLinkInApp(); event.stopPropagation();" style="background: rgba(255,255,255,0.18); color: #fff; border: none; border-radius: 8px; padding: 2px 6px; font-size: 0.65rem; font-weight: 700; cursor: pointer;">Link</button>
-      <button type="button" class="yt-close-btn" onclick="closeYtMiniPlayer(); event.stopPropagation();" style="background: rgba(239,68,68,0.85); color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;">×</button>
+  <!-- FLOATING CLEAN YOUTUBE PLAYER (150% - 200% ZOOM) -->
+  <div id="floatingPlayer">
+    <div id="dragHandle">
+      <div class="handle-bar"></div>
+      <button type="button" class="fp-close-btn" onclick="closeYtMiniPlayer(); event.stopPropagation();" title="Close">×</button>
     </div>
-    <iframe id="yt-mini-iframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <div class="video-inner" id="videoInner">
+      <iframe
+        id="yt-mini-iframe"
+        src=""
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        allowfullscreen>
+      </iframe>
+    </div>
   </div>
 
   <!-- FULLSCREEN IMAGE LIGHTBOX WITH ZOOM / BACK BUTTON -->
@@ -755,8 +967,15 @@
       <div id="view-home" class="view-section active">
         <div class="card">
           <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 12px;"><i class="fa-solid fa-trophy" style="color: #eab308;"></i> Academy Leaderboard</h3>
-          <div id="podium-section" class="podium-container"></div>
-          <div id="rankings-list-container" style="max-height: 220px; overflow-y: auto;"></div>
+          <div id="podium-section" class="podium-container">
+            <div class="podium-card skeleton-shimmer" style="height:105px; order:1;"></div>
+            <div class="podium-card skeleton-shimmer" style="height:120px; order:2;"></div>
+            <div class="podium-card skeleton-shimmer" style="height:98px; order:3;"></div>
+          </div>
+          <div id="rankings-list-container" style="max-height: 220px; overflow-y: auto;">
+            <div class="skeleton-shimmer" style="height:56px; margin-bottom:10px;"></div>
+            <div class="skeleton-shimmer" style="height:56px; margin-bottom:10px;"></div>
+          </div>
         </div>
 
         <div class="home-sub-nav">
@@ -767,7 +986,16 @@
         </div>
 
         <div id="home-sub-videos" class="home-sub-view active">
-          <div id="videos-list-container"></div>
+          <div id="videos-list-container">
+            <div class="video-card">
+              <div class="skeleton-shimmer" style="height:180px; border-radius:0;"></div>
+              <div style="padding:12px 16px;"><div class="skeleton-shimmer" style="height:18px; width:70%;"></div></div>
+            </div>
+            <div class="video-card">
+              <div class="skeleton-shimmer" style="height:180px; border-radius:0;"></div>
+              <div style="padding:12px 16px;"><div class="skeleton-shimmer" style="height:18px; width:55%;"></div></div>
+            </div>
+          </div>
         </div>
 
         <div id="home-sub-quizzes" class="home-sub-view">
@@ -826,11 +1054,11 @@
         </div>
       </div>
 
-      <!-- 4. TEACHER QUIZ POST VIEW (VISIBLE ONLY WHEN ADMIN GRANTS TEACHER TAG) -->
+      <!-- 4. TEACHER / SIR QUIZ POST VIEW (VISIBLE ONLY WHEN ADMIN GRANTS SIR TAG) -->
       <div id="view-teacher-quiz" class="view-section">
         <div class="card">
           <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 4px;"><i class="fa-solid fa-chalkboard-user" style="color: #d97706;"></i> Post Quiz Question</h3>
-          <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 14px;">Teacher Tag enabled: post quiz questions with your credit.</p>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 14px;">SIR Tag enabled: post quiz questions with your credit.</p>
 
           <div class="form-group">
             <label>Quiz Question</label>
@@ -864,6 +1092,11 @@
           <button class="btn-submit" type="button" onclick="postTeacherQuiz()">
             <i class="fa-solid fa-paper-plane"></i> Publish Quiz
           </button>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 10px;"><i class="fa-solid fa-chart-column" style="color: #15803d;"></i> Your Posted Quizzes</h3>
+          <div id="teacher-posted-quizzes-container"></div>
         </div>
       </div>
 
@@ -916,16 +1149,37 @@
           </div>
 
           <button class="btn-submit" type="button" onclick="updateUserProfile()" style="margin-top: 10px;"><i class="fa-solid fa-floppy-disk"></i> Update Profile</button>
-          <button class="btn-submit btn-secondary" type="button" onclick="openDpActivityStarter()" style="margin-top: 10px;"><i class="fa-solid fa-image"></i> Open DP Editor Link</button>
           <button class="btn-submit btn-danger" type="button" onclick="handleLogOut()" style="margin-top: 10px;"><i class="fa-solid fa-right-from-bracket"></i> Log Out</button>
         </div>
       </div>
 
     </div>
 
-    <!-- CHAT INPUT BAR WITH REPLY PREVIEW AND PLUS ICON FOR IMAGES -->
+    <!-- ADMIN GAME MODE VIEW (SITS DIRECTLY ABOVE NAV BAR) -->
+    <div id="view-game" class="view-section">
+      <div id="game-skeleton-overlay">
+        <div class="skeleton-shimmer" style="width: 72px; height: 72px; border-radius: 50%;"></div>
+        <div class="game-skel-title">Ranjan Sir Academy</div>
+        <div class="skeleton-shimmer" style="width: 70%; height: 14px;"></div>
+        <div class="skeleton-shimmer" style="width: 50%; height: 14px;"></div>
+      </div>
+      <iframe id="game-iframe" src="" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
+    </div>
+
+    <!-- FLOATING "NEW MESSAGE ↓" BUTTON -->
+    <button id="new-msg-scroll-btn" type="button" onclick="scrollToBottomAndHideBtn()">
+      <span>New message</span>
+      <i class="fa-solid fa-arrow-down"></i>
+    </button>
+
+    <!-- CHAT INPUT BAR WITH TYPING INDICATOR, REPLY PREVIEW AND PLUS ICON FOR IMAGES -->
     <div class="chat-input-bar" id="chat-input-bar-container">
-      <div id="reply-preview-box" style="display:none; width:100%; background:rgba(255,255,255,0.7); padding:6px 12px; border-radius:12px; margin-bottom:6px; font-size:0.78rem; justify-content:space-between; align-items:center; border:1px solid var(--card-border);">
+      <div id="typing-indicator-bar">
+        <span id="typing-indicator-text">typing</span>
+        <span class="typing-dots"><span></span><span></span><span></span></span>
+      </div>
+
+      <div id="reply-preview-box" style="display:none; width:100%; background:rgba(255,255,255,0.7); padding:6px 12px; border-radius:12px; margin-bottom:2px; font-size:0.78rem; justify-content:space-between; align-items:center; border:1px solid var(--card-border);">
         <span id="reply-preview-text" style="font-weight:700; color:var(--text-dark); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Replying to...</span>
         <i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="cancelReplyMessage()"></i>
       </div>
@@ -937,7 +1191,7 @@
         </button>
         <input type="file" id="chat-gallery-input" accept="image/*" style="display: none;" onchange="handleChatImageUpload(event)">
         
-        <input type="text" id="chat-message-input" class="input-field" placeholder="Type a message..." style="flex: 1; border-radius: 20px; padding: 10px 16px;" onkeypress="handleChatKeyPress(event)">
+        <input type="text" id="chat-message-input" class="input-field" placeholder="Type a message..." style="flex: 1; border-radius: 20px; padding: 10px 16px;" oninput="handleChatTypingInput()" onkeypress="handleChatKeyPress(event)">
         <button class="btn-submit" type="button" style="width: 45px; height: 45px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;" onclick="sendChatMessage()">
           <i class="fa-solid fa-paper-plane" style="font-size: 0.95rem;"></i>
         </button>
@@ -966,17 +1220,27 @@
       </div>
     </div>
 
-    <!-- STUDENT SCORE BREAKDOWN MODAL -->
+    <!-- STUDENT SCORE BREAKDOWN MODAL (SIR TAG SHOWS ONLY AVATAR + NAME) -->
     <div id="student-score-modal" class="modal-overlay" onclick="closeStudentScoreModal()">
       <div class="modal-card" onclick="event.stopPropagation()">
-        <div class="dp-wrapper" style="margin-bottom: 8px;">
-          <img id="modal-student-dp" src="" style="width: 75px; height: 75px; border-radius: 50%; border: 2px solid var(--card-border); object-fit: cover;">
-          <div id="modal-rank-overlay"></div>
+        <div id="modal-normal-header">
+          <div class="dp-wrapper" style="margin-bottom: 8px;">
+            <img id="modal-student-dp" src="" style="width: 75px; height: 75px; border-radius: 50%; border: 2px solid var(--card-border); object-fit: cover;">
+            <div id="modal-rank-overlay"></div>
+          </div>
+          <h3 id="modal-student-name" style="font-weight: 800; font-size: 1.05rem; margin-bottom: 2px;">Student Name</h3>
+          <p id="modal-student-roll" style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 14px;">Roll: -</p>
         </div>
-        <h3 id="modal-student-name" style="font-weight: 800; font-size: 1.05rem; margin-bottom: 2px;">Student Name</h3>
-        <p id="modal-student-roll" style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 14px;">Roll: -</p>
 
-        <div style="text-align: left; background: rgba(255,255,255,0.6); padding: 14px; border-radius: 18px; font-size: 0.85rem; border: 1px solid var(--card-border); margin-bottom: 14px;">
+        <div id="modal-sir-header" style="display:none; align-items:center; justify-content:center; gap:14px; margin-bottom:16px; text-align:left;">
+          <div class="dp-wrapper">
+            <img id="modal-sir-dp" src="" style="width: 68px; height: 68px; border-radius: 50%; border: 2.5px solid #FFA500; object-fit: cover;">
+            <div class="sir-avatar-pill">SIR</div>
+          </div>
+          <h3 id="modal-sir-name" style="font-weight: 800; font-size: 1.1rem; color: var(--text-dark);">Sir Name</h3>
+        </div>
+
+        <div id="modal-score-box" style="text-align: left; background: rgba(255,255,255,0.6); padding: 14px; border-radius: 18px; font-size: 0.85rem; border: 1px solid var(--card-border); margin-bottom: 14px;">
           <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:700;">
             <span>Quiz / Normal Questions:</span>
             <span id="modal-score-quiz" style="color:#15803d;">0 Score</span>
@@ -1109,6 +1373,7 @@
       <div class="nav-item active" data-tab="home" onclick="switchTab('home')"><i class="fa-solid fa-house"></i><span>Home</span></div>
       <div class="nav-item" data-tab="live" onclick="switchTab('live')"><i class="fa-solid fa-tower-broadcast"></i><span>Live</span></div>
       <div class="nav-item" data-tab="chat" onclick="switchTab('chat')"><i class="fa-solid fa-comment-dots"></i><span>Chat</span></div>
+      <div class="nav-item" id="nav-game-mode" data-tab="game" style="display:none;" onclick="switchTab('game')"><i class="fa-solid fa-gamepad"></i><span>Game</span></div>
       <div class="nav-item" id="nav-teacher-quiz" data-tab="teacher-quiz" style="display:none;" onclick="switchTab('teacher-quiz')"><i class="fa-solid fa-chalkboard-user"></i><span>Quiz</span></div>
       <div class="nav-item" data-tab="profile" onclick="switchTab('profile')"><i class="fa-solid fa-user"></i><span>Profile</span></div>
     </div>
@@ -1142,11 +1407,24 @@
     let replyingToMsg = null;
     let controlsHideTimeout = null;
     let activeVideoUrl = "";
-    let activeMiniPlayerRawLink = "";
     let globalRankMap = {};
 
+    // SKELETON & GAME MODE STATE
+    let hasLoadedLeaderboard = false;
+    let hasLoadedVideos = false;
+    let gameModeEnabled = false;
+    let gameModeLink = "";
+    let loadedGameUrl = "";
+
+    // SMART CHAT SCROLL, DEDUPLICATION & TYPING STATE
+    let lastRenderedChatSignature = "";
+    let lastChatMsgCount = 0;
+    let typingStatusData = {};
+    let lastTypingPushTime = 0;
+    let typingClearTimer = null;
+
     // QUIZ SYNC / LOCK TRACKING
-    let syncingQuizMap = {}; // { [quizId]: optIdx }
+    let syncingQuizMap = {};
 
     // IN-APP NOTIFICATION STATE
     let notifQueue = [];
@@ -1165,7 +1443,6 @@
     let zoomInitialScale = 1;
     let isPinching = false;
 
-    // TOAST NOTIFICATION (RED FOR ERROR, GREEN FOR SUCCESS)
     function showToast(msg, isError = false) {
       const toast = document.getElementById('custom-toast');
       const icon = document.getElementById('toast-icon');
@@ -1187,11 +1464,11 @@
       if (bar) bar.style.display = show ? 'block' : 'none';
     }
 
-    // --- TEACHER TAG HELPERS ---
+    // --- SIR TAG HELPERS ---
     function isTeacherUser(uid, userObj = null) {
       const u = userObj || (uid && userProfilesMap ? userProfilesMap[uid] : null);
       if (!u) return false;
-      return u.isTeacher === true || u.teacherTag === true || u.role === 'teacher';
+      return u.isTeacher === true || u.teacherTag === true || u.role === 'teacher' || u.isSir === true;
     }
 
     function updateTeacherTagUI() {
@@ -1202,6 +1479,23 @@
       if (!canPostQuiz) {
         const tView = document.getElementById('view-teacher-quiz');
         if (tView && tView.classList.contains('active')) {
+          switchTab('home');
+        }
+      }
+    }
+
+    function updateGameModeUI() {
+      const navGame = document.getElementById('nav-game-mode');
+      const gameView = document.getElementById('view-game');
+      if (!navGame || !gameView) return;
+
+      if (gameModeEnabled && gameModeLink) {
+        navGame.style.display = 'flex';
+      } else {
+        navGame.style.display = 'none';
+        if (gameView.classList.contains('active')) {
+          document.getElementById('game-iframe').src = '';
+          loadedGameUrl = '';
           switchTab('home');
         }
       }
@@ -1293,7 +1587,9 @@
         name: currentUser.name,
         password: currentUser.password,
         classVal: currentUser.classVal || '10th Class',
-        board: currentUser.board || 'Bihar Board'
+        board: currentUser.board || 'Bihar Board',
+        dp: currentUser.dp || '',
+        score: currentUser.score || 0
       };
 
       const dataStr = JSON.stringify(cleanUserData);
@@ -1307,8 +1603,30 @@
     }
 
     window.onload = () => {
-      initMiniPlayerDrag();
+      initFloatingPlayerDrag();
       setupLightboxZoomControls();
+
+      const gameIframe = document.getElementById('game-iframe');
+      if (gameIframe) {
+        gameIframe.addEventListener('load', () => {
+          if (gameIframe.src && gameIframe.src !== 'about:blank') {
+            document.getElementById('game-skeleton-overlay').style.display = 'none';
+          }
+        });
+      }
+
+      const scrollArea = document.getElementById('main-content-scroll');
+      if (scrollArea) {
+        scrollArea.addEventListener('scroll', () => {
+          if (currentChatMode === 'group' || currentChatMode === 'dm') {
+            const distFromBottom = scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight;
+            if (distFromBottom < 180) {
+              document.getElementById('new-msg-scroll-btn').style.display = 'none';
+            }
+          }
+        });
+      }
+
       try {
         let webViewData = window.WebViewerString || (window.AppInventor && typeof window.AppInventor.getWebViewString === 'function' ? window.AppInventor.getWebViewString() : null);
         
@@ -1360,6 +1678,7 @@
     }
 
     function getRankBadgeHtml(uid) {
+      if (isTeacherUser(uid)) return '';
       const rank = globalRankMap[uid];
       if (rank === 1) return `<div class="rank-badge-overlay badge-gold-overlay">1</div>`;
       if (rank === 2) return `<div class="rank-badge-overlay badge-silver-overlay">2</div>`;
@@ -1376,7 +1695,9 @@
       document.getElementById('profile-preview-name').innerText = currentUser.name;
       document.getElementById('profile-preview-roll').innerText = `Roll: ${currentUser.roll || 'N/A'}`;
       document.getElementById('profile-preview-dp').src = currentUser.dp || 'https://api.dicebear.com/7.x/micah/svg?seed=Default';
-      document.getElementById('profile-rank-overlay').innerHTML = getRankBadgeHtml(currentUser.id);
+      document.getElementById('profile-rank-overlay').innerHTML = isTeacherUser(currentUser.id, currentUser)
+        ? `<div class="sir-avatar-pill">SIR</div>`
+        : getRankBadgeHtml(currentUser.id);
       initAvatarGrid();
     }
 
@@ -1620,7 +1941,7 @@
       currentDmIds.forEach(id => seenDmMsgIds.add(id));
     }
 
-    // --- OWN SENT MESSAGES LOCAL STORAGE QUEUE + BACKGROUND SYNC ---
+    // --- OWN SENT MESSAGES LOCAL STORAGE QUEUE + STRICT DEDUPLICATION ---
     function getOwnPendingQueueKey() {
       return `own_pending_msgs_${currentUser ? currentUser.id : 'guest'}`;
     }
@@ -1643,17 +1964,23 @@
       } catch (e) {}
     }
 
+    function removeFromPendingQueueById(msgId) {
+      if (!msgId) return;
+      const next = loadOwnPendingQueue().filter(item => item && item.msgId !== msgId);
+      saveOwnPendingQueue(next);
+    }
+
     function saveOwnSentMsgLocally(msg, contextType, targetId = '') {
       if (!currentUser || !msg || !msg.msgId) return;
       const entry = { ...msg, _ctxType: contextType, _targetId: targetId, _syncStatus: 'pending' };
 
       try {
-        const list = JSON.parse(localStorage.getItem(getOwnLocalMsgsKey()) || '[]');
+        const list = JSON.parse(localStorage.getItem(getOwnLocalMsgsKey()) || '[]').filter(m => m && m.msgId !== msg.msgId);
         list.push(entry);
         localStorage.setItem(getOwnLocalMsgsKey(), JSON.stringify(list));
       } catch (e) {}
 
-      const pending = loadOwnPendingQueue();
+      const pending = loadOwnPendingQueue().filter(m => m && m.msgId !== msg.msgId);
       pending.push(entry);
       saveOwnPendingQueue(pending);
     }
@@ -1666,10 +1993,25 @@
         );
         localStorage.setItem(getOwnLocalMsgsKey(), JSON.stringify(list));
       } catch (e) {}
+      removeFromPendingQueueById(msgId);
+    }
+
+    function deduplicateMessagesById(list) {
+      const seen = new Set();
+      const result = [];
+      (Array.isArray(list) ? list : []).forEach(m => {
+        if (!m) return;
+        const id = m.msgId || `${m.senderId}_${m.timestamp}_${m.text || ''}`;
+        if (seen.has(id)) return;
+        seen.add(id);
+        result.push(m);
+      });
+      result.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+      return result;
     }
 
     function mergeWithOwnLocalPending(messages, contextType, targetId = '') {
-      const serverArr = Array.isArray(messages) ? messages.filter(Boolean) : [];
+      const serverArr = deduplicateMessagesById(Array.isArray(messages) ? messages.filter(Boolean) : []);
       const serverIds = new Set(serverArr.map(m => m && m.msgId).filter(Boolean));
       const pending = loadOwnPendingQueue().filter(item => {
         if (!item || !item.msgId) return false;
@@ -1680,9 +2022,7 @@
         return item._ctxType === contextType && (contextType === 'group' || item._targetId === targetId);
       });
 
-      const merged = [...serverArr, ...pending];
-      merged.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-      return merged;
+      return deduplicateMessagesById([...serverArr, ...pending]);
     }
 
     async function flushOwnPendingMessages() {
@@ -1736,6 +2076,98 @@
         }
       }
       saveOwnPendingQueue(stillPending);
+    }
+
+    // --- TYPING INDICATOR FUNCTIONS ---
+    function handleChatTypingInput() {
+      if (!currentUser || (currentChatMode !== 'group' && currentChatMode !== 'dm')) return;
+      const inputEl = document.getElementById('chat-message-input');
+      const hasText = inputEl && inputEl.value.trim().length > 0;
+
+      if (typingClearTimer) clearTimeout(typingClearTimer);
+
+      if (!hasText) {
+        clearMyTypingStatus();
+        return;
+      }
+
+      const now = Date.now();
+      if (now - lastTypingPushTime > 1200) {
+        lastTypingPushTime = now;
+        pushMyTypingStatus();
+      }
+
+      typingClearTimer = setTimeout(() => {
+        clearMyTypingStatus();
+      }, 3000);
+    }
+
+    function pushMyTypingStatus() {
+      if (!currentUser) return;
+      const payload = JSON.stringify({
+        name: currentUser.name || 'Student',
+        timestamp: Date.now()
+      });
+      if (currentChatMode === 'group') {
+        fetch(`${FIREBASE_URL}/TypingStatus/group/${currentUser.id}.json`, {
+          method: 'PUT',
+          body: payload
+        }).catch(() => {});
+      } else if (currentChatMode === 'dm' && activeTargetUserId) {
+        const chatId = getDirectChatId(currentUser.id, activeTargetUserId);
+        fetch(`${FIREBASE_URL}/TypingStatus/dm/${chatId}/${currentUser.id}.json`, {
+          method: 'PUT',
+          body: payload
+        }).catch(() => {});
+      }
+    }
+
+    function clearMyTypingStatus() {
+      if (!currentUser) return;
+      if (currentChatMode === 'group') {
+        fetch(`${FIREBASE_URL}/TypingStatus/group/${currentUser.id}.json`, { method: 'DELETE' }).catch(() => {});
+      } else if (currentChatMode === 'dm' && activeTargetUserId) {
+        const chatId = getDirectChatId(currentUser.id, activeTargetUserId);
+        fetch(`${FIREBASE_URL}/TypingStatus/dm/${chatId}/${currentUser.id}.json`, { method: 'DELETE' }).catch(() => {});
+      }
+    }
+
+    function updateTypingIndicatorUI() {
+      const bar = document.getElementById('typing-indicator-bar');
+      const txt = document.getElementById('typing-indicator-text');
+      if (!bar || !txt || !currentUser) return;
+
+      const now = Date.now();
+      const ACTIVE_WINDOW = 3500;
+
+      if (currentChatMode === 'group') {
+        const groupMap = (typingStatusData && typingStatusData.group) ? typingStatusData.group : {};
+        const names = Object.keys(groupMap)
+          .filter(uid => uid !== currentUser.id && groupMap[uid] && (now - (groupMap[uid].timestamp || 0) < ACTIVE_WINDOW))
+          .map(uid => groupMap[uid].name || (userProfilesMap[uid] && userProfilesMap[uid].name) || 'Someone');
+
+        if (names.length === 1) {
+          txt.innerText = `${names[0]} is typing`;
+          bar.style.display = 'flex';
+        } else if (names.length > 1) {
+          txt.innerText = `${names.slice(0, 2).join(', ')} ${names.length > 2 ? 'and others' : ''} are typing`;
+          bar.style.display = 'flex';
+        } else {
+          bar.style.display = 'none';
+        }
+      } else if (currentChatMode === 'dm' && activeTargetUserId) {
+        const chatId = getDirectChatId(currentUser.id, activeTargetUserId);
+        const dmMap = (typingStatusData && typingStatusData.dm && typingStatusData.dm[chatId]) ? typingStatusData.dm[chatId] : {};
+        const other = dmMap[activeTargetUserId];
+        if (other && (now - (other.timestamp || 0) < ACTIVE_WINDOW)) {
+          txt.innerText = `typing`;
+          bar.style.display = 'flex';
+        } else {
+          bar.style.display = 'none';
+        }
+      } else {
+        bar.style.display = 'none';
+      }
     }
 
     // --- QUIZ LOCAL SAVE + AUTO SYNC ---
@@ -1833,8 +2265,23 @@
         let res = await fetch(`${FIREBASE_URL}/.json`);
         let data = await res.json();
         if (data) {
+          // ADMIN GAME MODE CHECK
+          if (data.GameMode && typeof data.GameMode === 'object') {
+            gameModeEnabled = data.GameMode.enabled === true || data.GameMode.active === true;
+            gameModeLink = data.GameMode.url || data.GameMode.link || '';
+          } else {
+            gameModeEnabled = data.gameMode === true;
+            gameModeLink = data.gameLink || data.gameUrl || '';
+          }
+          updateGameModeUI();
+
+          // TYPING STATUS
+          typingStatusData = data.TypingStatus || {};
+          updateTypingIndicatorUI();
+
           if (data.UsersMap) {
             userProfilesMap = data.UsersMap;
+            hasLoadedLeaderboard = true;
             if (currentUser && userProfilesMap[currentUser.id]) {
               const localScore = currentUser.score;
               const localDp = currentUser.dp;
@@ -1853,11 +2300,20 @@
             let posts1 = data.homePosts ? (Array.isArray(data.homePosts) ? data.homePosts : Object.values(data.homePosts)) : [];
             let posts2 = data.posts ? (Array.isArray(data.posts) ? data.posts : Object.values(data.posts)) : [];
             homePosts = [...posts1, ...posts2];
+            hasLoadedVideos = true;
+            renderVideosList();
+          } else {
+            hasLoadedVideos = true;
             renderVideosList();
           }
           if (data.Quizzes) {
-            quizzesList = Array.isArray(data.Quizzes) ? data.Quizzes : Object.values(data.Quizzes);
+            quizzesList = (Array.isArray(data.Quizzes) ? data.Quizzes : Object.values(data.Quizzes)).filter(Boolean);
             renderQuizzesList();
+            renderTeacherPostedQuizzes();
+          } else {
+            quizzesList = [];
+            renderQuizzesList();
+            renderTeacherPostedQuizzes();
           }
           if (data.Papers) {
             let newPapers = Array.isArray(data.Papers) ? data.Papers : Object.values(data.Papers);
@@ -1943,10 +2399,13 @@
     setInterval(fetchFirebaseData, 2000);
 
     function updateGlobalRankMap() {
-      const usersArr = Object.keys(userProfilesMap).map(uid => ({
-        id: uid,
-        score: userProfilesMap[uid].score || 0
-      })).sort((a, b) => b.score - a.score);
+      // EXCLUDE SIR-TAGGED USERS FROM LEADERBOARD
+      const usersArr = Object.keys(userProfilesMap)
+        .filter(uid => !isTeacherUser(uid, userProfilesMap[uid]))
+        .map(uid => ({
+          id: uid,
+          score: userProfilesMap[uid].score || 0
+        })).sort((a, b) => b.score - a.score);
 
       globalRankMap = {};
       usersArr.forEach((u, idx) => {
@@ -1994,17 +2453,38 @@
       const u = userProfilesMap[uid];
       if (!u) return;
 
-      const scores = calculateStudentScores(uid);
+      const isSir = isTeacherUser(uid, u);
+      const userDp = (uid === 'admin_ranjan_sir')
+        ? 'https://res.cloudinary.com/vijvpsmy/image/upload/v1793725017/c8w7dvm0gwstvsjcibxh.jpg'
+        : (u.dp || 'https://api.dicebear.com/7.x/micah/svg?seed=User');
 
-      document.getElementById('modal-student-name').innerText = u.name || 'Student';
-      document.getElementById('modal-student-roll').innerText = `Roll: ${u.roll || 'N/A'} | Class: ${u.classVal || '10th Class'}`;
-      document.getElementById('modal-student-dp').src = (uid === 'admin_ranjan_sir') ? 'https://res.cloudinary.com/vijvpsmy/image/upload/v1793725017/c8w7dvm0gwstvsjcibxh.jpg' : (u.dp || 'https://api.dicebear.com/7.x/micah/svg?seed=User');
-      document.getElementById('modal-rank-overlay').innerHTML = getRankBadgeHtml(uid);
-      
-      document.getElementById('modal-score-quiz').innerText = `${scores.quizScore} Score`;
-      document.getElementById('modal-score-paper').innerText = `${scores.paperScore} Score`;
-      document.getElementById('modal-score-other').innerText = `${scores.otherScore} Score`;
-      document.getElementById('modal-score-total').innerText = `${scores.totalScore} Score`;
+      const normalHeader = document.getElementById('modal-normal-header');
+      const sirHeader = document.getElementById('modal-sir-header');
+      const scoreBox = document.getElementById('modal-score-box');
+
+      if (isSir) {
+        // SIR TAG: SHOW ONLY AVATAR + NAME (NO SCORE)
+        normalHeader.style.display = 'none';
+        scoreBox.style.display = 'none';
+        sirHeader.style.display = 'flex';
+        document.getElementById('modal-sir-dp').src = userDp;
+        document.getElementById('modal-sir-name').innerText = u.name || 'Sir';
+      } else {
+        normalHeader.style.display = 'block';
+        scoreBox.style.display = 'block';
+        sirHeader.style.display = 'none';
+
+        const scores = calculateStudentScores(uid);
+        document.getElementById('modal-student-name').innerText = u.name || 'Student';
+        document.getElementById('modal-student-roll').innerText = `Roll: ${u.roll || 'N/A'} | Class: ${u.classVal || '10th Class'}`;
+        document.getElementById('modal-student-dp').src = userDp;
+        document.getElementById('modal-rank-overlay').innerHTML = getRankBadgeHtml(uid);
+        
+        document.getElementById('modal-score-quiz').innerText = `${scores.quizScore} Score`;
+        document.getElementById('modal-score-paper').innerText = `${scores.paperScore} Score`;
+        document.getElementById('modal-score-other').innerText = `${scores.otherScore} Score`;
+        document.getElementById('modal-score-total').innerText = `${scores.totalScore} Score`;
+      }
 
       document.getElementById('student-score-modal').style.display = 'flex';
     }
@@ -2016,14 +2496,19 @@
     function renderRankings() {
       const podiumContainer = document.getElementById('podium-section');
       const listContainer = document.getElementById('rankings-list-container');
+      if (!hasLoadedLeaderboard) return;
+
       podiumContainer.innerHTML = '';
       listContainer.innerHTML = '';
 
-      const usersArr = Object.keys(userProfilesMap).map(uid => ({
-        id: uid,
-        score: userProfilesMap[uid].score || 0,
-        ...userProfilesMap[uid]
-      })).sort((a, b) => b.score - a.score);
+      // EXCLUDE SIR-TAGGED USERS FROM LEADERBOARD
+      const usersArr = Object.keys(userProfilesMap)
+        .filter(uid => !isTeacherUser(uid, userProfilesMap[uid]))
+        .map(uid => ({
+          id: uid,
+          score: userProfilesMap[uid].score || 0,
+          ...userProfilesMap[uid]
+        })).sort((a, b) => b.score - a.score);
 
       if (usersArr.length > 0) {
         usersArr.slice(0, 3).forEach((u, idx) => {
@@ -2077,10 +2562,10 @@
       if (targetView) targetView.classList.add('active');
     }
 
-    // --- TEACHER QUIZ POSTING ---
+    // --- SIR QUIZ POSTING, VERTICAL BUILDING GRAPH & DELETE ---
     async function postTeacherQuiz() {
       if (!currentUser || !isTeacherUser(currentUser.id, currentUser)) {
-        showToast('Only users with Teacher Tag can post quizzes.', true);
+        showToast('Only users with SIR Tag can post quizzes.', true);
         return;
       }
 
@@ -2110,7 +2595,7 @@
           responses: {},
           isAnswersDisabled: false,
           createdById: currentUser.id,
-          createdByName: currentUser.name || 'Teacher',
+          createdByName: currentUser.name || 'Sir',
           createdByDp: currentUser.dp || ('https://api.dicebear.com/7.x/micah/svg?seed=' + currentUser.id),
           isSentByTeacher: true,
           timestamp: Date.now()
@@ -2128,11 +2613,87 @@
         quizzesList = list;
         seenQuizIds.add(newQuiz.id);
         renderQuizzesList();
+        renderTeacherPostedQuizzes();
         showToast('Quiz published!');
-        switchTab('home');
-        switchHomeSub('quizzes');
       } catch (e) {
         showToast('Failed to publish quiz.', true);
+      } finally {
+        toggleProgressBar(false);
+      }
+    }
+
+    function renderTeacherPostedQuizzes() {
+      const container = document.getElementById('teacher-posted-quizzes-container');
+      if (!container || !currentUser) return;
+      container.innerHTML = '';
+
+      const myQuizzes = quizzesList
+        .filter(q => q && q.createdById === currentUser.id)
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+      if (myQuizzes.length === 0) {
+        container.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:12px;">No quizzes posted by you yet.</div>';
+        return;
+      }
+
+      myQuizzes.forEach(q => {
+        const respMap = q.responses || {};
+        const counts = q.options.map((_, idx) => {
+          let c = 0;
+          for (let uid in respMap) {
+            if (respMap[uid] === idx) c++;
+          }
+          return c;
+        });
+        const maxVotes = Math.max(1, ...counts);
+
+        const barsHtml = q.options.map((optText, idx) => {
+          const c = counts[idx];
+          const heightPct = Math.max(4, Math.round((c / maxVotes) * 100));
+          const isCorrect = idx === q.correctIndex;
+          return `
+            <div class="vbar-col">
+              <div class="vbar-count">${c}</div>
+              <div class="vbar-track">
+                <div class="vbar-fill ${isCorrect ? 'correct' : 'wrong'}" style="height:${heightPct}%;"></div>
+              </div>
+              <div class="vbar-label" title="${optText}">${optText}</div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML += `
+          <div style="background:rgba(255,255,255,0.55); border:1.5px solid var(--card-border); border-radius:20px; padding:12px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="font-weight:800; font-size:0.88rem; flex:1;">${q.question}</div>
+              <button type="button" class="btn-submit btn-danger" style="width:auto; padding:6px 10px; font-size:0.7rem;" onclick="deleteTeacherQuiz('${q.id}')">
+                <i class="fa-solid fa-trash"></i> Delete
+              </button>
+            </div>
+            <div class="vertical-graph-container">${barsHtml}</div>
+          </div>
+        `;
+      });
+    }
+
+    async function deleteTeacherQuiz(quizId) {
+      if (!currentUser || !isTeacherUser(currentUser.id, currentUser)) return;
+      if (!confirm('Are you sure you want to delete this quiz?')) return;
+
+      toggleProgressBar(true);
+      try {
+        const res = await fetch(`${FIREBASE_URL}/Quizzes.json`);
+        const raw = await res.json();
+        const list = raw ? (Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw).filter(Boolean)) : [];
+        const updated = list.filter(q => !(q.id === quizId && q.createdById === currentUser.id));
+
+        await fetch(`${FIREBASE_URL}/Quizzes.json`, { method: 'PUT', body: JSON.stringify(updated) });
+        quizzesList = updated;
+        renderQuizzesList();
+        renderTeacherPostedQuizzes();
+        showToast('Quiz deleted successfully!');
+      } catch (e) {
+        showToast('Failed to delete quiz.', true);
       } finally {
         toggleProgressBar(false);
       }
@@ -2215,12 +2776,14 @@
           </div>
         ` : '';
 
-        const senderName = q.createdByName || (q.createdById && userProfilesMap[q.createdById]?.name) || 'Teacher';
-        const senderDp = q.createdByDp || (q.createdById && userProfilesMap[q.createdById]?.dp) || 'https://api.dicebear.com/7.x/micah/svg?seed=Teacher';
+        const senderName = q.createdByName || (q.createdById && userProfilesMap[q.createdById]?.name) || 'Sir';
+        const senderDp = q.createdByDp || (q.createdById && userProfilesMap[q.createdById]?.dp) || 'https://api.dicebear.com/7.x/micah/svg?seed=Sir';
         const sentByCreditHtml = (q.isSentByTeacher || q.createdById) ? `
-          <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px; font-size:0.68rem; font-weight:600; color:var(--text-muted); opacity:0.85;">
-            <img src="${senderDp}" style="width:18px; height:18px; border-radius:50%; object-fit:cover;">
-            <span>This quiz sent by ${senderName}</span>
+          <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px; font-size:0.68rem; font-weight:600; color:var(--text-muted); opacity:0.9;">
+            <div class="dp-wrapper">
+              <img src="${senderDp}" style="width:20px; height:20px; border-radius:50%; object-fit:cover; border:1.5px solid #FFA500;">
+            </div>
+            <span>This quiz sent by ${senderName} <span class="sir-badge-tag">SIR</span></span>
           </div>
         ` : '';
 
@@ -2300,16 +2863,13 @@
       if (quiz.isAnswersDisabled) { showToast('Quiz is locked by admin!', true); return; }
       if (quiz.responses && quiz.responses[currentUser.id] !== undefined) return;
 
-      // 1. Lock all options for this quiz immediately + show loader above question
       syncingQuizMap[quizId] = selectedOptIdx;
       renderQuizzesList();
 
-      // 2. Save first to localStorage so it is recorded & can auto-sync when online
       const pending = loadPendingQuizzes().filter(item => item.quizId !== quizId);
       pending.push({ quizId, optIdx: selectedOptIdx, scoreAdded: false, timestamp: Date.now() });
       savePendingQuizzes(pending);
 
-      // 3. Sync with Firebase before revealing right/wrong state
       try {
         const res = await fetch(`${FIREBASE_URL}/Quizzes.json`);
         const latestRaw = await res.json();
@@ -2328,11 +2888,11 @@
         await fetch(`${FIREBASE_URL}/Quizzes.json`, { method: 'PUT', body: JSON.stringify(quizzesList) });
         await fetch(`${FIREBASE_URL}/UsersMap/${currentUser.id}.json`, { method: 'PUT', body: JSON.stringify(currentUser) });
 
-        // Remove from pending queue once synced
         savePendingQuizzes(loadPendingQuizzes().filter(item => item.quizId !== quizId));
 
         delete syncingQuizMap[quizId];
         renderQuizzesList();
+        renderTeacherPostedQuizzes();
         renderRankings();
 
         if (isCorrect) {
@@ -2341,36 +2901,25 @@
           showToast('Wrong Answer!', true);
         }
       } catch (e) {
-        // Keep in localStorage pending queue; reveal recorded choice without marking synced
         delete syncingQuizMap[quizId];
         renderQuizzesList();
         showToast('Saved locally. Will sync automatically when online.', true);
       }
     }
 
-    // --- YOUTUBE VIDEO LIST & SLIDE-DOWN / DRAGGABLE MINI-PLAYER (UNCHANGED LINK) ---
-    function isYouTubeItem(post, rawLink) {
-      if (post && post.videoId) return true;
-      if (!rawLink) return false;
-      return /youtube\.com|youtu\.be|youtube-nocookie\.com/i.test(rawLink);
-    }
-
+    // --- YOUTUBE VIDEO LIST & FLOATING CLEAN PLAYER (150% - 200% ZOOM) ---
     function buildEmbeddableYouTubeUrl(rawLink) {
       if (!rawLink) return '';
       const trimmed = String(rawLink).trim();
+      let videoId = '';
       if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
-        return `https://www.youtube.com/embed/${trimmed}?autoplay=1&playsinline=1`;
+        videoId = trimmed;
+      } else {
+        const m = trimmed.match(/(?:v=|\/embed\/|youtu\.be\/|\/shorts\/)([a-zA-Z0-9_-]{11})/);
+        if (m) videoId = m[1];
       }
-      if (/youtube\.com\/embed\//i.test(trimmed)) {
-        return trimmed + (trimmed.includes('?') ? '&autoplay=1&playsinline=1' : '?autoplay=1&playsinline=1');
-      }
-      const watchMatch = trimmed.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
-      if (watchMatch) {
-        return `https://www.youtube.com/embed/${watchMatch[1]}?autoplay=1&playsinline=1`;
-      }
-      const shortMatch = trimmed.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
-      if (shortMatch) {
-        return `https://www.youtube.com/embed/${shortMatch[1]}?autoplay=1&playsinline=1`;
+      if (videoId) {
+        return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&autoplay=1`;
       }
       return trimmed;
     }
@@ -2389,6 +2938,7 @@
 
     function renderVideosList() {
       const container = document.getElementById('videos-list-container');
+      if (!hasLoadedVideos) return;
       container.innerHTML = '';
 
       if (homePosts.length === 0) {
@@ -2409,8 +2959,11 @@
 
         container.innerHTML += `
           <div class="video-card" onclick="handleVideoClick(decodeURIComponent('${encodedUrl}'), ${isCloud}, decodeURIComponent('${encodedTitle}'))">
-            <span class="video-type-badge ${isCloud ? 'badge-cloud' : 'badge-yt'}">${isCloud ? 'Cloudinary (App)' : 'YouTube Mini'}</span>
-            <img src="${thumbUrl}" class="video-thumb" onerror="this.src='https://placehold.co/400x200?text=Video'">
+            <span class="video-type-badge ${isCloud ? 'badge-cloud' : 'badge-yt'}">${isCloud ? 'Cloudinary (App)' : 'YouTube'}</span>
+            <div class="video-thumb-wrap">
+              <div class="skeleton-shimmer" style="position:absolute; inset:0; border-radius:0; z-index:1;"></div>
+              <img src="${thumbUrl}" class="video-thumb" onload="if(this.previousElementSibling) this.previousElementSibling.style.display='none';" onerror="if(this.previousElementSibling) this.previousElementSibling.style.display='none'; this.src='https://placehold.co/400x200?text=Video'">
+            </div>
             <div style="padding: 12px 16px; font-weight:800; font-size:0.9rem;">${videoTitle}</div>
           </div>
         `;
@@ -2429,122 +2982,144 @@
         vEl.play();
         document.getElementById('custom-play-pause-icon').className = "fa-solid fa-pause";
       } else {
-        openYtMiniPlayer(url, title);
+        openYtMiniPlayer(url);
       }
     }
 
-    function openYtMiniPlayer(rawLink, title) {
-      activeMiniPlayerRawLink = rawLink || '';
-      const player = document.getElementById('yt-mini-player');
+    function openYtMiniPlayer(rawLink) {
+      const player = document.getElementById('floatingPlayer');
       const iframe = document.getElementById('yt-mini-iframe');
-      document.getElementById('yt-mini-title').innerText = title || 'YouTube Video';
+      if (!player || !iframe) return;
 
-      // Reset to top mode on first open
-      player.classList.remove('docked');
-      player.style.top = '66px';
+      player.classList.remove('mini');
+      player.style.display = 'block';
       player.style.left = '50%';
-      player.style.right = 'auto';
-      player.style.bottom = 'auto';
+      player.style.top = '70px';
       player.style.transform = 'translateX(-50%)';
+      player.style.width = Math.min(window.innerWidth * 0.85, 720) + 'px';
 
       iframe.src = buildEmbeddableYouTubeUrl(rawLink);
-      player.style.display = 'block';
+
+      // Lock rect to px coords after display
+      const rect = player.getBoundingClientRect();
+      player.style.left = rect.left + 'px';
+      player.style.top = rect.top + 'px';
+      player.style.transform = 'none';
+      updateFloatingSizeAndZoomByY(rect.top);
     }
 
     function closeYtMiniPlayer() {
-      const player = document.getElementById('yt-mini-player');
+      const player = document.getElementById('floatingPlayer');
       const iframe = document.getElementById('yt-mini-iframe');
-      iframe.src = '';
-      player.style.display = 'none';
-      player.classList.remove('docked');
-      activeMiniPlayerRawLink = '';
+      if (iframe) iframe.src = '';
+      if (player) {
+        player.style.display = 'none';
+        player.classList.remove('mini');
+      }
     }
 
-    function openMiniPlayerLinkInApp() {
-      if (!activeMiniPlayerRawLink) return;
-      const fullUrl = /^https?:\/\//i.test(activeMiniPlayerRawLink)
-        ? activeMiniPlayerRawLink
-        : `https://www.youtube.com/watch?v=${activeMiniPlayerRawLink}`;
-      openExternalLink(fullUrl);
+    function updateFloatingSizeAndZoomByY(currentTop) {
+      const player = document.getElementById('floatingPlayer');
+      const videoInner = document.getElementById('videoInner');
+      if (!player || !videoInner) return;
+
+      const screenH = window.innerHeight;
+      const minTop = 20;
+      const maxTop = screenH * 0.68;
+
+      let progress = (currentTop - minTop) / (maxTop - minTop);
+      progress = Math.max(0, Math.min(1, progress));
+
+      const maxWidth = Math.min(window.innerWidth * 0.85, 720);
+      const minWidth = Math.max(180, window.innerWidth * 0.38);
+      const newWidth = maxWidth - (maxWidth - minWidth) * progress;
+      player.style.width = newWidth + 'px';
+
+      const minZoom = 1.5;
+      const maxZoom = 2.0;
+      const currentZoom = minZoom + (maxZoom - minZoom) * progress;
+      videoInner.style.transform = `scale(${currentZoom.toFixed(3)}) translateY(0%)`;
+
+      if (progress > 0.45) {
+        player.classList.add('mini');
+      } else {
+        player.classList.remove('mini');
+      }
     }
 
-    function dockMiniPlayerToCorner(player, targetLeft = null, targetTop = null) {
-      player.classList.add('docked');
-      player.style.transform = 'none';
-      player.style.right = 'auto';
-      player.style.bottom = 'auto';
-
-      const w = player.offsetWidth || 192;
-      const h = player.offsetHeight || 144;
-      const maxX = Math.max(8, window.innerWidth - w - 10);
-      const maxY = Math.max(8, window.innerHeight - h - 94);
-
-      const finalLeft = targetLeft !== null ? Math.min(Math.max(8, targetLeft), maxX) : maxX;
-      const finalTop = targetTop !== null ? Math.min(Math.max(8, targetTop), maxY) : maxY;
-
-      player.style.left = finalLeft + 'px';
-      player.style.top = finalTop + 'px';
-    }
-
-    function initMiniPlayerDrag() {
-      const player = document.getElementById('yt-mini-player');
-      const handle = document.getElementById('yt-mini-drag-handle');
-      if (!player || !handle) return;
+    function initFloatingPlayerDrag() {
+      const player = document.getElementById('floatingPlayer');
+      const videoInner = document.getElementById('videoInner');
+      const dragHandle = document.getElementById('dragHandle');
+      if (!player || !videoInner || !dragHandle) return;
 
       let isDragging = false;
-      let startX = 0;
-      let startY = 0;
-      let origLeft = 0;
-      let origTop = 0;
+      let startX = 0, startY = 0;
+      let initialLeft = 0, initialTop = 0;
 
-      handle.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button')) return;
+      function startDrag(clientX, clientY) {
         isDragging = true;
-        handle.setPointerCapture(e.pointerId);
-
         const rect = player.getBoundingClientRect();
-        player.style.transform = 'none';
-        player.style.left = rect.left + 'px';
-        player.style.top = rect.top + 'px';
-        player.style.right = 'auto';
-        player.style.bottom = 'auto';
+        startX = clientX;
+        startY = clientY;
+        initialLeft = rect.left;
+        initialTop = rect.top;
+        player.style.transition = 'none';
+        videoInner.style.transition = 'none';
+      }
 
-        startX = e.clientX;
-        startY = e.clientY;
-        origLeft = rect.left;
-        origTop = rect.top;
-      });
-
-      handle.addEventListener('pointermove', (e) => {
+      function moveDrag(clientX, clientY) {
         if (!isDragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
 
-        // Sliding downward when not yet docked snaps into corner mini-player
-        if (!player.classList.contains('docked') && dy > 45) {
-          dockMiniPlayerToCorner(player, origLeft + dx, origTop + dy);
-          origLeft = parseFloat(player.style.left) || origLeft;
-          origTop = parseFloat(player.style.top) || origTop;
-          startX = e.clientX;
-          startY = e.clientY;
-          return;
-        }
+        let newLeft = initialLeft + dx;
+        let newTop = initialTop + dy;
 
-        const w = player.offsetWidth || 192;
-        const h = player.offsetHeight || 144;
-        const maxX = Math.max(8, window.innerWidth - w - 8);
-        const maxY = Math.max(8, window.innerHeight - h - 8);
+        const maxLeft = window.innerWidth - player.offsetWidth;
+        const maxTop = window.innerHeight - player.offsetHeight;
 
-        const nextLeft = Math.min(Math.max(8, origLeft + dx), maxX);
-        const nextTop = Math.min(Math.max(8, origTop + dy), maxY);
+        newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+        newTop = Math.max(0, Math.min(newTop, maxTop));
 
-        player.style.left = nextLeft + 'px';
-        player.style.top = nextTop + 'px';
-      });
+        player.style.left = newLeft + 'px';
+        player.style.top = newTop + 'px';
 
-      handle.addEventListener('pointerup', () => {
+        updateFloatingSizeAndZoomByY(newTop);
+      }
+
+      function endDrag() {
+        if (!isDragging) return;
         isDragging = false;
+        player.style.transition = 'width 0.2s ease, border-radius 0.2s ease, box-shadow 0.2s ease';
+        videoInner.style.transition = 'transform 0.15s ease-out';
+      }
+
+      dragHandle.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        const t = e.touches[0];
+        startDrag(t.clientX, t.clientY);
+      }, { passive: false });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        const t = e.touches[0];
+        moveDrag(t.clientX, t.clientY);
+        e.preventDefault();
+      }, { passive: false });
+
+      window.addEventListener('touchend', endDrag);
+
+      dragHandle.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        startDrag(e.clientX, e.clientY);
       });
+
+      window.addEventListener('mousemove', (e) => {
+        moveDrag(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mouseup', endDrag);
     }
 
     function toggleVideoControlsOverlay(mode) {
@@ -3054,7 +3629,6 @@
         await fetch(`${FIREBASE_URL}/Papers.json`, { method: 'PUT', body: JSON.stringify(papersList) });
         await fetch(`${FIREBASE_URL}/UsersMap/${currentUser.id}.json`, { method: 'PUT', body: JSON.stringify(currentUser) });
 
-        // 100% only after all data exchanges complete
         setSubmitLockProgress(100, 'Completed!');
         await new Promise(r => setTimeout(r, 400));
 
@@ -3186,12 +3760,16 @@
     function openGroupChat() {
       currentChatMode = 'group';
       activeTargetUserId = null;
+      lastRenderedChatSignature = '';
+      lastChatMsgCount = 0;
+      document.getElementById('new-msg-scroll-btn').style.display = 'none';
       document.getElementById('chat-home-view').style.display = 'none';
       document.getElementById('chat-active-view').style.display = 'block';
       document.getElementById('chat-header-right').style.display = 'none';
       document.getElementById('chat-input-bar-container').style.display = 'flex';
 
       updateGroupBlockStatusUI();
+      updateTypingIndicatorUI();
 
       document.getElementById('chat-header-left').innerHTML = `
         <i class="fa-solid fa-chevron-left" style="cursor:pointer; font-size:1.1rem; padding:4px;" onclick="closeActiveChat()"></i>
@@ -3211,6 +3789,9 @@
       if (!currentUser || currentUser.id === targetUid) return;
       currentChatMode = 'dm';
       activeTargetUserId = targetUid;
+      lastRenderedChatSignature = '';
+      lastChatMsgCount = 0;
+      document.getElementById('new-msg-scroll-btn').style.display = 'none';
       document.getElementById('chat-home-view').style.display = 'none';
       document.getElementById('chat-active-view').style.display = 'block';
       document.getElementById('chat-header-right').style.display = 'block';
@@ -3221,19 +3802,21 @@
       document.getElementById('dropdown-block-btn').innerText = isBlocked ? 'Unblock User' : 'Block User';
 
       updateDmBlockStatusUI();
+      updateTypingIndicatorUI();
 
       let targetDp = (targetUid === 'admin_ranjan_sir') ? 'https://res.cloudinary.com/vijvpsmy/image/upload/v1793725017/c8w7dvm0gwstvsjcibxh.jpg' : (targetUser.dp || 'https://api.dicebear.com/7.x/micah/svg?seed=User');
+      const isTargetSir = isTeacherUser(targetUid, targetUser);
 
       document.getElementById('chat-header-left').innerHTML = `
         <i class="fa-solid fa-chevron-left" style="cursor:pointer; font-size:1.1rem; padding:4px;" onclick="closeActiveChat()"></i>
         <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="openStudentScoreModal('${targetUid}')">
           <div class="dp-wrapper">
-            <img src="${targetDp}" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
-            ${getRankBadgeHtml(targetUid)}
+            <img src="${targetDp}" style="width:36px; height:36px; border-radius:50%; object-fit:cover; ${isTargetSir ? 'border:2px solid #FFA500;' : ''}">
+            ${isTargetSir ? `<div class="sir-avatar-pill">SIR</div>` : getRankBadgeHtml(targetUid)}
           </div>
           <div>
-            <h2 style="font-size:0.95rem;">${targetUser.name}</h2>
-            <span style="font-size:0.65rem; color:var(--text-muted);">Roll: ${targetUser.roll || 'N/A'}</span>
+            <h2 style="font-size:0.95rem;">${targetUser.name} ${isTargetSir ? '<span class="sir-badge-tag">SIR</span>' : ''}</h2>
+            ${isTargetSir ? '' : `<span style="font-size:0.65rem; color:var(--text-muted);">Roll: ${targetUser.roll || 'N/A'}</span>`}
           </div>
         </div>
       `;
@@ -3266,8 +3849,11 @@
     }
 
     function closeActiveChat() {
+      clearMyTypingStatus();
       currentChatMode = 'home';
       activeTargetUserId = null;
+      document.getElementById('new-msg-scroll-btn').style.display = 'none';
+      document.getElementById('typing-indicator-bar').style.display = 'none';
       document.getElementById('chat-active-view').style.display = 'none';
       document.getElementById('chat-home-view').style.display = 'block';
       document.getElementById('chat-header-right').style.display = 'none';
@@ -3276,6 +3862,14 @@
 
       document.getElementById('chat-header-left').innerHTML = `<h2>Ranjan Sir Academy</h2>`;
       renderChatUserList();
+    }
+
+    function scrollToBottomAndHideBtn() {
+      const scrollArea = document.getElementById('main-content-scroll');
+      if (scrollArea) {
+        scrollArea.scrollTo({ top: scrollArea.scrollHeight, behavior: 'smooth' });
+      }
+      document.getElementById('new-msg-scroll-btn').style.display = 'none';
     }
 
     function toggleChatMenu() {
@@ -3334,17 +3928,18 @@
       filteredKeys.forEach(uid => {
         const u = userProfilesMap[uid];
         const isBlocked = blockedUsersMap[uid] === true;
+        const isSir = isTeacherUser(uid, u);
         let userDp = (uid === 'admin_ranjan_sir') ? 'https://res.cloudinary.com/vijvpsmy/image/upload/v1793725017/c8w7dvm0gwstvsjcibxh.jpg' : (u.dp || 'https://api.dicebear.com/7.x/micah/svg?seed=User');
 
         container.innerHTML += `
           <div class="rank-list-item" style="${isBlocked ? 'opacity:0.5;' : ''}" onclick="openDirectChat('${uid}')">
             <div class="dp-wrapper">
-              <img src="${userDp}" style="width:45px; height:45px; border-radius:50%; object-fit:cover;">
-              ${getRankBadgeHtml(uid)}
+              <img src="${userDp}" style="width:45px; height:45px; border-radius:50%; object-fit:cover; ${isSir ? 'border:2px solid #FFA500;' : ''}">
+              ${isSir ? `<div class="sir-avatar-pill">SIR</div>` : getRankBadgeHtml(uid)}
             </div>
             <div style="flex:1;">
-              <div style="font-size:0.9rem; font-weight:800;">${u.name} ${isBlocked ? '(Blocked)' : ''}</div>
-              <div style="font-size:0.7rem; color:var(--text-muted);">Roll: ${u.roll || 'N/A'} | Class: ${u.classVal || '10th Class'}</div>
+              <div style="font-size:0.9rem; font-weight:800;">${u.name} ${isSir ? '<span class="sir-badge-tag">SIR</span>' : ''} ${isBlocked ? '(Blocked)' : ''}</div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">${isSir ? 'Academy Faculty' : `Roll: ${u.roll || 'N/A'} | Class: ${u.classVal || '10th Class'}`}</div>
             </div>
             <i class="fa-solid fa-comment" style="color:#15803d; font-size:1.1rem;"></i>
           </div>
@@ -3386,7 +3981,7 @@
       await fetch(`${FIREBASE_URL}/DirectChats/${chatId}.json`, { method: 'DELETE' });
 
       showToast('Chat history deleted.');
-      renderChatMessages([]);
+      renderChatMessages([], true);
       document.getElementById('chat-dropdown-menu').style.display = 'none';
     }
 
@@ -3396,6 +3991,7 @@
       document.getElementById('chat-multi-btn-text').innerText = isChatMultiSelect ? "Cancel Selection" : "Multi-Select Delete";
       showToast(isChatMultiSelect ? "Multi-select enabled. Tap your messages/photos to select." : "Multi-select disabled.");
       updateBatchDeleteBar();
+      renderChatMessages(currentChatList, true);
     }
 
     function updateBatchDeleteBar() {
@@ -3425,6 +4021,8 @@
 
       setTimeout(async () => {
         try {
+          selectedChatMsgIds.forEach(id => removeFromPendingQueueById(id));
+
           if (currentChatMode === 'group') {
             currentChatList = currentChatList.filter(m => !selectedChatMsgIds.has(m.msgId));
             await fetch(`${FIREBASE_URL}/GlobalChat.json`, { method: 'PUT', body: JSON.stringify(currentChatList) });
@@ -3437,7 +4035,7 @@
           isChatMultiSelect = false;
           document.getElementById('chat-multi-btn-text').innerText = "Multi-Select Delete";
           updateBatchDeleteBar();
-          renderChatMessages(currentChatList);
+          renderChatMessages(currentChatList, true);
           showToast('Selected items deleted!');
         } catch (e) {
           showToast('Error deleting messages.', true);
@@ -3481,27 +4079,41 @@
       });
     }
 
-    function renderChatMessages(messages) {
+    function renderChatMessages(messages, forceRender = false) {
       const container = document.getElementById('chat-messages-container');
-      if (!container) return;
-      
-      const isAtBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 100;
+      const scrollArea = document.getElementById('main-content-scroll');
+      if (!container || !scrollArea) return;
+
+      const uniqueMessages = deduplicateMessagesById(messages || []);
+      const signature = uniqueMessages.map(m => `${m.msgId}:${selectedChatMsgIds.has(m.msgId) ? 1 : 0}`).join('|');
+
+      // Avoid wiping DOM unnecessarily during polling (prevents breaking touch/scroll/hold)
+      if (!forceRender && signature === lastRenderedChatSignature) return;
+
+      const hasNewMessages = uniqueMessages.length > lastChatMsgCount && lastChatMsgCount > 0;
+      const distFromBottom = scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight;
+      const isReadingMode = distFromBottom > 220;
+
+      lastRenderedChatSignature = signature;
+      lastChatMsgCount = uniqueMessages.length;
       
       container.innerHTML = '';
-      currentChatList = messages || [];
+      currentChatList = uniqueMessages;
 
-      if (!messages || messages.length === 0) {
+      if (uniqueMessages.length === 0) {
         container.innerHTML = '<div style="text-align:center; font-size:0.8rem; color:var(--text-muted); padding:30px;">No messages yet. Say hello!</div>';
         return;
       }
 
-      messages.forEach(msg => {
+      uniqueMessages.forEach(msg => {
         if (!msg) return;
         const isMy = currentUser && (msg.senderId === currentUser.id);
         const uProf = userProfilesMap[msg.senderId] || {};
-        const senderIsTeacher = isTeacherUser(msg.senderId, uProf);
+        const senderIsSir = isTeacherUser(msg.senderId, uProf);
         
-        const dpDisplay = (msg.senderId === 'admin_ranjan_sir' || msg.isAdmin) ? 'https://res.cloudinary.com/vijvpsmy/image/upload/v1793725017/c8w7dvm0gwstvsjcibxh.jpg' : (uProf.dp || 'https://api.dicebear.com/7.x/micah/svg?seed=User');
+        const dpDisplay = (msg.senderId === 'admin_ranjan_sir' || msg.isAdmin)
+          ? 'https://res.cloudinary.com/vijvpsmy/image/upload/v1793725017/c8w7dvm0gwstvsjcibxh.jpg'
+          : (uProf.dp || 'https://api.dicebear.com/7.x/micah/svg?seed=User');
         const isSelected = selectedChatMsgIds.has(msg.msgId);
 
         const msgDiv = document.createElement('div');
@@ -3510,7 +4122,7 @@
         let replyHtml = '';
         if (msg.replyTo) {
           replyHtml = `
-            <div onclick="triggerBlueFlashEffect('${msg.replyTo.msgId}')" style="background:rgba(0,0,0,0.08); padding:4px 8px; border-radius:8px; margin-bottom:4px; font-size:0.72rem; border-left:3px solid #15803d; cursor:pointer;">
+            <div onclick="triggerBlueFlashEffect('${msg.replyTo.msgId}'); event.stopPropagation();" style="background:rgba(0,0,0,0.08); padding:4px 8px; border-radius:8px; margin-bottom:4px; font-size:0.72rem; border-left:3px solid #15803d; cursor:pointer;">
               <strong>Replying to ${msg.replyTo.senderName}:</strong> ${msg.replyTo.text}
             </div>
           `;
@@ -3526,19 +4138,18 @@
         }
 
         let parsedContent = parseTextLinksToHtml(msg.text || '');
-        const teacherTagInline = senderIsTeacher ? `<span class="teacher-badge-tag">Teacher</span>` : '';
-        const teacherAvatarPill = senderIsTeacher ? `<div class="teacher-avatar-pill">Teacher</div>` : '';
-        const bubbleClass = `chat-bubble ${senderIsTeacher && !msg.isAdmin ? 'teacher-bubble' : ''} ${isSelected ? 'selected-for-del' : ''}`;
+        const sirTagInline = senderIsSir ? `<span class="sir-badge-tag">SIR</span>` : '';
+        const sirAvatarPill = senderIsSir ? `<div class="sir-avatar-pill">SIR</div>` : '';
+        const bubbleClass = `chat-bubble ${senderIsSir && !msg.isAdmin ? 'sir-bubble' : ''} ${isSelected ? 'selected-for-del' : ''}`;
 
         msgDiv.innerHTML = `
           <div class="dp-wrapper" onclick="openStudentScoreModal('${msg.senderId}')" style="cursor:pointer; flex-shrink:0;">
-            <img src="${dpDisplay}" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid ${senderIsTeacher ? '#FFA500' : 'var(--card-border)'};">
-            ${getRankBadgeHtml(msg.senderId)}
-            ${teacherAvatarPill}
+            <img src="${dpDisplay}" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid ${senderIsSir ? '#FFA500' : 'var(--card-border)'};">
+            ${senderIsSir ? sirAvatarPill : getRankBadgeHtml(msg.senderId)}
           </div>
           <div class="chat-bubble-wrapper">
             <div id="bubble_${msg.msgId}" class="${bubbleClass}" style="${isSelected ? 'border: 2px solid #ef4444; background: rgba(239, 68, 68, 0.2);' : ''}">
-              ${teacherTagInline}
+              ${sirTagInline}
               ${replyHtml}
               ${mediaHtml}
               ${parsedContent ? `<div style="margin-top:${msg.imageUrl ? '6px' : '0'};">${parsedContent}</div>` : ''}
@@ -3550,78 +4161,138 @@
         const wrapper = msgDiv.querySelector('.chat-bubble-wrapper');
         const bubbleEl = msgDiv.querySelector('.chat-bubble');
         
-        let startX = 0;
-        let currentX = 0;
-        let isDragging = false;
-        const SWIPE_THRESHOLD = 120;
+        // 1. SWIPE-TO-REPLY (ONLY TRIGGER ON RELEASE) + 2. STATIONARY LONG-PRESS DELETE
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let currentSwipeX = 0;
+        let isSwiping = false;
+        let movedDuringTouch = false;
+        const SWIPE_THRESHOLD = 95;
+        const MOVE_CANCEL_LIMIT = 8;
 
         wrapper.addEventListener('touchstart', (e) => {
-          startX = e.touches[0].clientX;
-          isDragging = true;
+          const t = e.touches[0];
+          touchStartX = t.clientX;
+          touchStartY = t.clientY;
+          currentSwipeX = 0;
+          isSwiping = true;
+          movedDuringTouch = false;
           bubbleEl.style.transition = 'none';
-        });
+
+          if (chatHoldTimer) clearTimeout(chatHoldTimer);
+          chatHoldTimer = setTimeout(() => {
+            if (!movedDuringTouch) {
+              if (isMy) {
+                if (!isChatMultiSelect) toggleChatMultiSelect();
+                selectedChatMsgIds.add(msg.msgId);
+                renderChatMessages(currentChatList, true);
+                updateBatchDeleteBar();
+              } else {
+                showToast("You can only delete your own messages.", true);
+              }
+            }
+          }, 800);
+        }, { passive: true });
 
         wrapper.addEventListener('touchmove', (e) => {
-          if (!isDragging) return;
-          const touchX = e.touches[0].clientX;
-          const diffX = touchX - startX;
+          if (!isSwiping) return;
+          const t = e.touches[0];
+          const diffX = t.clientX - touchStartX;
+          const diffY = t.clientY - touchStartY;
 
-          if (diffX > 0) {
-            currentX = Math.min(diffX, SWIPE_THRESHOLD + 30);
-            bubbleEl.style.transform = `translateX(${currentX}px)`;
+          // Cancel long-press if user moves finger even slightly
+          if (Math.abs(diffX) > MOVE_CANCEL_LIMIT || Math.abs(diffY) > MOVE_CANCEL_LIMIT) {
+            movedDuringTouch = true;
+            if (chatHoldTimer) {
+              clearTimeout(chatHoldTimer);
+              chatHoldTimer = null;
+            }
           }
-        });
+
+          // Allow smooth left-to-right drag and returning right-to-left without triggering reply yet
+          if (diffX > 0 && Math.abs(diffX) > Math.abs(diffY)) {
+            currentSwipeX = Math.min(diffX, SWIPE_THRESHOLD + 25);
+            bubbleEl.style.transform = `translateX(${currentSwipeX}px)`;
+          } else {
+            currentSwipeX = 0;
+            bubbleEl.style.transform = 'translateX(0px)';
+          }
+        }, { passive: true });
 
         wrapper.addEventListener('touchend', () => {
-          if (!isDragging) return;
-          isDragging = false;
+          if (chatHoldTimer) {
+            clearTimeout(chatHoldTimer);
+            chatHoldTimer = null;
+          }
+          if (!isSwiping) return;
+          isSwiping = false;
           bubbleEl.style.transition = 'transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)';
 
-          if (currentX >= SWIPE_THRESHOLD) {
+          // ONLY trigger reply when released past threshold (if user dragged back left, currentSwipeX < threshold -> ignored)
+          if (currentSwipeX >= SWIPE_THRESHOLD) {
             if (navigator.vibrate) navigator.vibrate(40);
             setReplyMessage(msg.msgId, msg.senderName || uProf.name || 'Student', msg.text || (msg.imageUrl ? '[Photo]' : ''));
           }
 
           bubbleEl.style.transform = 'translateX(0px)';
-          currentX = 0;
+          currentSwipeX = 0;
+        });
+
+        wrapper.addEventListener('touchcancel', () => {
+          if (chatHoldTimer) {
+            clearTimeout(chatHoldTimer);
+            chatHoldTimer = null;
+          }
+          isSwiping = false;
+          currentSwipeX = 0;
+          bubbleEl.style.transform = 'translateX(0px)';
+        });
+
+        // Desktop mouse long-press support
+        bubbleEl.addEventListener('mousedown', (e) => {
+          const mx = e.clientX;
+          const my = e.clientY;
+          movedDuringTouch = false;
+          const onMove = (ev) => {
+            if (Math.abs(ev.clientX - mx) > MOVE_CANCEL_LIMIT || Math.abs(ev.clientY - my) > MOVE_CANCEL_LIMIT) {
+              movedDuringTouch = true;
+              clearTimeout(chatHoldTimer);
+            }
+          };
+          const onUp = () => {
+            clearTimeout(chatHoldTimer);
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+          };
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+          chatHoldTimer = setTimeout(() => {
+            if (!movedDuringTouch) {
+              if (isMy) {
+                if (!isChatMultiSelect) toggleChatMultiSelect();
+                selectedChatMsgIds.add(msg.msgId);
+                renderChatMessages(currentChatList, true);
+                updateBatchDeleteBar();
+              } else {
+                showToast("You can only delete your own messages.", true);
+              }
+            }
+          }, 800);
         });
 
         bubbleEl.addEventListener('click', (e) => {
           handleChatBubbleClick(msg.msgId, isMy, e);
         });
 
-        bubbleEl.addEventListener('mousedown', () => {
-          chatHoldTimer = setTimeout(() => {
-            if (isMy) {
-              if (!isChatMultiSelect) toggleChatMultiSelect();
-              selectedChatMsgIds.add(msg.msgId);
-              renderChatMessages(currentChatList);
-              updateBatchDeleteBar();
-            } else {
-              showToast("You can only delete your own messages.", true);
-            }
-          }, 800);
-        });
-        bubbleEl.addEventListener('mouseup', () => clearTimeout(chatHoldTimer));
-        bubbleEl.addEventListener('touchstart', () => {
-          chatHoldTimer = setTimeout(() => {
-            if (isMy) {
-              if (!isChatMultiSelect) toggleChatMultiSelect();
-              selectedChatMsgIds.add(msg.msgId);
-              renderChatMessages(currentChatList);
-              updateBatchDeleteBar();
-            } else {
-              showToast("You can only delete your own messages.", true);
-            }
-          }, 800);
-        });
-        bubbleEl.addEventListener('touchend', () => clearTimeout(chatHoldTimer));
-
         container.appendChild(msgDiv);
       });
 
-      if (isAtBottom) {
-        container.scrollTop = container.scrollHeight;
+      // SMART AUTO-SCROLL & "NEW MESSAGE ↓" BUTTON
+      if (!isReadingMode) {
+        scrollArea.scrollTop = scrollArea.scrollHeight;
+        document.getElementById('new-msg-scroll-btn').style.display = 'none';
+      } else if (hasNewMessages) {
+        document.getElementById('new-msg-scroll-btn').style.display = 'flex';
       }
     }
 
@@ -3638,14 +4309,13 @@
         selectedChatMsgIds.add(msgId);
       }
 
-      // Auto-exit multi-select when all selections are cleared so single-tap won't select again
       if (selectedChatMsgIds.size === 0) {
         isChatMultiSelect = false;
         const btnText = document.getElementById('chat-multi-btn-text');
         if (btnText) btnText.innerText = "Multi-Select Delete";
       }
 
-      renderChatMessages(currentChatList);
+      renderChatMessages(currentChatList, true);
       updateBatchDeleteBar();
     }
 
@@ -3729,17 +4399,18 @@
       };
 
       cancelReplyMessage();
+      clearMyTypingStatus();
       inputEl.value = '';
 
       if (currentChatMode === 'group') {
         seenGroupMsgIds.add(newMsg.msgId);
         saveOwnSentMsgLocally(newMsg, 'group');
-        renderChatMessages(mergeWithOwnLocalPending(currentChatList, 'group'));
+        renderChatMessages(mergeWithOwnLocalPending(currentChatList, 'group'), true);
         flushOwnPendingMessages();
       } else if (currentChatMode === 'dm' && activeTargetUserId) {
         seenDmMsgIds.add(newMsg.msgId);
         saveOwnSentMsgLocally(newMsg, 'dm', activeTargetUserId);
-        renderChatMessages(mergeWithOwnLocalPending(currentChatList, 'dm', activeTargetUserId));
+        renderChatMessages(mergeWithOwnLocalPending(currentChatList, 'dm', activeTargetUserId), true);
         flushOwnPendingMessages();
       }
     }
@@ -3775,17 +4446,18 @@
       };
 
       cancelReplyMessage();
+      clearMyTypingStatus();
       inputEl.value = '';
 
       if (currentChatMode === 'group') {
         seenGroupMsgIds.add(newMsg.msgId);
         saveOwnSentMsgLocally(newMsg, 'group');
-        renderChatMessages(mergeWithOwnLocalPending(currentChatList, 'group'));
+        renderChatMessages(mergeWithOwnLocalPending(currentChatList, 'group'), true);
         flushOwnPendingMessages();
       } else if (currentChatMode === 'dm' && activeTargetUserId) {
         seenDmMsgIds.add(newMsg.msgId);
         saveOwnSentMsgLocally(newMsg, 'dm', activeTargetUserId);
-        renderChatMessages(mergeWithOwnLocalPending(currentChatList, 'dm', activeTargetUserId));
+        renderChatMessages(mergeWithOwnLocalPending(currentChatList, 'dm', activeTargetUserId), true);
         flushOwnPendingMessages();
       }
     }
@@ -3865,7 +4537,11 @@
 
     function switchTab(tabName) {
       if (tabName === 'teacher-quiz' && (!currentUser || !isTeacherUser(currentUser.id, currentUser))) {
-        showToast('Teacher Tag required to open Quiz post tab.', true);
+        showToast('SIR Tag required to open Quiz post tab.', true);
+        return;
+      }
+      if (tabName === 'game' && (!gameModeEnabled || !gameModeLink)) {
+        showToast('Game mode is currently off.', true);
         return;
       }
 
@@ -3880,7 +4556,23 @@
       if (tabName === 'chat') {
         closeActiveChat();
       } else {
+        clearMyTypingStatus();
+        document.getElementById('new-msg-scroll-btn').style.display = 'none';
         document.getElementById('chat-input-bar-container').style.display = 'none';
+      }
+
+      if (tabName === 'teacher-quiz') {
+        renderTeacherPostedQuizzes();
+      }
+
+      if (tabName === 'game') {
+        const iframe = document.getElementById('game-iframe');
+        const skel = document.getElementById('game-skeleton-overlay');
+        if (loadedGameUrl !== gameModeLink) {
+          skel.style.display = 'flex';
+          iframe.src = gameModeLink;
+          loadedGameUrl = gameModeLink;
+        }
       }
 
       if (tabName === 'profile') {
