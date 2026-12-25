@@ -28,7 +28,7 @@
 
     body {
       font-family: 'Fredoka', 'Noto Sans Devanagari', sans-serif;
-      background: linear-gradient(180deg, #4cc3f7 0%, #9ce5ff 44%, #d8f5ff 64%, #7ed957 64%, #43a047 100%);
+      background: linear-gradient(180deg, #1d8cd8 0%, #56bdf7 32%, #a8e4ff 56%, #e1f6ff 65%, #7ed957 65%, #3d9a44 100%);
       color: #1e293b;
       user-select: none;
     }
@@ -76,7 +76,7 @@
       100% { width: 100%; }
     }
 
-    /* ==================== ANIMATED NATURE BACKGROUND ==================== */
+    /* ==================== REALISTIC ANIMATED NATURE BACKGROUND ==================== */
     .nature-bg {
       position: fixed;
       inset: 0;
@@ -85,27 +85,78 @@
       overflow: hidden;
     }
 
+    /* Atmospheric sunlit haze overlay */
+    .sun-haze {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 86% 12%, rgba(255, 248, 196, 0.55) 0%, rgba(255, 224, 130, 0.18) 28%, rgba(255, 255, 255, 0) 60%);
+      pointer-events: none;
+    }
+
+    /* Subtle Random Lightning Flash Overlay */
+    .lightning-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(ellipse at 30% 10%, rgba(240, 249, 255, 0.92) 0%, rgba(186, 230, 253, 0.55) 40%, rgba(14, 165, 233, 0.15) 75%, transparent 100%);
+    }
+    .lightning-flash.flash-active {
+      animation: skyLightning 0.65s ease-out forwards;
+    }
+    @keyframes skyLightning {
+      0%   { opacity: 0; }
+      12%  { opacity: 0.78; }
+      26%  { opacity: 0.12; }
+      42%  { opacity: 0.92; }
+      65%  { opacity: 0.25; }
+      100% { opacity: 0; }
+    }
+
+    .lightning-bolt-svg {
+      position: fixed;
+      top: 0;
+      left: 22%;
+      width: 120px;
+      height: 240px;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      filter: drop-shadow(0 0 18px rgba(224, 242, 254, 0.95));
+    }
+    .lightning-bolt-svg.flash-active {
+      animation: boltFlicker 0.65s ease-out forwards;
+    }
+    @keyframes boltFlicker {
+      0%   { opacity: 0; }
+      15%  { opacity: 1; }
+      30%  { opacity: 0.2; }
+      44%  { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+
     .sun {
       position: absolute;
       top: 4%;
       right: 6%;
-      width: 96px;
-      height: 96px;
+      width: 102px;
+      height: 102px;
       border-radius: 50%;
-      background: radial-gradient(circle, #fff9b0 0%, #ffd54f 58%, #ffb300 100%);
-      box-shadow: 0 0 46px 18px rgba(255, 213, 79, 0.65);
+      background: radial-gradient(circle, #fffde7 0%, #fff176 42%, #ffca28 76%, #ffa000 100%);
+      box-shadow: 0 0 60px 24px rgba(255, 224, 102, 0.62), 0 0 120px 44px rgba(255, 193, 7, 0.28);
       animation: sunPulse 5s ease-in-out infinite;
     }
     @keyframes sunPulse {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.07); }
+      50% { transform: scale(1.06); }
     }
 
     .cloud {
       position: absolute;
-      background: rgba(255, 255, 255, 0.92);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(226, 232, 240, 0.88) 100%);
       border-radius: 999px;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.06));
+      filter: drop-shadow(0 10px 14px rgba(15, 23, 42, 0.1));
       animation: driftCloud linear infinite;
     }
     .cloud::before, .cloud::after {
@@ -114,17 +165,17 @@
       background: inherit;
       border-radius: 50%;
     }
-    .cloud-1 { top: 8%; left: -180px; width: 140px; height: 46px; animation-duration: 38s; }
-    .cloud-1::before { width: 62px; height: 62px; top: -30px; left: 18px; }
-    .cloud-1::after { width: 50px; height: 50px; top: -22px; right: 20px; }
+    .cloud-1 { top: 8%; left: -180px; width: 150px; height: 48px; animation-duration: 38s; }
+    .cloud-1::before { width: 66px; height: 66px; top: -32px; left: 20px; }
+    .cloud-1::after { width: 52px; height: 52px; top: -22px; right: 20px; }
 
-    .cloud-2 { top: 19%; left: -220px; width: 170px; height: 52px; animation-duration: 50s; animation-delay: -18s; opacity: 0.85; }
-    .cloud-2::before { width: 74px; height: 74px; top: -36px; left: 26px; }
-    .cloud-2::after { width: 56px; height: 56px; top: -26px; right: 28px; }
+    .cloud-2 { top: 19%; left: -220px; width: 180px; height: 54px; animation-duration: 52s; animation-delay: -18s; opacity: 0.88; }
+    .cloud-2::before { width: 78px; height: 78px; top: -38px; left: 28px; }
+    .cloud-2::after { width: 58px; height: 58px; top: -26px; right: 28px; }
 
-    .cloud-3 { top: 13%; left: -140px; width: 110px; height: 38px; animation-duration: 44s; animation-delay: -32s; opacity: 0.78; }
-    .cloud-3::before { width: 48px; height: 48px; top: -24px; left: 14px; }
-    .cloud-3::after { width: 38px; height: 38px; top: -17px; right: 16px; }
+    .cloud-3 { top: 13%; left: -140px; width: 118px; height: 40px; animation-duration: 44s; animation-delay: -32s; opacity: 0.8; }
+    .cloud-3::before { width: 50px; height: 50px; top: -25px; left: 16px; }
+    .cloud-3::after { width: 40px; height: 40px; top: -18px; right: 16px; }
 
     @keyframes driftCloud {
       0% { transform: translateX(0); }
@@ -167,7 +218,7 @@
     }
     .butterfly .wing-left, .butterfly .wing-right {
       transform-origin: 50% 50%;
-      animation: wingBeat 0.25s ease-in-out infinite alternate;
+      animation: wingBeat 0.24s ease-in-out infinite alternate;
     }
     .butterfly-1 { bottom: 25%; left: 10%; animation-duration: 14s; }
     .butterfly-2 { bottom: 32%; right: 14%; animation-duration: 18s; animation-delay: -5s; }
@@ -188,8 +239,45 @@
       animation: shimmer 3.5s ease-in-out infinite alternate;
     }
     @keyframes shimmer {
-      0% { opacity: 0.45; transform: translateX(-8px); }
-      100% { opacity: 0.9; transform: translateX(8px); }
+      0% { opacity: 0.4; transform: translateX(-8px); }
+      100% { opacity: 0.92; transform: translateX(8px); }
+    }
+
+    /* Peaceful Wildlife Animations */
+    .elephant-trunk {
+      transform-origin: 20px 18px;
+      animation: trunkDrink 4.5s ease-in-out infinite;
+    }
+    @keyframes trunkDrink {
+      0%, 100% { transform: rotate(0deg); }
+      45% { transform: rotate(16deg); }
+      60% { transform: rotate(12deg); }
+    }
+
+    .deer-walker {
+      animation: deerGraze 18s ease-in-out infinite;
+    }
+    @keyframes deerGraze {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(64px); }
+    }
+    .deer-head {
+      transform-origin: 18px 22px;
+      animation: deerBob 5s ease-in-out infinite;
+    }
+    @keyframes deerBob {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(18deg); }
+    }
+
+    /* Swaying foreground flowers & grass */
+    .flower-sway {
+      transform-origin: bottom center;
+      animation: swayGentle 3.4s ease-in-out infinite alternate;
+    }
+    @keyframes swayGentle {
+      0% { transform: rotate(-6deg); }
+      100% { transform: rotate(6deg); }
     }
 
     /* ==================== GLASS PANEL & BUTTONS ==================== */
@@ -215,7 +303,7 @@
       position: relative;
       width: 100vw;
       height: 100vh;
-      background: linear-gradient(180deg, rgba(186, 230, 253, 0.18) 0%, rgba(224, 242, 254, 0.12) 74%, #94a3b8 74%, #64748b 78%, #475569 100%);
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0.08) 0%, rgba(224, 242, 254, 0.04) 74%, #94a3b8 74%, #64748b 78%, #475569 100%);
       overflow: hidden;
     }
 
@@ -287,16 +375,16 @@
       100% { transform: translateX(0) rotate(0deg); }
     }
 
-    /* Taller Wooden Plank Fence Gate */
+    /* Shorter, Well-Proportioned Wooden Plank Fence Gate */
     .wooden-gate {
       position: absolute;
       bottom: 42px;
-      top: 10%;
+      height: 220px;
       z-index: 15;
-      min-width: 156px;
-      max-width: 310px;
-      padding: 20px 18px;
-      border-radius: 22px 22px 10px 10px;
+      min-width: 152px;
+      max-width: 300px;
+      padding: 14px 16px;
+      border-radius: 20px 20px 10px 10px;
       background:
         repeating-linear-gradient(
           90deg,
@@ -317,18 +405,25 @@
       will-change: transform, left;
       transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
+    @media (max-width: 640px) {
+      .wooden-gate {
+        height: 180px;
+        min-width: 132px;
+        padding: 10px 12px;
+      }
+    }
     .wooden-gate::before, .wooden-gate::after {
       content: '';
       position: absolute;
       left: -8px;
       right: -8px;
-      height: 16px;
+      height: 14px;
       background: #713f12;
       border: 3px solid #451a03;
       border-radius: 5px;
     }
-    .wooden-gate::before { top: 14px; }
-    .wooden-gate::after { bottom: 14px; }
+    .wooden-gate::before { top: 10px; }
+    .wooden-gate::after { bottom: 10px; }
 
     /* Glowing Cutout Window inside the Wooden Wall */
     .gate-cutout {
@@ -336,17 +431,24 @@
       z-index: 2;
       background: rgba(15, 23, 42, 0.85);
       border: 4px dashed #fde047;
-      border-radius: 18px;
-      padding: 16px 20px;
-      min-width: 112px;
-      min-height: 122px;
+      border-radius: 16px;
+      padding: 10px 16px;
+      min-width: 104px;
+      min-height: 96px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      box-shadow: 0 0 24px rgba(253, 224, 71, 0.65), inset 0 0 18px rgba(253, 224, 71, 0.28);
+      box-shadow: 0 0 22px rgba(253, 224, 71, 0.65), inset 0 0 16px rgba(253, 224, 71, 0.28);
       transition: all 0.2s ease;
+    }
+    @media (max-width: 640px) {
+      .gate-cutout {
+        min-width: 88px;
+        min-height: 76px;
+        padding: 8px 12px;
+      }
     }
     .wooden-gate.gate-matched {
       border-color: #22c55e;
@@ -429,12 +531,19 @@
     </div>
   </div>
 
-  <!-- ==================== 2. ANIMATED NATURE BACKGROUND (WITH MOUNTAIN BRANDING) ==================== -->
+  <!-- ==================== 2. REALISTIC ANIMATED NATURE BACKGROUND ==================== -->
   <div class="nature-bg" aria-hidden="true">
+    <div class="sun-haze"></div>
     <div class="sun"></div>
     <div class="cloud cloud-1"></div>
     <div class="cloud cloud-2"></div>
     <div class="cloud cloud-3"></div>
+
+    <!-- Subtle Random Lightning Overlay & Sky Bolt -->
+    <div id="lightningFlash" class="lightning-flash"></div>
+    <svg id="lightningBolt" class="lightning-bolt-svg" viewBox="0 0 120 240" fill="none">
+      <path d="M72 0 L46 78 L66 86 L34 166 L54 174 L22 240 L68 158 L48 150 L82 72 L60 64 Z" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2"/>
+    </svg>
 
     <div class="bird bird-1">
       <svg viewBox="0 0 36 18" fill="none" stroke="#1e3a8a" stroke-width="3" stroke-linecap="round"><path d="M2 12 Q10 2 18 10 Q26 2 34 12" /></svg>
@@ -447,47 +556,145 @@
     </div>
 
     <svg class="absolute bottom-0 left-0 w-full h-[68vh]" viewBox="0 0 1440 480" preserveAspectRatio="none">
-      <!-- Distant Snow-Capped Mountains -->
-      <path d="M0,260 L190,90 L380,220 L580,70 L820,235 L1030,85 L1250,200 L1440,105 L1440,480 L0,480 Z" fill="#6b9bc3" opacity="0.85"/>
-      <path d="M190,90 L140,136 L175,130 L195,148 L225,132 L245,140 Z" fill="#f8fafc" opacity="0.9"/>
-      <path d="M580,70 L520,118 L560,112 L585,132 L615,114 L640,122 Z" fill="#f8fafc" opacity="0.9"/>
-      <path d="M1030,85 L975,128 L1012,120 L1032,140 L1065,122 L1085,128 Z" fill="#f8fafc" opacity="0.9"/>
+      <defs>
+        <linearGradient id="mtnBackGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4e7fa8"/>
+          <stop offset="100%" stop-color="#8bb5d4"/>
+        </linearGradient>
+        <linearGradient id="mtnMidGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2e7d47"/>
+          <stop offset="100%" stop-color="#5ca96c"/>
+        </linearGradient>
+        <linearGradient id="meadowGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6cc458"/>
+          <stop offset="100%" stop-color="#3c8d40"/>
+        </linearGradient>
+        <linearGradient id="riverGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0ea5e9"/>
+          <stop offset="50%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#0284c7"/>
+        </linearGradient>
+      </defs>
 
-      <!-- Etched / Carved Mountain Branding (Looks naturally written on the mountain slopes) -->
+      <!-- Distant Snow-Capped Mountains with Soft Shadow Facets -->
+      <path d="M0,260 L190,90 L380,220 L580,70 L820,235 L1030,85 L1250,200 L1440,105 L1440,480 L0,480 Z" fill="url(#mtnBackGrad)" opacity="0.9"/>
+      <!-- Shadow faces -->
+      <path d="M190,90 L190,260 L380,220 Z" fill="#1e3a5f" opacity="0.24"/>
+      <path d="M580,70 L580,250 L820,235 Z" fill="#1e3a5f" opacity="0.26"/>
+      <path d="M1030,85 L1030,240 L1250,200 Z" fill="#1e3a5f" opacity="0.24"/>
+      <!-- Snow Caps -->
+      <path d="M190,90 L140,136 L175,130 L195,148 L225,132 L245,140 Z" fill="#f8fafc" opacity="0.92"/>
+      <path d="M580,70 L520,118 L560,112 L585,132 L615,114 L640,122 Z" fill="#f8fafc" opacity="0.92"/>
+      <path d="M1030,85 L975,128 L1012,120 L1032,140 L1065,122 L1085,128 Z" fill="#f8fafc" opacity="0.92"/>
+
+      <!-- Etched Mountain Branding -->
       <text
         x="580"
         y="208"
         text-anchor="middle"
         transform="rotate(-5 580 208)"
         fill="#e2e8f0"
-        fill-opacity="0.46"
+        fill-opacity="0.48"
         font-family="Noto Sans Devanagari, Fredoka, sans-serif"
         font-size="30"
         font-weight="800"
         letter-spacing="1"
-        style="text-shadow: 0 2px 6px rgba(15,23,42,0.4);"
+        style="text-shadow: 0 2px 6px rgba(15,23,42,0.45);"
       >रंजन सर academy.console</text>
 
       <!-- Mid Green Mountains -->
-      <path d="M0,310 L260,165 L520,295 L790,175 L1100,290 L1320,185 L1440,255 L1440,480 L0,480 Z" fill="#4f9e66"/>
+      <path d="M0,310 L260,165 L520,295 L790,175 L1100,290 L1320,185 L1440,255 L1440,480 L0,480 Z" fill="url(#mtnMidGrad)"/>
+      <path d="M260,165 L260,310 L520,295 Z" fill="#14532d" opacity="0.22"/>
+      <path d="M790,175 L790,310 L1100,290 Z" fill="#14532d" opacity="0.22"/>
       <text
         x="1030"
         y="240"
         text-anchor="middle"
         transform="rotate(4 1030 240)"
         fill="#d1fae5"
-        fill-opacity="0.28"
+        fill-opacity="0.3"
         font-family="Noto Sans Devanagari, Fredoka, sans-serif"
         font-size="22"
         font-weight="700"
       >रंजन सर academy.console</text>
 
       <!-- Foreground Hills & River -->
-      <path d="M-20,330 Q300,255 680,340 T1460,310 L1460,480 L-20,480 Z" fill="#66c758"/>
-      <path d="M620,295 C560,335 760,355 580,395 C430,428 240,445 120,480 L880,480 C940,435 760,400 790,365 C815,335 690,315 680,295 Z" fill="#38bdf8"/>
+      <path d="M-20,330 Q300,255 680,340 T1460,310 L1460,480 L-20,480 Z" fill="url(#meadowGrad)"/>
+      <path d="M620,295 C560,335 760,355 580,395 C430,428 240,445 120,480 L880,480 C940,435 760,400 790,365 C815,335 690,315 680,295 Z" fill="url(#riverGrad)"/>
       <path class="river-shimmer" d="M585,375 C640,368 690,378 730,372" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round" fill="none"/>
       <path class="river-shimmer" d="M430,425 C510,418 590,428 660,420" stroke="#e0f2fe" stroke-width="6" stroke-linecap="round" fill="none"/>
-      <path d="M0,410 Q240,380 480,425 T980,415 T1440,395 L1440,480 L0,480 Z" fill="#43a047" opacity="0.35"/>
+
+      <!-- Peaceful Elephant near the River gently bending its trunk to drink -->
+      <g transform="translate(825, 315) scale(1.1)">
+        <!-- Shadow -->
+        <ellipse cx="48" cy="60" rx="34" ry="7" fill="#14532d" opacity="0.32"/>
+        <!-- Body -->
+        <ellipse cx="52" cy="36" rx="28" ry="20" fill="#64748b"/>
+        <!-- Legs -->
+        <rect x="34" y="46" width="9" height="16" rx="3" fill="#475569"/>
+        <rect x="48" y="47" width="9" height="15" rx="3" fill="#475569"/>
+        <rect x="64" y="46" width="9" height="16" rx="3" fill="#475569"/>
+        <!-- Head & Ear -->
+        <circle cx="28" cy="24" r="14" fill="#64748b"/>
+        <ellipse cx="34" cy="25" rx="9" ry="12" fill="#475569"/>
+        <!-- Eye -->
+        <circle cx="22" cy="21" r="2" fill="#0f172a"/>
+        <!-- Trunk dipping toward river -->
+        <g class="elephant-trunk">
+          <path d="M18 28 Q8 42 14 54 Q18 56 21 51 Q18 42 24 30 Z" fill="#64748b"/>
+        </g>
+        <!-- Tiny Tusk -->
+        <path d="M19 31 Q13 33 11 29" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      </g>
+
+      <!-- Peaceful Grazing Deer moving calmly on the meadow -->
+      <g class="deer-walker" transform="translate(185, 318)">
+        <!-- Shadow -->
+        <ellipse cx="26" cy="48" rx="20" ry="5" fill="#14532d" opacity="0.3"/>
+        <!-- Legs -->
+        <line x1="16" y1="32" x2="14" y2="48" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="24" y1="32" x2="25" y2="48" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="36" y1="32" x2="34" y2="48" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="42" y1="32" x2="45" y2="48" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Body -->
+        <ellipse cx="30" cy="27" rx="18" ry="10" fill="#d97706"/>
+        <circle cx="26" cy="25" r="1.5" fill="#fef3c7"/>
+        <circle cx="33" cy="27" r="1.5" fill="#fef3c7"/>
+        <circle cx="39" cy="24" r="1.3" fill="#fef3c7"/>
+        <!-- Neck & Head -->
+        <g class="deer-head">
+          <path d="M16 23 L10 10 L18 8 L22 22 Z" fill="#b45309"/>
+          <ellipse cx="11" cy="10" rx="6" ry="4" fill="#d97706"/>
+          <path d="M12 6 L10 0 M12 6 L15 1" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="9" cy="9.5" r="1.1" fill="#0f172a"/>
+        </g>
+        <!-- Tail -->
+        <circle cx="48" cy="25" r="3" fill="#fef3c7"/>
+      </g>
+
+      <!-- Swaying Foreground Grass & Flowers -->
+      <g class="flower-sway">
+        <path d="M90,415 Q85,392 80,378" stroke="#15803d" stroke-width="3" fill="none"/>
+        <circle cx="80" cy="376" r="6" fill="#f43f5e"/>
+        <circle cx="80" cy="376" r="2.5" fill="#fde047"/>
+      </g>
+      <g class="flower-sway" style="animation-delay: -1.1s;">
+        <path d="M115,420 Q120,398 124,386" stroke="#166534" stroke-width="3" fill="none"/>
+        <circle cx="124" cy="384" r="5.5" fill="#facc15"/>
+        <circle cx="124" cy="384" r="2" fill="#f97316"/>
+      </g>
+      <g class="flower-sway" style="animation-delay: -0.6s;">
+        <path d="M1280,410 Q1286,388 1290,375" stroke="#15803d" stroke-width="3" fill="none"/>
+        <circle cx="1290" cy="373" r="6" fill="#a855f7"/>
+        <circle cx="1290" cy="373" r="2.3" fill="#fde047"/>
+      </g>
+      <g class="flower-sway" style="animation-delay: -1.7s;">
+        <path d="M1315,416 Q1310,396 1306,384" stroke="#166534" stroke-width="3" fill="none"/>
+        <circle cx="1306" cy="382" r="5.5" fill="#fb7185"/>
+        <circle cx="1306" cy="382" r="2" fill="#fef08a"/>
+      </g>
+
+      <path d="M0,410 Q240,380 480,425 T980,415 T1440,395 L1440,480 L0,480 Z" fill="#43a047" opacity="0.32"/>
 
       <!-- Tiny Credit Carved Along the Bottom Edge -->
       <text
@@ -495,7 +702,7 @@
         y="468"
         text-anchor="end"
         fill="#ecfdf5"
-        fill-opacity="0.6"
+        fill-opacity="0.65"
         font-family="Fredoka, sans-serif"
         font-size="13"
         font-weight="600"
@@ -587,20 +794,15 @@
 
       <!-- 6. Embedded Archery Game Card -->
       <button onclick="playClick(); openArcheryOverlay()" class="bubble-btn flex flex-col items-center justify-between p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-900 to-purple-900 text-white border-4 border-amber-300 shadow-2xl text-center min-h-[165px] sm:min-h-[195px] relative overflow-hidden">
-        <!-- Custom Archer SVG aiming Bow & Arrow at Upper Target -->
         <svg class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-[0_0_12px_rgba(251,191,36,0.75)]" viewBox="0 0 120 110" fill="none">
-          <!-- Upper Target -->
           <circle cx="96" cy="24" r="16" fill="#ef4444" stroke="#ffffff" stroke-width="2.5"/>
           <circle cx="96" cy="24" r="10.5" fill="#ffffff"/>
           <circle cx="96" cy="24" r="5" fill="#ef4444"/>
           <circle cx="96" cy="24" r="2" fill="#facc15"/>
-          <!-- Aiming Arrow flying toward Target -->
           <line x1="48" y1="68" x2="88" y2="30" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
           <polygon points="92,26 81,28 87,36" fill="#fde047"/>
-          <!-- Archer Figure -->
           <circle cx="30" cy="48" r="9" fill="#fde047"/>
           <path d="M28 57 L24 85 M28 57 L36 85 M28 62 L52 54" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
-          <!-- Bow -->
           <path d="M46 40 Q68 58 48 80" stroke="#d97706" stroke-width="4" fill="none" stroke-linecap="round"/>
           <line x1="46" y1="40" x2="48" y2="80" stroke="#e2e8f0" stroke-width="1.5"/>
         </svg>
@@ -617,7 +819,6 @@
 
   <!-- ==================== 4. LEVEL MAP SCREEN ==================== -->
   <section id="levelMapScreen" class="hidden relative z-10 w-full h-full flex-col items-center justify-center gap-4 px-4 py-6 overflow-y-auto">
-    <!-- Single Clean Back Button -->
     <button onclick="playClick(); showHomeScreen()" class="fixed top-4 left-4 z-40 bg-white/90 hover:bg-white text-slate-900 font-extrabold px-4 py-2 rounded-2xl shadow-lg border-2 border-white bubble-btn text-sm sm:text-base">
       ⬅ Back
     </button>
@@ -641,26 +842,61 @@
 
   <!-- ==================== 5. ULTRA-CLEAN FULL-SCREEN GAMEPLAY STAGE ==================== -->
   <section id="gameScreen" class="hidden fixed inset-0 z-20 w-screen h-screen">
-    <!-- ONLY ONE Minimal Back Button at Top-Left -->
-    <button onclick="playClick(); openLevelMap(currentMode)" class="fixed top-4 left-4 z-40 bg-white/85 hover:bg-white text-slate-900 font-extrabold px-4 py-2 rounded-2xl shadow-lg border-2 border-white bubble-btn text-sm sm:text-base">
-      ⬅ Back
+    <!-- Left-Center Circular Floating Menu Button -->
+    <button
+      id="gameMenuBtn"
+      onclick="event.stopPropagation(); playClick(); toggleGameMenu()"
+      aria-label="Game Menu"
+      class="fixed left-3 top-1/2 -translate-y-1/2 z-50 w-12 h-12 rounded-full bg-white/90 hover:bg-white text-slate-900 font-extrabold shadow-2xl border-2 border-white flex items-center justify-center text-xl bubble-btn"
+    >
+      ☰
     </button>
+
+    <!-- Glassmorphic Popover Menu next to the Left-Center Button -->
+    <div
+      id="gameMenuPopover"
+      onclick="event.stopPropagation()"
+      class="hidden fixed left-16 top-1/2 -translate-y-1/2 z-50 glass-panel rounded-3xl p-3 shadow-2xl flex flex-col gap-2 w-48"
+    >
+      <button id="pauseMenuBtn" onclick="playClick(); togglePause()" class="bubble-btn flex items-center gap-2.5 w-full text-left px-3.5 py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm border border-amber-300">
+        <span id="pauseMenuIcon">⏸️</span>
+        <span id="pauseMenuLabel">Pause</span>
+      </button>
+      <button id="soundMenuBtn" onclick="playClick(); toggleSound()" class="bubble-btn flex items-center gap-2.5 w-full text-left px-3.5 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-bold text-sm border border-sky-300">
+        <span id="soundMenuIcon">🔊</span>
+        <span id="soundMenuLabel">Sound On</span>
+      </button>
+      <button onclick="playClick(); closeGameMenu(); openLevelMap(currentMode)" class="bubble-btn flex items-center gap-2.5 w-full text-left px-3.5 py-2.5 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-950 font-bold text-sm border border-purple-300">
+        <span>🗺️</span>
+        <span>Change Level</span>
+      </button>
+      <button onclick="playClick(); closeGameMenu(); showHomeScreen()" class="bubble-btn flex items-center gap-2.5 w-full text-left px-3.5 py-2.5 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-950 font-bold text-sm border border-rose-300">
+        <span>🏠</span>
+        <span>Back to Home</span>
+      </button>
+    </div>
 
     <!-- Subtle Minimal Level & Progress Corner Tag -->
     <div id="minimalHudCorner" class="fixed top-4 right-4 z-30 bg-slate-900/55 backdrop-blur-sm text-white font-bold px-4 py-1.5 rounded-full text-xs sm:text-sm border border-white/25">
       Lvl 1 • 0/10
     </div>
 
-    <!-- 100vw x 100vh Stage -->
+    <!-- Mic Live Status Pill (Top Left, subtle) -->
+    <div id="micStatusPill" class="fixed top-4 left-4 z-30 bg-slate-900/55 backdrop-blur-sm text-white font-bold px-3.5 py-1.5 rounded-full text-xs border border-white/25 flex items-center gap-2">
+      <span id="micDot" class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span>
+      <span id="micStatusText">Mic Off</span>
+    </div>
+
+    <!-- 100vw x 100vh Stage (Tap anywhere on stage to ensure Mic is ON) -->
     <div id="gameStage" class="game-road-stage">
       <!-- Animated Road Dashes -->
       <div id="roadDashes" class="road-dashes paused"></div>
 
-      <!-- Player Character with Tiny Live Speech Bubble -->
+      <!-- Player Character with Clear Large Live Speech Bubble -->
       <div id="playerAvatar" class="player-avatar bounce-idle">
-        <div id="speechBubble" class="relative mb-2 bg-white/95 border-4 border-indigo-400 rounded-2xl px-4 py-1.5 shadow-xl max-w-[180px] sm:max-w-[260px] text-center">
-          <span id="bubbleText" class="text-sm sm:text-lg font-extrabold text-indigo-900 break-words leading-tight">🎤</span>
-          <div class="w-3.5 h-3.5 bg-white border-r-4 border-b-4 border-indigo-400 rotate-45 absolute -bottom-2 left-1/2 -translate-x-1/2"></div>
+        <div id="speechBubble" class="relative mb-2 bg-white/95 border-4 border-indigo-500 rounded-2xl px-4 py-2 shadow-2xl min-w-[110px] max-w-[230px] sm:max-w-[320px] text-center">
+          <span id="bubbleText" class="text-base sm:text-xl font-extrabold text-indigo-950 break-words leading-snug">🎤 बोलिए...</span>
+          <div class="w-3.5 h-3.5 bg-white border-r-4 border-b-4 border-indigo-500 rotate-45 absolute -bottom-2 left-1/2 -translate-x-1/2"></div>
         </div>
 
         <svg class="w-24 h-24 sm:w-36 sm:h-36 drop-shadow-2xl" viewBox="0 0 100 100">
@@ -676,23 +912,23 @@
         </svg>
       </div>
 
-      <!-- Tall Approaching Wooden Fence Gate -->
+      <!-- Shorter Approaching Wooden Fence Gate -->
       <div id="woodenGate" class="wooden-gate" style="left: 92%;">
         <div id="gateCutout" class="gate-cutout">
-          <span id="gateTargetText" class="text-yellow-300 font-extrabold text-5xl sm:text-6xl drop-shadow-md leading-tight">1</span>
+          <span id="gateTargetText" class="text-yellow-300 font-extrabold text-4xl sm:text-5xl drop-shadow-md leading-tight">1</span>
         </div>
-        <span class="mt-3 text-xs font-bold tracking-wider uppercase text-amber-100/95 drop-shadow">SPEAK SHAPE</span>
+        <span class="mt-2 text-[10px] sm:text-xs font-bold tracking-wider uppercase text-amber-100/95 drop-shadow">SPEAK SHAPE</span>
       </div>
 
       <!-- Subtle Floating Status Feedback -->
-      <div id="feedbackBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 bg-slate-900/60 backdrop-blur-sm text-white font-bold px-5 py-1.5 rounded-full text-xs sm:text-sm border border-white/25 whitespace-nowrap">
+      <div id="feedbackBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 bg-slate-900/65 backdrop-blur-sm text-white font-bold px-5 py-1.5 rounded-full text-xs sm:text-sm border border-white/25 whitespace-nowrap">
         माइक चालू करने के लिए बीच का बटन दबाएँ
       </div>
     </div>
 
     <!-- CENTERED ONE-WAY START MIC OVERLAY (Disappears completely after clicking!) -->
     <div id="centerMicOverlay" class="fixed inset-0 z-40 flex flex-col items-center justify-center bg-slate-900/25 backdrop-blur-[2px]">
-      <button id="centerStartMicBtn" onclick="startGameWithMic()" class="center-mic-pulse flex items-center gap-3 bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 text-white font-extrabold px-8 py-5 rounded-full border-4 border-white text-xl sm:text-2xl shadow-2xl bubble-btn">
+      <button id="centerStartMicBtn" onclick="event.stopPropagation(); startGameWithMic()" class="center-mic-pulse flex items-center gap-3 bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 text-white font-extrabold px-8 py-5 rounded-full border-4 border-white text-xl sm:text-2xl shadow-2xl bubble-btn">
         <span class="text-3xl">🎤</span>
         <span>माइक चालू करें / Start Mic</span>
       </button>
@@ -701,12 +937,10 @@
 
   <!-- ==================== 6. EMBEDDED ARCHERY GAME FULL-SCREEN IFRAME OVERLAY ==================== -->
   <div id="archeryOverlay" class="hidden fixed inset-0 z-[100] bg-slate-950 w-screen h-screen">
-    <!-- Floating Back Button -->
     <button onclick="playClick(); closeArcheryOverlay()" class="fixed top-4 left-4 z-[120] bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-4 py-2 rounded-2xl shadow-xl border-2 border-white bubble-btn text-sm sm:text-base">
       ⬅ Back
     </button>
 
-    <!-- Animated Skeleton Loading Screen while iframe loads -->
     <div id="archerySkeleton" class="absolute inset-0 z-[110] flex flex-col items-center justify-center gap-5 bg-slate-950 p-6">
       <div class="w-24 h-24 rounded-full skeleton-shimmer border-4 border-slate-700 flex items-center justify-center text-4xl">🎯</div>
       <div class="text-amber-300 font-extrabold text-xl sm:text-2xl animate-pulse">आर्चर गेम लोड हो रहा है...</div>
@@ -721,7 +955,6 @@
       </div>
     </div>
 
-    <!-- Embedded Live Game Iframe -->
     <iframe
       id="archeryFrame"
       title="Archery Game"
@@ -752,7 +985,7 @@
 
   <script>
     /*************************************************************************
-     * 1. INTRO SPLASH SCREEN LOGIC
+     * 1. INTRO SPLASH SCREEN & RANDOM LIGHTNING EFFECT
      *************************************************************************/
     let introDone = false;
     function dismissIntro() {
@@ -782,48 +1015,95 @@
       } catch (e) {}
     }
 
+    function scheduleRandomLightning() {
+      const delayMs = 10000 + Math.random() * 12000; // Every 10-22 seconds
+      setTimeout(() => {
+        const flash = document.getElementById('lightningFlash');
+        const bolt = document.getElementById('lightningBolt');
+        if (flash && bolt) {
+          bolt.style.left = `${12 + Math.random() * 68}%`;
+          flash.classList.remove('flash-active');
+          bolt.classList.remove('flash-active');
+          void flash.offsetWidth;
+          flash.classList.add('flash-active');
+          bolt.classList.add('flash-active');
+        }
+        scheduleRandomLightning();
+      }, delayMs);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       playIntroChime();
       setTimeout(dismissIntro, 2800);
+      scheduleRandomLightning();
     });
 
     /*************************************************************************
-     * 2. CURRICULUM DATA (Numbers, English, Hindi, Countries, Names)
+     * 2. CURRICULUM DATA (Expanded with New Words & Sentences)
      *************************************************************************/
     const TRICKY_2DIGIT = [73, 78, 79, 87, 89, 97, 98, 76, 86, 93, 74, 83, 94];
     const TRICKY_3DIGIT = [789, 879, 973, 798, 897, 738, 987, 678, 579, 839];
 
-    const ENGLISH_WORDS_EASY = ['CAT', 'DOG', 'SUN', 'TREE', 'BALL', 'FISH', 'BOOK', 'STAR', 'BIRD', 'MILK', 'MOON', 'DUCK', 'RAIN', 'CAKE'];
-    const ENGLISH_WORDS_MED  = ['APPLE', 'WATER', 'HAPPY', 'SCHOOL', 'FRIEND', 'BANANA', 'ORANGE', 'FLOWER', 'GARDEN', 'MONKEY', 'TIGER', 'PENCIL'];
-    const ENGLISH_WORDS_HARD = ['ELEPHANT', 'BEAUTIFUL', 'BUTTERFLY', 'MOUNTAIN', 'KNOWLEDGE', 'ADVENTURE', 'CHOCOLATE', 'UMBRELLA', 'DINOSAUR', 'SUNFLOWER'];
+    const ENGLISH_WORDS_EASY = [
+      'CAT', 'DOG', 'SUN', 'TREE', 'BALL', 'FISH', 'BOOK', 'STAR', 'BIRD', 'MILK',
+      'MOON', 'DUCK', 'RAIN', 'CAKE', 'KITE', 'FROG', 'LION', 'DEER', 'LEAF', 'ROSE',
+      'SHIP', 'WIND', 'BOAT', 'LAMP'
+    ];
+    const ENGLISH_WORDS_MED = [
+      'APPLE', 'WATER', 'HAPPY', 'SCHOOL', 'FRIEND', 'BANANA', 'ORANGE', 'FLOWER',
+      'GARDEN', 'MONKEY', 'TIGER', 'PENCIL', 'RIVER', 'FOREST', 'PLANET', 'RABBIT',
+      'BRIDGE', 'SILVER', 'MEADOW', 'NATURE'
+    ];
+    const ENGLISH_WORDS_HARD = [
+      'ELEPHANT', 'BEAUTIFUL', 'BUTTERFLY', 'MOUNTAIN', 'KNOWLEDGE', 'ADVENTURE',
+      'CHOCOLATE', 'UMBRELLA', 'DINOSAUR', 'SUNFLOWER', 'LIGHTNING', 'RAINBOW',
+      'WATERFALL', 'CELEBRATE', 'CHAMPION', 'DISCOVERY'
+    ];
     const ENGLISH_SENT_SHORT = [
       'I like apples', 'The sun is bright', 'How are you', 'We love to learn',
-      'Look at the bird', 'This is my book', 'Good morning friend', 'Water is very cool'
+      'Look at the bird', 'This is my book', 'Good morning friend', 'Water is very cool',
+      'Flowers smell so sweet', 'The deer is calm', 'Look at the rainbow', 'Stars shine at night'
     ];
-    const ENGLISH_SENT_LONG  = [
+    const ENGLISH_SENT_LONG = [
       'Birds are flying in the blue sky',
       'Practice makes us better every day',
       'I wake up early in the morning',
       'We should always speak the truth',
-      'The green trees give us fresh air'
+      'The green trees give us fresh air',
+      'An elephant is drinking water by the river',
+      'Learning new words makes our mind strong',
+      'The bright sun shines over the tall mountains'
     ];
 
     const HINDI_VARNAMALA = [
       'क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण',
       'त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह','क्ष','त्र','ज्ञ'
     ];
-    const HINDI_2LETTER = ['नल', 'घर', 'कम', 'जल', 'बस', 'फल', 'मन', 'रथ', 'वन', 'कब', 'सच', 'धन'];
-    const HINDI_34LETTER = ['कमल', 'सड़क', 'नमक', 'बतख', 'अदरक', 'बचपन', 'मगर', 'कलम', 'शहर', 'बरगद', 'शरबत', 'पनघट'];
-    const HINDI_MATRA = ['आम', 'किताब', 'सूरज', 'तितली', 'पहाड़', 'मछली', 'विद्यालय', 'पानी', 'फूल', 'पेड़', 'बादल', 'दोस्त'];
+    const HINDI_2LETTER = [
+      'नल', 'घर', 'कम', 'जल', 'बस', 'फल', 'मन', 'रथ', 'वन', 'कब', 'सच', 'धन',
+      'पल', 'कल', 'जग', 'छत', 'मग', 'पग', 'हल', 'नभ'
+    ];
+    const HINDI_34LETTER = [
+      'कमल', 'सड़क', 'नमक', 'बतख', 'अदरक', 'बचपन', 'मगर', 'कलम', 'शहर', 'बरगद', 'शरबत', 'पनघट',
+      'चमक', 'लहर', 'डगर', 'उपवन', 'कसरत', 'अजगर', 'नटखट', 'झटपट'
+    ];
+    const HINDI_MATRA = [
+      'आम', 'किताब', 'सूरज', 'तितली', 'पहाड़', 'मछली', 'विद्यालय', 'पानी', 'फूल', 'पेड़', 'बादल', 'दोस्त',
+      'हाथी', 'हिरण', 'बारिश', 'इंद्रधनुष', 'खुशबू', 'रोशनी', 'सपना', 'चिड़िया'
+    ];
     const HINDI_SENT_SHORT = [
       'मेरा नाम अच्छा है', 'सूरज निकल आया', 'हम खेल रहे हैं', 'मुझे पानी दो',
-      'यह एक किताब है', 'फूल बहुत सुंदर है'
+      'यह एक किताब है', 'फूल बहुत सुंदर है', 'हाथी नदी पर है', 'तितली उड़ रही है',
+      'पहाड़ बहुत ऊँचे हैं'
     ];
     const HINDI_SENT_LONG = [
       'आकाश में चिड़िया उड़ रही हैं',
       'हमें रोज़ पढ़ना और सीखना चाहिए',
       'पेड़ हमें ताज़ी हवा देते हैं',
-      'सुबह जल्दी उठना अच्छी आदत है'
+      'सुबह जल्दी उठना अच्छी आदत है',
+      'हाथी नदी के किनारे पानी पी रहा है',
+      'रंग बिरंगे फूल बगीचे की शोभा बढ़ाते हैं',
+      'मेहनत करने से सफलता ज़रूर मिलती है'
     ];
 
     const COUNTRIES_LIST = [
@@ -875,9 +1155,9 @@
     };
 
     const NUM_WORDS = {
-      0:['zero','0'], 1:['one','won','1','ek','एक'], 2:['two','to','too','2','do','दो'],
+      0:['zero','0','shunya','शून्य'], 1:['one','won','1','ek','एक'], 2:['two','to','too','2','do','दो'],
       3:['three','tree','3','teen','तीन'], 4:['four','for','fore','4','char','चार'],
-      5:['five','5','panch','पांच'], 6:['six','6','chhah','छह'], 7:['seven','7','saat','सात'],
+      5:['five','5','panch','पांच','पाँच'], 6:['six','6','chhah','छह','छः'], 7:['seven','7','saat','सात'],
       8:['eight','ate','8','aath','आठ'], 9:['nine','9','nau','नौ'], 10:['ten','10','das','दस']
     };
 
@@ -900,6 +1180,7 @@
     let levelCorrectCount = 0;
     let currentItem = null;
     let soundEnabled = true;
+    let isPaused = false;
 
     // Gate Movement State
     const GATE_SPEED_PX_PER_SEC = 68;
@@ -909,11 +1190,12 @@
     let lastTimestamp = null;
     let rafId = null;
 
-    // Speech Recognition
+    // Speech Recognition State
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isListening = false;
     let shouldRestartMic = false;
+    let micRestartTimer = null;
 
     function loadProgress() {
       try {
@@ -1023,7 +1305,48 @@
     }
 
     /*************************************************************************
-     * 5. ARCHERY GAME EMBEDDED IFRAME OVERLAY
+     * 5. LEFT-CENTER FLOATING MENU (Pause / Sound / Level / Home)
+     *************************************************************************/
+    function toggleGameMenu() {
+      const pop = document.getElementById('gameMenuPopover');
+      pop.classList.toggle('hidden');
+    }
+
+    function closeGameMenu() {
+      const pop = document.getElementById('gameMenuPopover');
+      if (pop) pop.classList.add('hidden');
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      const icon = document.getElementById('pauseMenuIcon');
+      const label = document.getElementById('pauseMenuLabel');
+      const dashes = document.getElementById('roadDashes');
+      const banner = document.getElementById('feedbackBanner');
+
+      if (isPaused) {
+        icon.textContent = '▶️';
+        label.textContent = 'Resume';
+        dashes.classList.add('paused');
+        banner.textContent = '⏸️ गेम पॉज़ है — जारी रखने के लिए Resume दबाएँ';
+      } else {
+        icon.textContent = '⏸️';
+        label.textContent = 'Pause';
+        if (gameStarted) dashes.classList.remove('paused');
+        banner.textContent = 'गेट आने से पहले सही जवाब बोलें! 🎤';
+        lastTimestamp = null;
+      }
+      closeGameMenu();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundMenuIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundMenuLabel').textContent = soundEnabled ? 'Sound On' : 'Sound Off';
+    }
+
+    /*************************************************************************
+     * 6. ARCHERY GAME EMBEDDED IFRAME OVERLAY
      *************************************************************************/
     const ARCHERY_URL = 'https://ankeshkumar6931-ui.github.io/RNS-live/Game.html';
 
@@ -1051,7 +1374,7 @@
     }
 
     /*************************************************************************
-     * 6. NAVIGATION: HOME -> LEVEL MAP -> CLEAN GAMEPLAY
+     * 7. NAVIGATION: HOME -> LEVEL MAP -> CLEAN GAMEPLAY
      *************************************************************************/
     function hideAllScreens() {
       ['homeScreen', 'levelMapScreen', 'gameScreen'].forEach(id => {
@@ -1064,8 +1387,10 @@
     function showHomeScreen() {
       stopGateLoop();
       stopMic();
+      closeGameMenu();
       currentMode = null;
       gameStarted = false;
+      isPaused = false;
       hideAllScreens();
       const hs = document.getElementById('homeScreen');
       hs.classList.remove('hidden');
@@ -1076,8 +1401,10 @@
     function openLevelMap(mode) {
       stopGateLoop();
       stopMic();
+      closeGameMenu();
       currentMode = mode;
       gameStarted = false;
+      isPaused = false;
       hideAllScreens();
 
       const mapScreen = document.getElementById('levelMapScreen');
@@ -1134,12 +1461,16 @@
       levelCorrectCount = 0;
       levelTargetCount = (lvl === 1 && currentMode === 'numbers') ? 10 : (lvl === 1 ? 8 : 6);
       gameStarted = false;
+      isPaused = false;
+      closeGameMenu();
+
+      document.getElementById('pauseMenuIcon').textContent = '⏸️';
+      document.getElementById('pauseMenuLabel').textContent = 'Pause';
 
       hideAllScreens();
       const gs = document.getElementById('gameScreen');
       gs.classList.remove('hidden');
 
-      // Show centered one-way Start Mic button; keep road paused until clicked
       document.getElementById('centerMicOverlay').classList.remove('hidden');
       document.getElementById('roadDashes').classList.add('paused');
 
@@ -1149,11 +1480,11 @@
     function startGameWithMic() {
       playClick();
       getAudioCtx();
-      // Hide centered mic button permanently for this session (one-way start)
       document.getElementById('centerMicOverlay').classList.add('hidden');
       document.getElementById('roadDashes').classList.remove('paused');
 
       gameStarted = true;
+      isPaused = false;
       gateState = 'approaching';
       document.getElementById('feedbackBanner').textContent = 'गेट आने से पहले सही जवाब बोलें! 🎤';
 
@@ -1161,8 +1492,15 @@
       startGateLoop();
     }
 
+    // Tap anywhere on the gameplay stage to turn mic ON if it's OFF (never turns it OFF)
+    document.getElementById('gameStage').addEventListener('click', (e) => {
+      closeGameMenu();
+      if (!currentMode || !gameStarted) return;
+      ensureMicOn();
+    });
+
     /*************************************************************************
-     * 7. ITEM GENERATOR
+     * 8. ITEM GENERATOR
      *************************************************************************/
     function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
     function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -1233,19 +1571,19 @@
       const gateText = document.getElementById('gateTargetText');
       gateText.textContent = currentItem.display;
       if (currentItem.isSentence) {
-        gateText.className = 'text-yellow-300 font-extrabold text-lg sm:text-2xl drop-shadow-md leading-snug max-w-[240px]';
+        gateText.className = 'text-yellow-300 font-extrabold text-base sm:text-xl drop-shadow-md leading-snug max-w-[220px]';
       } else if (currentItem.display.length >= 6) {
-        gateText.className = 'text-yellow-300 font-extrabold text-2xl sm:text-4xl drop-shadow-md leading-tight';
+        gateText.className = 'text-yellow-300 font-extrabold text-xl sm:text-3xl drop-shadow-md leading-tight';
       } else {
-        gateText.className = 'text-yellow-300 font-extrabold text-5xl sm:text-6xl drop-shadow-md leading-tight';
+        gateText.className = 'text-yellow-300 font-extrabold text-4xl sm:text-5xl drop-shadow-md leading-tight';
       }
 
-      document.getElementById('bubbleText').textContent = '🎤';
+      document.getElementById('bubbleText').textContent = '🎤 बोलिए...';
       positionGateAtStart(waitForMic);
     }
 
     /*************************************************************************
-     * 8. HOLE-IN-THE-WALL GATE PHYSICS WITH SMOOTH REWIND
+     * 9. GATE PHYSICS WITH SMOOTH REWIND
      *************************************************************************/
     function getStartGateX() {
       const stage = document.getElementById('gameStage');
@@ -1271,7 +1609,7 @@
         const dt = Math.min((ts - lastTimestamp) / 1000, 0.05);
         lastTimestamp = ts;
 
-        if (gameStarted && gateState === 'approaching' && currentMode) {
+        if (gameStarted && !isPaused && gateState === 'approaching' && currentMode) {
           gateX -= GATE_SPEED_PX_PER_SEC * dt;
           const gate = document.getElementById('woodenGate');
           gate.style.left = `${gateX}px`;
@@ -1295,16 +1633,21 @@
     }
 
     /*************************************************************************
-     * 9. VOICE MATCHING LOGIC
+     * 10. VOICE MATCHING LOGIC (IMPROVED NORMALIZATION & INTERIM + FINAL)
      *************************************************************************/
     function normalizeText(str) {
-      return String(str).toLowerCase().replace(/[.,!?;:"'।\-]/g, '').trim();
+      return String(str)
+        .toLowerCase()
+        .replace(/[.,!?;:"'।॥\-_()[\]{}]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
     }
 
     function checkMatch(spoken) {
-      if (!gameStarted || gateState !== 'approaching' || !currentItem) return;
+      if (!gameStarted || isPaused || gateState !== 'approaching' || !currentItem || !spoken) return;
 
       const clean = normalizeText(spoken);
+      if (!clean) return;
       const targetClean = normalizeText(currentItem.display);
       let isMatch = false;
 
@@ -1313,14 +1656,15 @@
         if (digits && digits.includes(String(currentItem.numVal))) isMatch = true;
         else isMatch = currentItem.aliases.some(a => clean.includes(normalizeText(a)));
       } else if (currentItem.isSentence) {
-        const targetWords = targetClean.split(/\s+/).filter(Boolean);
-        const spokenWords = clean.split(/\s+/).filter(Boolean);
+        const targetWords = targetClean.split(' ').filter(Boolean);
+        const spokenWords = clean.split(' ').filter(Boolean);
         const hits = targetWords.filter(w => spokenWords.includes(w)).length;
-        isMatch = targetWords.length > 0 && (hits / targetWords.length) >= 0.65;
+        isMatch = targetWords.length > 0 && (hits / targetWords.length) >= 0.6;
       } else {
         isMatch = currentItem.aliases.some(a => {
           const na = normalizeText(a);
-          return clean === na || clean.split(/\s+/).includes(na) || (na.length >= 2 && clean.includes(na));
+          if (!na) return false;
+          return clean === na || clean.split(' ').includes(na) || (na.length >= 2 && clean.includes(na));
         });
       }
 
@@ -1372,7 +1716,6 @@
       const gate = document.getElementById('woodenGate');
       const avatar = document.getElementById('playerAvatar');
 
-      // Shake stage & knock player back
       stage.classList.remove('stage-shake');
       void stage.offsetWidth;
       stage.classList.add('stage-shake');
@@ -1385,7 +1728,6 @@
       const rect = avatar.getBoundingClientRect();
       spawnParticles(rect.right - 10, rect.top + rect.height / 2, ['#ef4444','#cbd5e1','#fde047','#f97316'], 18);
 
-      // SMOOTH REWIND BACKWARD (No jarring jump cut!)
       const startBackX = getStartGateX();
       gate.style.transition = 'left 0.78s cubic-bezier(0.25, 0.8, 0.25, 1)';
       gate.style.left = `${startBackX}px`;
@@ -1397,7 +1739,9 @@
         avatar.classList.remove('bonk-knockback');
         avatar.classList.add('bounce-idle');
         gateState = 'approaching';
-        document.getElementById('feedbackBanner').textContent = 'गेट आने से पहले सही जवाब बोलें! 🎤';
+        if (!isPaused) {
+          document.getElementById('feedbackBanner').textContent = 'गेट आने से पहले सही जवाब बोलें! 🎤';
+        }
       }, 820);
     }
 
@@ -1445,50 +1789,125 @@
     }
 
     /*************************************************************************
-     * 10. CONTINUOUS WEB SPEECH API MICROPHONE (ONE-WAY START)
+     * 11. RELIABLE CONTINUOUS WEB SPEECH API MICROPHONE (TAP TO ENABLE ONLY)
      *************************************************************************/
-    function startMic() {
-      if (!SpeechRecognition || !currentMode) return;
+    function updateMicStatusUI(active) {
+      const dot = document.getElementById('micDot');
+      const txt = document.getElementById('micStatusText');
+      if (!dot || !txt) return;
+      if (active) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse inline-block';
+        txt.textContent = 'Mic On';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 inline-block';
+        txt.textContent = 'Mic Off (Tap)';
+      }
+    }
+
+    function ensureMicOn() {
       getAudioCtx();
-      if (recognition) { try { recognition.stop(); } catch (e) {} }
+      if (!isListening) {
+        startMic();
+      }
+    }
+
+    function startMic() {
+      if (!SpeechRecognition || !currentMode) {
+        document.getElementById('feedbackBanner').textContent = 'आपका ब्राउज़र Voice Recognition सपोर्ट नहीं करता।';
+        return;
+      }
+      if (micRestartTimer) {
+        clearTimeout(micRestartTimer);
+        micRestartTimer = null;
+      }
+      getAudioCtx();
+
+      if (recognition) {
+        try {
+          recognition.onend = null;
+          recognition.stop();
+        } catch (e) {}
+      }
 
       recognition = new SpeechRecognition();
       recognition.continuous = true;
       recognition.interimResults = true;
+      recognition.maxAlternatives = 3;
       recognition.lang = (currentMode === 'hindi') ? 'hi-IN' : 'en-US';
 
       recognition.onstart = () => {
         isListening = true;
         shouldRestartMic = true;
+        updateMicStatusUI(true);
       };
 
       recognition.onresult = (event) => {
-        const res = event.results[event.results.length - 1];
-        const transcript = res[0].transcript.trim();
-        document.getElementById('bubbleText').textContent = transcript;
-        checkMatch(transcript);
+        let interimTranscript = '';
+        let finalTranscript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          const text = (res[0] && res[0].transcript) ? res[0].transcript.trim() : '';
+          if (res.isFinal) {
+            finalTranscript += (finalTranscript ? ' ' : '') + text;
+          } else {
+            interimTranscript += (interimTranscript ? ' ' : '') + text;
+          }
+        }
+
+        const displayText = (finalTranscript || interimTranscript).trim();
+        if (displayText) {
+          document.getElementById('bubbleText').textContent = displayText;
+          // Match both latest finalized and interim transcripts immediately for responsiveness
+          if (finalTranscript) checkMatch(finalTranscript);
+          if (interimTranscript) checkMatch(interimTranscript);
+        }
       };
 
       recognition.onerror = (event) => {
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
           shouldRestartMic = false;
+          isListening = false;
+          updateMicStatusUI(false);
           document.getElementById('feedbackBanner').textContent = 'कृपया ब्राउज़र में माइक (Microphone) की अनुमति दें!';
+        } else if (event.error === 'no-speech' || event.error === 'aborted') {
+          // Benign errors; let onend handle clean restart
         }
       };
 
       recognition.onend = () => {
+        isListening = false;
+        updateMicStatusUI(false);
         if (shouldRestartMic && currentMode && gameStarted) {
-          try { recognition.start(); } catch (e) {}
+          micRestartTimer = setTimeout(() => {
+            if (shouldRestartMic && currentMode && gameStarted && !isListening) {
+              startMic();
+            }
+          }, 260);
         }
       };
 
-      try { recognition.start(); } catch (e) {}
+      try {
+        recognition.start();
+      } catch (e) {
+        updateMicStatusUI(false);
+      }
     }
 
     function stopMic() {
       shouldRestartMic = false;
       isListening = false;
-      if (recognition) { try { recognition.stop(); } catch (e) {} }
+      if (micRestartTimer) {
+        clearTimeout(micRestartTimer);
+        micRestartTimer = null;
+      }
+      updateMicStatusUI(false);
+      if (recognition) {
+        try {
+          recognition.onend = null;
+          recognition.stop();
+        } catch (e) {}
+      }
     }
 
     // Initialize Home Badges
