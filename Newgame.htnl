@@ -1,0 +1,3115 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ranjan Sir Academy Game Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Devanagari:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .console-shell {
+      font-family: 'Fredoka', 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, #4cc3f7 0%, #9ce5ff 44%, #d8f5ff 64%, #7ed957 64%, #43a047 100%);
+      color: #1e293b;
+      user-select: none;
+    }
+
+    /* Animated Nature Background for Console & Bolo Aur Sikho */
+    .nature-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .sun {
+      position: absolute;
+      top: 4%;
+      right: 6%;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff9b0 0%, #ffd54f 58%, #ffb300 100%);
+      box-shadow: 0 0 46px 18px rgba(255, 213, 79, 0.65);
+      animation: sunPulse 5s ease-in-out infinite;
+    }
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 999px;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.06));
+      animation: driftCloud linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .cloud-1 { top: 8%; left: -180px; width: 140px; height: 46px; animation-duration: 38s; }
+    .cloud-1::before { width: 62px; height: 62px; top: -30px; left: 18px; }
+    .cloud-1::after { width: 50px; height: 50px; top: -22px; right: 20px; }
+
+    .cloud-2 { top: 19%; left: -220px; width: 170px; height: 52px; animation-duration: 50s; animation-delay: -18s; opacity: 0.85; }
+    .cloud-2::before { width: 74px; height: 74px; top: -36px; left: 26px; }
+    .cloud-2::after { width: 56px; height: 56px; top: -26px; right: 28px; }
+
+    .cloud-3 { top: 13%; left: -140px; width: 110px; height: 38px; animation-duration: 44s; animation-delay: -32s; opacity: 0.78; }
+    .cloud-3::before { width: 48px; height: 48px; top: -24px; left: 14px; }
+    .cloud-3::after { width: 38px; height: 38px; top: -17px; right: 16px; }
+
+    @keyframes driftCloud {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 320px)); }
+    }
+
+    .bird {
+      position: absolute;
+      width: 30px;
+      height: 15px;
+      animation: flyBird linear infinite;
+    }
+    .bird svg {
+      width: 100%;
+      height: 100%;
+      animation: flapWings 0.65s ease-in-out infinite alternate;
+      transform-origin: center;
+    }
+    .bird-1 { top: 15%; left: -40px; animation-duration: 22s; }
+    .bird-2 { top: 22%; left: -70px; animation-duration: 26s; animation-delay: -8s; transform: scale(0.8); }
+    .bird-3 { top: 11%; left: -50px; animation-duration: 30s; animation-delay: -16s; transform: scale(0.7); }
+
+    @keyframes flyBird {
+      0% { transform: translateX(0) translateY(0); }
+      25% { transform: translateX(28vw) translateY(-12px); }
+      50% { transform: translateX(55vw) translateY(6px); }
+      75% { transform: translateX(82vw) translateY(-10px); }
+      100% { transform: translateX(calc(100vw + 80px)) translateY(0); }
+    }
+    @keyframes flapWings {
+      0% { transform: scaleY(1); }
+      100% { transform: scaleY(0.35); }
+    }
+
+    .butterfly {
+      position: absolute;
+      width: 30px;
+      height: 26px;
+      animation: flutterPath ease-in-out infinite;
+    }
+    .butterfly .wing-left, .butterfly .wing-right {
+      transform-origin: 50% 50%;
+      animation: wingBeat 0.25s ease-in-out infinite alternate;
+    }
+    .butterfly-1 { bottom: 25%; left: 10%; animation-duration: 14s; }
+    .butterfly-2 { bottom: 32%; right: 14%; animation-duration: 18s; animation-delay: -5s; }
+    .butterfly-3 { bottom: 18%; left: 50%; animation-duration: 16s; animation-delay: -9s; }
+
+    @keyframes wingBeat {
+      0% { transform: scaleX(1); }
+      100% { transform: scaleX(0.3); }
+    }
+    @keyframes flutterPath {
+      0%, 100% { transform: translate(0, 0) rotate(5deg); }
+      25% { transform: translate(45px, -35px) rotate(-8deg); }
+      50% { transform: translate(90px, 10px) rotate(10deg); }
+      75% { transform: translate(35px, -25px) rotate(-6deg); }
+    }
+
+    .river-shimmer {
+      animation: shimmer 3.5s ease-in-out infinite alternate;
+    }
+    @keyframes shimmer {
+      0% { opacity: 0.45; transform: translateX(-8px); }
+      100% { opacity: 0.9; transform: translateX(8px); }
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+    }
+
+    .bubble-btn {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+    }
+    .bubble-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+    }
+    .bubble-btn:active {
+      transform: translateY(2px) scale(0.97);
+    }
+
+    .game-road-stage {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 340px;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0.35) 0%, rgba(224, 242, 254, 0.25) 72%, #94a3b8 72%, #64748b 76%, #475569 100%);
+      border-radius: 2rem;
+      border: 4px solid #ffffff;
+      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.35), inset 0 0 24px rgba(255, 255, 255, 0.45);
+      overflow: hidden;
+    }
+
+    .road-dashes {
+      position: absolute;
+      bottom: 30px;
+      left: 0;
+      width: 200%;
+      height: 10px;
+      background: repeating-linear-gradient(90deg, #fde047 0px, #fde047 48px, transparent 48px, transparent 96px);
+      animation: roadScroll 2.2s linear infinite;
+      opacity: 0.92;
+    }
+    .road-dashes.paused {
+      animation-play-state: paused;
+    }
+    @keyframes roadScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-96px); }
+    }
+
+    .stage-shake {
+      animation: stageShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    @keyframes stageShake {
+      10%, 90% { transform: translate3d(-6px, 2px, 0); }
+      20%, 80% { transform: translate3d(8px, -2px, 0); }
+      30%, 50%, 70% { transform: translate3d(-10px, 3px, 0); }
+      40%, 60% { transform: translate3d(10px, -3px, 0); }
+    }
+
+    .player-avatar {
+      position: absolute;
+      bottom: 46px;
+      left: 10%;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: bottom center;
+      transition: filter 0.25s ease;
+    }
+    .player-avatar.bounce-idle {
+      animation: avatarBounce 0.75s ease-in-out infinite alternate;
+    }
+    @keyframes avatarBounce {
+      0% { transform: translateY(0) scaleY(1); }
+      100% { transform: translateY(-10px) scaleY(1.04); }
+    }
+    .player-avatar.morph-success {
+      animation: avatarSuccess 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes avatarSuccess {
+      0% { transform: scale(1) translateX(0); filter: drop-shadow(0 0 0 #4ade80); }
+      45% { transform: scale(1.22) translateX(28px); filter: drop-shadow(0 0 26px #22c55e); }
+      100% { transform: scale(1) translateX(0); filter: drop-shadow(0 0 10px #22c55e); }
+    }
+    .player-avatar.bonk-knockback {
+      animation: avatarBonk 0.6s cubic-bezier(0.25, 1.5, 0.5, 1) forwards;
+    }
+    @keyframes avatarBonk {
+      0% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-38px) rotate(-18deg) scaleX(0.86); }
+      55% { transform: translateX(-18px) rotate(10deg); }
+      80% { transform: translateX(-6px) rotate(-5deg); }
+      100% { transform: translateX(0) rotate(0deg); }
+    }
+
+    .wooden-gate {
+      position: absolute;
+      bottom: 36px;
+      top: 12%;
+      z-index: 15;
+      min-width: 150px;
+      max-width: 320px;
+      padding: 20px 18px;
+      border-radius: 20px 20px 10px 10px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #a16207 0px,
+          #a16207 20px,
+          #854d0e 20px,
+          #854d0e 23px
+        );
+      border: 5px solid #451a03;
+      box-shadow:
+        inset 0 8px 0 rgba(254, 240, 138, 0.28),
+        inset 0 -10px 0 rgba(69, 26, 3, 0.45),
+        0 14px 28px rgba(0, 0, 0, 0.38);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, left;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .wooden-gate::before, .wooden-gate::after {
+      content: '';
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      height: 16px;
+      background: #713f12;
+      border: 3px solid #451a03;
+      border-radius: 5px;
+    }
+    .wooden-gate::before { top: 14px; }
+    .wooden-gate::after { bottom: 14px; }
+
+    .gate-cutout {
+      position: relative;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.85);
+      border: 4px dashed #fde047;
+      border-radius: 18px;
+      padding: 16px 20px;
+      min-width: 110px;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 0 24px rgba(253, 224, 71, 0.65), inset 0 0 18px rgba(253, 224, 71, 0.28);
+      transition: all 0.2s ease;
+    }
+    .wooden-gate.gate-matched {
+      border-color: #22c55e;
+      box-shadow: 0 0 42px rgba(34, 197, 94, 0.95);
+    }
+    .wooden-gate.gate-matched .gate-cutout {
+      background: rgba(20, 83, 45, 0.92);
+      border: 4px solid #4ade80;
+      box-shadow: 0 0 30px rgba(74, 222, 128, 0.95);
+    }
+    .wooden-gate.gate-collision {
+      border-color: #ef4444;
+      box-shadow: 0 0 42px rgba(239, 68, 68, 0.95);
+    }
+    .wooden-gate.gate-collision .gate-cutout {
+      background: rgba(127, 29, 29, 0.94);
+      border: 4px solid #f87171;
+    }
+
+    .fx-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      animation: particleBurst 0.9s ease-out forwards;
+    }
+    @keyframes particleBurst {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0.3) rotate(540deg); opacity: 0; }
+    }
+
+    .mic-btn.listening {
+      animation: micPulse 1.15s ease-in-out infinite;
+      background: linear-gradient(135deg, #ef4444, #f97316) !important;
+    }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7), 0 8px 20px rgba(239, 68, 68, 0.4); }
+      50% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0), 0 10px 26px rgba(239, 68, 68, 0.6); }
+    }
+
+    .level-current-pulse {
+      animation: currentLvlPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes currentLvlPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+      50% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(59, 130, 246, 0); }
+    }
+
+    /* ==================== GAME 5 STYLES (SCOPED UNDER #game5-container) ==================== */
+    #game5-container * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    #game5-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #142819;
+      z-index: 30;
+    }
+    #canvas-container { position: fixed; inset: 0; z-index: 1; touch-action: none; }
+    #canvas-container canvas { display: block; width: 100%; height: 100%; }
+    .glass {
+      background: rgba(13, 25, 16, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+    }
+    .glass-hud-trans {
+      background: rgba(10, 22, 14, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+    }
+    .glass-light {
+      background: rgba(226, 247, 231, 0.96);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      color: #142f1f;
+    }
+    #toast {
+      position: fixed; top: -68px; left: 50%; transform: translateX(-50%);
+      z-index: 9999; transition: top 0.28s cubic-bezier(.34,1.56,.64,1);
+      padding: 8px 18px; border-radius: 999px; font-weight: 800; font-size: 0.78rem;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.38); white-space: nowrap; pointer-events: none;
+    }
+    #toast.show { top: 20px; }
+    .aim-track {
+      position: relative; height: 22px; border-radius: 999px; overflow: hidden;
+      background: linear-gradient(90deg, #dc2626 0%, #f59e0b 28%, #22c55e 44%, #10b981 56%, #f59e0b 72%, #dc2626 100%);
+      border: 2px solid rgba(255,255,255,0.85);
+    }
+    .aim-cursor {
+      position: absolute; top: -2px; bottom: -2px; width: 10px; border-radius: 999px;
+      background: #ffffff; box-shadow: 0 0 12px #fff; transform: translateX(-50%);
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .btn-wrong {
+      background: linear-gradient(135deg, #ef4444, #b91c1c) !important;
+      border-color: #fca5a5 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.75) !important;
+      animation: shakeWrong 0.42s ease-in-out;
+    }
+    #left-hud-panel {
+      transform-origin: left center;
+      transition: transform 0.28s cubic-bezier(.34,1.56,.64,1), opacity 0.24s ease, max-height 0.3s ease;
+    }
+    #left-hud-panel.hud-collapsed {
+      opacity: 0;
+      transform: translateX(-18px) scale(0.85);
+      pointer-events: none;
+      max-height: 0;
+      padding: 0;
+      border-width: 0;
+      overflow: hidden;
+    }
+    #left-hud-panel.hud-open {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      max-height: 82vh;
+    }
+    .level-scroll::-webkit-scrollbar { width: 6px; }
+    .level-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.08); border-radius: 999px; }
+    .level-scroll::-webkit-scrollbar-thumb { background: rgba(16,185,129,0.55); border-radius: 999px; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== CONSOLE & BOLO AUR SIKHO SHELL ==================== -->
+  <div id="consoleApp" class="console-shell relative flex flex-col items-center justify-between w-screen h-screen p-2.5 sm:p-4 z-20">
+
+    <!-- Animated Nature Background -->
+    <div class="nature-bg" aria-hidden="true">
+      <div class="sun"></div>
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+
+      <div class="bird bird-1">
+        <svg viewBox="0 0 36 18" fill="none" stroke="#1e3a8a" stroke-width="3" stroke-linecap="round"><path d="M2 12 Q10 2 18 10 Q26 2 34 12" /></svg>
+      </div>
+      <div class="bird bird-2">
+        <svg viewBox="0 0 36 18" fill="none" stroke="#1e3a8a" stroke-width="3" stroke-linecap="round"><path d="M2 12 Q10 2 18 10 Q26 2 34 12" /></svg>
+      </div>
+      <div class="bird bird-3">
+        <svg viewBox="0 0 36 18" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"><path d="M2 12 Q10 2 18 10 Q26 2 34 12" /></svg>
+      </div>
+
+      <svg class="absolute bottom-0 left-0 w-full h-[65vh]" viewBox="0 0 1440 480" preserveAspectRatio="none">
+        <path d="M0,260 L190,90 L380,220 L580,70 L820,235 L1030,85 L1250,200 L1440,105 L1440,480 L0,480 Z" fill="#6b9bc3" opacity="0.85"/>
+        <path d="M190,90 L140,136 L175,130 L195,148 L225,132 L245,140 Z" fill="#f8fafc" opacity="0.9"/>
+        <path d="M580,70 L520,118 L560,112 L585,132 L615,114 L640,122 Z" fill="#f8fafc" opacity="0.9"/>
+        <path d="M1030,85 L975,128 L1012,120 L1032,140 L1065,122 L1085,128 Z" fill="#f8fafc" opacity="0.9"/>
+        <path d="M0,310 L260,165 L520,295 L790,175 L1100,290 L1320,185 L1440,255 L1440,480 L0,480 Z" fill="#4f9e66"/>
+        <path d="M-20,330 Q300,255 680,340 T1460,310 L1460,480 L-20,480 Z" fill="#66c758"/>
+        <path d="M620,295 C560,335 760,355 580,395 C430,428 240,445 120,480 L880,480 C940,435 760,400 790,365 C815,335 690,315 680,295 Z" fill="#38bdf8"/>
+        <path class="river-shimmer" d="M585,375 C640,368 690,378 730,372" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path class="river-shimmer" d="M430,425 C510,418 590,428 660,420" stroke="#e0f2fe" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <path d="M0,410 Q240,380 480,425 T980,415 T1440,395 L1440,480 L0,480 Z" fill="#43a047" opacity="0.35"/>
+      </svg>
+
+      <div class="butterfly butterfly-1">
+        <svg viewBox="0 0 40 34">
+          <path class="wing-left" d="M20 17 C6 2, 0 18, 12 24 C4 28, 12 34, 20 22 Z" fill="#f97316"/>
+          <path class="wing-right" d="M20 17 C34 2, 40 18, 28 24 C36 28, 28 34, 20 22 Z" fill="#fb923c"/>
+          <ellipse cx="20" cy="18" rx="2" ry="8" fill="#1e293b"/>
+        </svg>
+      </div>
+      <div class="butterfly butterfly-2">
+        <svg viewBox="0 0 40 34">
+          <path class="wing-left" d="M20 17 C6 2, 0 18, 12 24 C4 28, 12 34, 20 22 Z" fill="#ec4899"/>
+          <path class="wing-right" d="M20 17 C34 2, 40 18, 28 24 C36 28, 28 34, 20 22 Z" fill="#f472b6"/>
+          <ellipse cx="20" cy="18" rx="2" ry="8" fill="#1e293b"/>
+        </svg>
+      </div>
+      <div class="butterfly butterfly-3">
+        <svg viewBox="0 0 40 34">
+          <path class="wing-left" d="M20 17 C6 2, 0 18, 12 24 C4 28, 12 34, 20 22 Z" fill="#facc15"/>
+          <path class="wing-right" d="M20 17 C34 2, 40 18, 28 24 C36 28, 28 34, 20 22 Z" fill="#fde047"/>
+          <ellipse cx="20" cy="18" rx="2" ry="8" fill="#1e293b"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Top Header Navigation -->
+    <header class="relative z-10 w-full flex flex-wrap items-center justify-between gap-2 glass-panel rounded-3xl px-4 py-2 shadow-lg shrink-0">
+      <div class="flex items-center gap-2">
+        <button id="consoleHomeBtn" onclick="playClick(); returnToConsoleHome()" class="hidden items-center gap-1.5 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-3.5 py-1.5 rounded-2xl shadow-md border-2 border-white bubble-btn text-sm">
+          <span>⬅️</span><span>Back / Console</span>
+        </button>
+        <button id="boloHomeBtn" onclick="playClick(); showBoloHomeScreen()" class="hidden items-center gap-1.5 bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-3.5 py-1.5 rounded-2xl shadow-md border-2 border-white bubble-btn text-sm">
+          <span>🎤</span><span class="hidden sm:inline">Bolo Aur Sikho</span>
+        </button>
+        <button id="mapBackBtn" onclick="playClick(); openLevelMap(currentMode)" class="hidden items-center gap-1.5 bg-sky-400 hover:bg-sky-500 text-white font-bold px-3.5 py-1.5 rounded-2xl shadow-md border-2 border-white bubble-btn text-sm">
+          <span>🗺️</span><span class="hidden sm:inline">लेवल मैप</span>
+        </button>
+        <div id="brandTitle" class="flex items-center gap-2">
+          <span class="text-2xl sm:text-3xl">🎮</span>
+          <div>
+            <div class="text-base sm:text-xl font-extrabold leading-tight text-indigo-900">Ranjan Sir Academy Game Console</div>
+            <p class="text-[11px] sm:text-xs font-bold text-emerald-700 leading-tight">Ranjan Sir Academy • Interactive Learning Arcade</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="soundToggleBtn" onclick="toggleSound()" class="bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold px-3 py-1.5 rounded-2xl border-2 border-sky-300 shadow-sm text-sm bubble-btn" title="Mute / Unmute">
+          <span id="soundIcon">🔊</span>
+        </button>
+        <button onclick="playClick(); openResetModal()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-3 py-1.5 rounded-2xl border-2 border-rose-300 shadow-sm text-xs sm:text-sm bubble-btn">
+          🔄 Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== CONSOLE HOME SCREEN (TWO GAMES SIDE BY SIDE) ==================== -->
+    <main id="consoleHomeScreen" class="relative z-10 w-full flex-1 flex flex-col items-center justify-center gap-4 sm:gap-6 px-2 overflow-y-auto">
+      <div class="glass-panel rounded-3xl px-6 py-4 text-center shadow-xl max-w-3xl w-full">
+        <div class="text-2xl sm:text-4xl font-extrabold text-indigo-900">Ranjan Sir Academy Game Console</div>
+        <p class="text-xs sm:text-base text-slate-600 font-semibold mt-1">
+          अपना गेम चुनें — बोलकर गेट पार करें या धनुष-बाण से किला बचाएँ!
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 w-full max-w-5xl">
+        <!-- Left Card: Bolo Aur Sikho -->
+        <button onclick="playClick(); openBoloAurSikho()" class="bubble-btn flex flex-col items-center justify-between p-6 rounded-3xl bg-gradient-to-br from-indigo-500 via-sky-500 to-emerald-400 text-white border-4 border-white shadow-2xl text-center min-h-[250px] sm:min-h-[290px]">
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white/25 border-2 border-white/70 flex items-center justify-center shadow-lg">
+            <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 64 64" fill="none">
+              <rect x="22" y="10" width="20" height="30" rx="10" fill="#fde047" stroke="#1e293b" stroke-width="3"/>
+              <path d="M14 28 C14 39 22 46 32 46 C42 46 50 39 50 28" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+              <line x1="32" y1="46" x2="32" y2="55" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+              <line x1="22" y1="55" x2="42" y2="55" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="mt-2">
+            <div class="text-2xl sm:text-3xl font-extrabold drop-shadow">Bolo Aur Sikho</div>
+            <div class="text-xs sm:text-sm opacity-95 font-semibold mt-1">
+              Numbers • English • हिंदी • Countries (Voice Match)
+            </div>
+          </div>
+          <div class="mt-3 bg-white/25 backdrop-blur-sm px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-white/50">
+            🎤 बोलें और गेट पार करें • Play Now
+          </div>
+        </button>
+
+        <!-- Right Card: Game 5 (Archer Avatar Firing Arrow at Target) -->
+        <button onclick="playClick(); openGame5()" class="bubble-btn flex flex-col items-center justify-between p-6 rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-amber-500 text-white border-4 border-white shadow-2xl text-center min-h-[250px] sm:min-h-[290px]">
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-slate-900/35 border-2 border-white/70 flex items-center justify-center shadow-lg">
+            <!-- Archer Avatar Firing Arrow at Target SVG -->
+            <svg class="w-14 h-14 sm:w-16 sm:h-16" viewBox="0 0 80 64" fill="none">
+              <!-- Target Board on Right -->
+              <circle cx="64" cy="32" r="11" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+              <circle cx="64" cy="32" r="7.2" fill="#ef4444"/>
+              <circle cx="64" cy="32" r="3.4" fill="#facc15"/>
+              <!-- Archer Avatar on Left -->
+              <circle cx="18" cy="17" r="6.5" fill="#fde047" stroke="#1e293b" stroke-width="2.5"/>
+              <path d="M18 24 L18 41 M18 29 L29 29 M18 41 L11 54 M18 41 L25 54" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Bow -->
+              <path d="M27 17 Q37 29 27 41" stroke="#fbbf24" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+              <!-- Flying Arrow -->
+              <line x1="25" y1="29" x2="52" y2="31.5" stroke="#fef08a" stroke-width="2.8" stroke-linecap="round"/>
+              <polygon points="52,28.5 58,32 51.5,35" fill="#f97316"/>
+            </svg>
+          </div>
+          <div class="mt-2">
+            <div class="text-2xl sm:text-3xl font-extrabold drop-shadow">Forest Fortress Archer</div>
+            <div class="text-xs sm:text-sm opacity-95 font-semibold mt-1">
+              30 Levels • 3D Arrow Defense &amp; Quiz
+            </div>
+          </div>
+          <div class="mt-3 bg-white/25 backdrop-blur-sm px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-white/50">
+            🏹 Archer Target Defense • Enter Game
+          </div>
+        </button>
+      </div>
+    </main>
+
+    <!-- ==================== BOLO AUR SIKHO: MODE SELECT SCREEN ==================== -->
+    <main id="boloHomeScreen" class="hidden relative z-10 w-full flex-1 flex-col items-center justify-center gap-4 sm:gap-5 px-2 overflow-y-auto">
+      <div class="glass-panel rounded-3xl px-6 py-4 text-center shadow-xl max-w-3xl w-full">
+        <div class="text-2xl sm:text-3xl font-extrabold text-indigo-900 mb-1">Bolo Aur Sikho — मोड चुनें</div>
+        <p class="text-xs sm:text-base text-slate-600 font-medium">
+          आने वाले लकड़ी के गेट का सही शेप बोलकर पार करें — Numbers, English, हिंदी या Countries! 🎤💥
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 w-full max-w-6xl">
+        <!-- Numbers Mode -->
+        <button onclick="playClick(); openLevelMap('numbers')" class="bubble-btn flex flex-col items-center justify-between p-5 rounded-3xl bg-gradient-to-br from-blue-500 via-sky-500 to-cyan-400 text-white border-4 border-white shadow-2xl text-center min-h-[210px]">
+          <div class="text-4xl sm:text-5xl font-extrabold tracking-tight drop-shadow-md">1 2 3</div>
+          <div class="mt-2">
+            <div class="text-xl font-bold">Numbers Mode</div>
+            <div class="text-xs opacity-95 font-medium">20 Levels • 1-Digit to 5-Digit</div>
+          </div>
+          <div id="homeBadgeNumbers" class="mt-3 bg-white/25 backdrop-blur-sm px-3.5 py-1 rounded-full text-xs font-bold border border-white/50">
+            Level 1/20 • ⭐ 0
+          </div>
+        </button>
+
+        <!-- English Mode -->
+        <button onclick="playClick(); openLevelMap('english')" class="bubble-btn flex flex-col items-center justify-between p-5 rounded-3xl bg-gradient-to-br from-purple-500 via-fuchsia-500 to-pink-500 text-white border-4 border-white shadow-2xl text-center min-h-[210px]">
+          <div class="text-4xl sm:text-5xl font-extrabold tracking-wide drop-shadow-md">A B C</div>
+          <div class="mt-2">
+            <div class="text-xl font-bold">English Mode</div>
+            <div class="text-xs opacity-95 font-medium">20 Levels • Letters, Words &amp; Sentences</div>
+          </div>
+          <div id="homeBadgeEnglish" class="mt-3 bg-white/25 backdrop-blur-sm px-3.5 py-1 rounded-full text-xs font-bold border border-white/50">
+            Level 1/20 • ⭐ 0
+          </div>
+        </button>
+
+        <!-- Hindi Mode -->
+        <button onclick="playClick(); openLevelMap('hindi')" class="bubble-btn flex flex-col items-center justify-between p-5 rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 text-white border-4 border-white shadow-2xl text-center min-h-[210px]">
+          <div class="text-4xl sm:text-5xl font-extrabold drop-shadow-md">क ख ग</div>
+          <div class="mt-2">
+            <div class="text-xl font-bold">हिंदी वर्णमाला</div>
+            <div class="text-xs opacity-95 font-medium">20 Levels • वर्ण, शब्द और वाक्य</div>
+          </div>
+          <div id="homeBadgeHindi" class="mt-3 bg-white/25 backdrop-blur-sm px-3.5 py-1 rounded-full text-xs font-bold border border-white/50">
+            Level 1/20 • ⭐ 0
+          </div>
+        </button>
+
+        <!-- Countries Mode -->
+        <button onclick="playClick(); openLevelMap('countries')" class="bubble-btn flex flex-col items-center justify-between p-5 rounded-3xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 text-white border-4 border-white shadow-2xl text-center min-h-[210px]">
+          <div class="text-4xl sm:text-5xl font-extrabold drop-shadow-md">🌍</div>
+          <div class="mt-2">
+            <div class="text-xl font-bold">Countries Mode</div>
+            <div class="text-xs opacity-95 font-medium">20 Levels • World Country Names</div>
+          </div>
+          <div id="homeBadgeCountries" class="mt-3 bg-white/25 backdrop-blur-sm px-3.5 py-1 rounded-full text-xs font-bold border border-white/50">
+            Level 1/20 • ⭐ 0
+          </div>
+        </button>
+      </div>
+    </main>
+
+    <!-- ==================== BOLO AUR SIKHO: LEVEL MAP SCREEN ==================== -->
+    <section id="levelMapScreen" class="hidden relative z-10 w-full flex-1 flex-col items-center justify-center gap-4 px-2 overflow-y-auto">
+      <div class="glass-panel rounded-3xl px-5 py-3.5 shadow-xl w-full max-w-5xl flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div id="mapModeTitle" class="text-xl sm:text-2xl font-extrabold text-indigo-900">Numbers Mode - Level Map</div>
+          <p class="text-xs sm:text-sm text-slate-600 font-medium">कोई भी अनलॉक लेवल चुनें! / Pick any unlocked level</p>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-bold">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Done</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span> Current</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-slate-300 inline-block"></span> Locked</span>
+        </div>
+      </div>
+
+      <div id="levelGrid" class="w-full max-w-5xl grid grid-cols-4 sm:grid-cols-5 gap-2.5 sm:gap-4"></div>
+    </section>
+
+    <!-- ==================== BOLO AUR SIKHO: FULL-SCREEN GAMEPLAY STAGE ==================== -->
+    <section id="gameScreen" class="hidden relative z-10 w-full flex-1 flex-col items-center justify-between gap-2.5 min-h-0">
+
+      <!-- HUD Bar -->
+      <div class="w-full glass-panel rounded-3xl px-4 py-2 shadow-lg flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span id="hudModeBadge" class="bg-indigo-600 text-white font-bold px-3 py-1 rounded-full text-xs sm:text-sm shadow">1 2 3</span>
+          <span id="hudLevelBadge" class="bg-emerald-500 text-white font-bold px-3 py-1 rounded-full text-xs sm:text-sm shadow">Level 1</span>
+          <span id="hudProgressBadge" class="bg-amber-100 text-amber-900 border border-amber-300 font-bold px-3 py-1 rounded-full text-xs sm:text-sm">0 / 10</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="speedBtn" onclick="cycleSpeed()" class="bg-violet-100 hover:bg-violet-200 text-violet-800 border border-violet-300 font-bold px-3 py-1 rounded-full text-xs sm:text-sm bubble-btn">
+            🐢 Slow
+          </button>
+          <button id="pauseBtn" onclick="togglePause()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold px-3 py-1 rounded-full text-xs sm:text-sm bubble-btn">
+            ⏸️ Pause
+          </button>
+          <span id="hudScoreText" class="bg-sky-100 text-sky-800 border border-sky-300 font-bold px-3 py-1 rounded-full text-xs sm:text-sm">⭐ 0</span>
+        </div>
+      </div>
+
+      <!-- 2D HOLE-IN-THE-WALL STAGE -->
+      <div id="gameStage" class="game-road-stage w-full">
+        <div id="stageRuleHint" class="absolute top-3 left-4 z-20 bg-white/85 backdrop-blur-sm px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold text-slate-700 border-2 border-white shadow">
+          Sequential 1–10
+        </div>
+
+        <div id="roadDashes" class="road-dashes"></div>
+
+        <div id="playerAvatar" class="player-avatar bounce-idle">
+          <div id="speechBubble" class="relative mb-2.5 bg-white border-4 border-indigo-400 rounded-2xl px-4 py-1.5 shadow-xl max-w-[160px] sm:max-w-[240px] text-center">
+            <span id="bubbleText" class="text-sm sm:text-lg font-extrabold text-indigo-900 break-words leading-tight">...</span>
+            <div class="w-3.5 h-3.5 bg-white border-r-4 border-b-4 border-indigo-400 rotate-45 absolute -bottom-2 left-1/2 -translate-x-1/2"></div>
+          </div>
+
+          <svg class="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-2xl" viewBox="0 0 100 100">
+            <rect x="26" y="48" width="48" height="36" rx="18" fill="#3b82f6" stroke="#1e3a8a" stroke-width="4"/>
+            <circle cx="50" cy="34" r="26" fill="#fde047" stroke="#b45309" stroke-width="4"/>
+            <circle cx="40" cy="30" r="4.5" fill="#1e293b"/>
+            <circle cx="60" cy="30" r="4.5" fill="#1e293b"/>
+            <circle cx="41.5" cy="28.5" r="1.5" fill="#fff"/>
+            <circle cx="61.5" cy="28.5" r="1.5" fill="#fff"/>
+            <path id="avatarMouth" d="M39 42 Q50 52 61 42" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="36" cy="86" rx="9" ry="6" fill="#1e293b"/>
+            <ellipse cx="64" cy="86" rx="9" ry="6" fill="#1e293b"/>
+          </svg>
+        </div>
+
+        <div id="woodenGate" class="wooden-gate" style="left: 95%;">
+          <div id="gateCutout" class="gate-cutout">
+            <span id="gateTargetText" class="text-yellow-300 font-extrabold text-5xl sm:text-6xl drop-shadow-md leading-tight">1</span>
+          </div>
+          <span class="mt-3 text-xs font-bold tracking-wider uppercase text-amber-100/95 drop-shadow">SPEAK SHAPE</span>
+        </div>
+      </div>
+
+      <!-- Bottom Mic Control Bar -->
+      <div class="w-full glass-panel rounded-3xl px-5 py-3 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+        <button id="micBtn" onclick="toggleMic()" class="mic-btn flex items-center gap-2.5 bg-gradient-to-r from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white font-extrabold px-6 py-3 rounded-full shadow-lg border-2 border-white text-base sm:text-lg bubble-btn">
+          <span id="micIcon" class="text-2xl">🎤</span>
+          <span id="micBtnText">माइक चालू करें / Start Mic</span>
+        </button>
+
+        <div class="flex-1 w-full text-center sm:text-right">
+          <div id="feedbackBanner" class="text-base sm:text-lg font-extrabold text-indigo-900">
+            गेट आने से पहले सही जवाब बोलें!
+          </div>
+          <div class="text-xs sm:text-sm font-medium text-slate-600 truncate">
+            Live Heard: <span id="liveHeardText" class="font-bold text-slate-900">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- LEVEL COMPLETE POP MODAL -->
+  <div id="levelCompleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl border-4 border-emerald-300">
+      <div class="text-6xl mb-2 animate-bounce">🎉</div>
+      <div class="text-2xl sm:text-3xl font-extrabold text-emerald-700">Level Complete!</div>
+      <p id="levelCompleteDesc" class="text-sm sm:text-base text-slate-700 font-bold mt-1 mb-5">
+        शाबाश! आपने लेवल 1 पूरा कर लिया!
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button onclick="playClick(); closeLevelComplete(); openLevelMap(currentMode)" class="flex-1 bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold py-2.5 px-4 rounded-2xl border-2 border-sky-300 bubble-btn">
+          🗺️ लेवल मैप
+        </button>
+        <button id="nextLevelBtn" onclick="playClick(); goToNextLevel()" class="flex-1 bg-gradient-to-r from-emerald-500 to-green-500 text-white font-extrabold py-2.5 px-4 rounded-2xl shadow-lg border-2 border-white bubble-btn">
+          अगला लेवल ➜
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET PROGRESS MODAL -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl border-4 border-white">
+      <div class="text-4xl mb-2">⚠️</div>
+      <div class="text-xl font-extrabold text-slate-900 mb-1">प्रोग्रेस रीसेट करें?</div>
+      <p class="text-sm text-slate-600 font-medium mb-5">
+        Reset all progress &amp; scores for Bolo Aur Sikho and Forest Fortress?
+      </p>
+      <div class="flex items-center justify-center gap-3">
+        <button onclick="closeResetModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 px-4 rounded-2xl bubble-btn">
+          नहीं / Cancel
+        </button>
+        <button onclick="confirmResetProgress()" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-bold py-2.5 px-4 rounded-2xl shadow-lg bubble-btn">
+          हाँ / Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GAME 5 CONTAINER (UNMODIFIED CORE GAMEPLAY + CONSOLE BACK) ==================== -->
+  <div id="game5-container" class="hidden">
+    <div id="canvas-container"></div>
+    <div id="toast" class="glass text-amber-300">Ready</div>
+
+    <!-- Console Back Button for Game 5 -->
+    <button id="g5-console-back-btn" type="button"
+      class="fixed top-3 left-3 z-50 glass px-3.5 py-2 rounded-2xl text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xl active:scale-95 transition">
+      <span>⬅️</span><span>Ranjan Sir Console</span>
+    </button>
+
+    <!-- LEFT CENTER COLLAPSIBLE HUD (DOT + EXPANDABLE VERTICAL DRAWER) -->
+    <div class="fixed left-1.5 top-1/2 -translate-y-1/2 z-30 flex items-center gap-1.5 pointer-events-none">
+      <button id="btn-hud-dot" type="button"
+        class="pointer-events-auto glass-hud-trans w-7 h-7 rounded-full flex items-center justify-center shadow-lg active:scale-90 transition"
+        title="Menu / HUD">
+        <span id="hud-dot-core" class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fde047] transition"></span>
+      </button>
+
+      <div id="left-hud-panel" class="hud-collapsed glass-hud-trans rounded-2xl p-2 flex flex-col gap-1.5 text-white shadow-2xl min-w-[116px]">
+        <div class="flex items-center justify-between px-2 py-1 rounded-xl bg-white/10 text-[11px] font-extrabold">
+          <span class="text-amber-300">LVL</span>
+          <span><span id="hud-lvl">1</span>/30</span>
+        </div>
+        <div class="flex items-center justify-between px-2 py-1 rounded-xl bg-white/10 text-[11px] font-extrabold">
+          <span>💀</span>
+          <span id="hud-left">10</span>
+        </div>
+        <div class="flex items-center justify-between px-2 py-1 rounded-xl bg-white/10 text-[11px] font-extrabold">
+          <span>🏰</span>
+          <span id="hud-hp">5/5</span>
+        </div>
+        <div class="flex items-center justify-between px-2 py-1 rounded-xl bg-white/10 text-[11px] font-extrabold">
+          <span>🔥</span>
+          <span id="hud-streak">0</span>
+        </div>
+
+        <div class="h-px bg-white/15 my-0.5"></div>
+
+        <button id="btn-levels-hud" class="w-full px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 text-[11px] font-bold flex items-center gap-1.5 active:scale-95">
+          <span>🗺️</span><span>Levels</span>
+        </button>
+        <button id="btn-drone" class="w-full px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-sky-200 text-[11px] font-bold flex items-center gap-1.5 active:scale-95">
+          <span>🛸</span><span>Drone</span>
+        </button>
+        <button id="btn-cam" class="w-full px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-200 text-[11px] font-bold flex items-center gap-1.5 active:scale-95">
+          <span>🎯</span><span id="cam-label">Chase</span>
+        </button>
+        <button id="btn-mute" class="w-full px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold flex items-center gap-1.5 active:scale-95">
+          <span id="mute-icon">🔊</span><span id="mute-label">Sound</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: ACTIVE BUFF CHIPS + ZOOM IN / OUT CONTROLS -->
+    <div class="fixed right-2.5 top-4 z-20 flex flex-col items-end gap-2 pointer-events-none">
+      <div class="flex flex-col items-end gap-1.5" id="buff-chips"></div>
+      <div class="flex flex-col gap-1.5 pointer-events-auto mt-1">
+        <button id="btn-zoom-in" class="glass w-9 h-9 rounded-full text-white text-lg font-black flex items-center justify-center shadow-lg active:scale-90 transition" title="Zoom In">+</button>
+        <button id="btn-zoom-out" class="glass w-9 h-9 rounded-full text-white text-lg font-black flex items-center justify-center shadow-lg active:scale-90 transition" title="Zoom Out">−</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM PANEL: QUIZ OR AIMING -->
+    <div class="fixed bottom-0 left-0 right-0 z-20 p-2.5 flex justify-center pointer-events-none">
+      <div class="w-full max-w-md glass rounded-3xl p-3 text-white shadow-2xl pointer-events-auto" id="bottom-panel">
+        <div id="quiz-box">
+          <div class="flex items-center justify-between mb-1.5">
+            <span id="q-badge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/30 border border-emerald-300/50 text-emerald-200">MATH</span>
+            <span id="q-reward" class="text-[11px] font-extrabold text-amber-300">1 Arrow</span>
+          </div>
+          <div id="q-text" class="text-sm sm:text-base font-extrabold mb-2 leading-snug">Loading...</div>
+          <div id="q-opts" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <div id="aim-box" class="hidden text-center">
+          <div class="text-xs font-extrabold text-amber-300 mb-1.5">🎯 बीच (Green) में आते ही TAP करो!</div>
+          <div class="aim-track mb-2.5" id="aim-track">
+            <div class="aim-cursor" id="aim-cursor" style="left: 50%;"></div>
+          </div>
+          <button id="btn-fire" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg active:scale-95">
+            🏹 SHOOT ARROW!
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- START OVERLAY -->
+    <div id="start-overlay" class="fixed inset-0 z-40 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4">
+      <div class="glass-light rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl">
+        <div class="text-4xl mb-2">🏹🏰</div>
+        <div class="text-xl font-black">3D Forest Fortress</div>
+        <p class="text-xs text-slate-700 mt-2 leading-relaxed font-semibold">
+          Dark Monster Cave • Slow-Mo Castle Collapse<br>
+          Left Dot Collapsible HUD • Pinch / + − Zoom<br>
+          <strong>3D Gift Box</strong> में लेवल के हिसाब से Hard सवाल!
+        </p>
+        <p id="saved-info" class="text-[11px] font-extrabold text-emerald-700 mt-2"></p>
+        <button id="btn-start" class="w-full mt-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-sm shadow-lg active:scale-95">
+          Start / Continue
+        </button>
+        <button id="btn-view-levels" class="w-full mt-2 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold text-xs shadow-md active:scale-95 flex items-center justify-center gap-1.5">
+          <span>🗺️</span> <span>View Levels (व्यू लेवल)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 30-LEVEL SELECTOR MODAL -->
+    <div id="levels-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+      <div class="glass-light rounded-3xl p-5 w-full max-w-md shadow-2xl flex flex-col max-h-[85vh]">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="text-lg font-black text-slate-900">🗺️ All 30 Levels</div>
+            <p class="text-[11px] font-bold text-emerald-700" id="levels-summary">Completed: 0 / 30</p>
+          </div>
+          <button id="btn-close-levels" class="px-3 py-1.5 rounded-xl bg-black/10 hover:bg-black/20 text-slate-800 text-xs font-extrabold active:scale-95">
+            ✕ Close
+          </button>
+        </div>
+        <div class="flex items-center gap-2 text-[10px] font-bold text-slate-600 mb-3">
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500 text-white">✓ Completed</span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950">▶ Current</span>
+          <span class="px-2 py-0.5 rounded-full bg-slate-300 text-slate-500">🔒 Locked</span>
+        </div>
+        <div id="levels-grid" class="level-scroll grid grid-cols-5 gap-2.5 overflow-y-auto pr-1 pb-2"></div>
+      </div>
+    </div>
+
+    <!-- BONUS QUESTION MODAL (HARD LEVEL-SCALED) -->
+    <div id="bonus-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
+      <div class="glass-light rounded-3xl p-5 w-full max-w-sm text-center shadow-2xl">
+        <span id="bonus-badge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-rose-500 text-white">HARD GIFT CHALLENGE</span>
+        <div id="bonus-q" class="text-sm font-extrabold my-3 leading-snug"></div>
+        <div id="bonus-opts" class="grid grid-cols-2 gap-2"></div>
+        <button onclick="closeBonusModal()" class="w-full mt-3 py-2 rounded-xl bg-black/10 text-xs font-bold">Cancel</button>
+      </div>
+    </div>
+
+    <!-- LEVEL TRANSITION / GAME OVER -->
+    <div id="end-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
+      <div class="glass-light rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl">
+        <div id="end-icon" class="text-4xl mb-2">💥</div>
+        <div id="end-title" class="text-xl font-extrabold">Level Complete!</div>
+        <p id="end-sub" class="text-xs font-semibold text-slate-700 mt-2"></p>
+        <div class="flex flex-col gap-2 mt-4">
+          <button id="end-btn" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm active:scale-95">Next Level</button>
+          <button id="end-levels-btn" class="w-full py-2 rounded-xl bg-black/10 text-slate-800 font-bold text-xs active:scale-95">🗺️ View Levels</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT 1: BOLO AUR SIKHO (WITH COUNTRIES + SOUND EFFECTS) ==================== -->
+  <script>
+    const TRICKY_2DIGIT = [73, 78, 79, 87, 89, 97, 98, 76, 86, 93, 74, 83, 94];
+    const TRICKY_3DIGIT = [789, 879, 973, 798, 897, 738, 987, 678, 579, 839];
+
+    const ENGLISH_WORDS_EASY = ['CAT', 'DOG', 'SUN', 'TREE', 'BALL', 'FISH', 'BOOK', 'STAR', 'BIRD', 'MILK', 'MOON', 'DUCK', 'RAIN', 'CAKE'];
+    const ENGLISH_WORDS_MED  = ['APPLE', 'WATER', 'HAPPY', 'SCHOOL', 'FRIEND', 'BANANA', 'ORANGE', 'FLOWER', 'GARDEN', 'MONKEY', 'TIGER', 'PENCIL'];
+    const ENGLISH_WORDS_HARD = ['ELEPHANT', 'BEAUTIFUL', 'BUTTERFLY', 'MOUNTAIN', 'KNOWLEDGE', 'ADVENTURE', 'CHOCOLATE', 'UMBRELLA', 'DINOSAUR', 'SUNFLOWER'];
+    const ENGLISH_SENT_SHORT = [
+      'I like apples', 'The sun is bright', 'How are you', 'We love to learn',
+      'Look at the bird', 'This is my book', 'Good morning friend', 'Water is very cool'
+    ];
+    const ENGLISH_SENT_LONG  = [
+      'Birds are flying in the blue sky',
+      'Practice makes us better every day',
+      'I wake up early in the morning',
+      'We should always speak the truth',
+      'The green trees give us fresh air'
+    ];
+
+    const HINDI_VARNAMALA = [
+      'क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण',
+      'त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह','क्ष','त्र','ज्ञ'
+    ];
+    const HINDI_2LETTER = ['नल', 'घर', 'कम', 'जल', 'बस', 'फल', 'मन', 'रथ', 'वन', 'कब', 'सच', 'धन'];
+    const HINDI_34LETTER = ['कमल', 'सड़क', 'नमक', 'बतख', 'अदरक', 'बचपन', 'मगर', 'कलम', 'शहर', 'बरगद', 'शरबत', 'पनघट'];
+    const HINDI_MATRA = ['आम', 'किताब', 'सूरज', 'तितली', 'पहाड़', 'मछली', 'विद्यालय', 'पानी', 'फूल', 'पेड़', 'बादल', 'दोस्त'];
+    const HINDI_SENT_SHORT = [
+      'मेरा नाम अच्छा है', 'सूरज निकल आया', 'हम खेल रहे हैं', 'मुझे पानी दो',
+      'यह एक किताब है', 'फूल बहुत सुंदर है'
+    ];
+    const HINDI_SENT_LONG = [
+      'आकाश में चिड़िया उड़ रही हैं',
+      'हमें रोज़ पढ़ना और सीखना चाहिए',
+      'पेड़ हमें ताज़ी हवा देते हैं',
+      'सुबह जल्दी उठना अच्छी आदत है'
+    ];
+
+    const COUNTRIES_EASY = ['INDIA', 'JAPAN', 'CHINA', 'FRANCE', 'SPAIN', 'ITALY', 'BRAZIL', 'CANADA', 'EGYPT', 'NEPAL'];
+    const COUNTRIES_MED  = ['GERMANY', 'AUSTRALIA', 'MEXICO', 'THAILAND', 'NORWAY', 'SWEDEN', 'PORTUGAL', 'GREECE', 'TURKEY', 'MOROCCO'];
+    const COUNTRIES_HARD = ['SWITZERLAND', 'NETHERLANDS', 'ARGENTINA', 'INDONESIA', 'PHILIPPINES', 'NEW ZEALAND', 'SOUTH KOREA', 'SAUDI ARABIA', 'UNITED KINGDOM', 'UNITED STATES'];
+
+    const LETTER_PHONETICS = {
+      A: ['a','ay','eh','ए'], B: ['b','be','bee','बी'], C: ['c','see','sea','सी'],
+      D: ['d','dee','डी'], E: ['e','ee','ई'], F: ['f','ef','एफ'], G: ['g','gee','जी'],
+      H: ['h','aitch','एच'], I: ['i','eye','आई'], J: ['j','jay','जे'], K: ['k','kay','के'],
+      L: ['l','el','एल'], M: ['m','em','एम'], N: ['n','en','एन'], O: ['o','oh','ओ'],
+      P: ['p','pee','पी'], Q: ['q','cue','queue','क्यू'], R: ['r','are','आर'], S: ['s','es','एस'],
+      T: ['t','tea','tee','टी'], U: ['u','you','यू'], V: ['v','vee','वी'], W: ['w','double u','डब्ल्यू'],
+      X: ['x','ex','एक्स'], Y: ['y','why','वाई'], Z: ['z','zee','zed','जेड','ज़ी']
+    };
+
+    const NUM_WORDS = {
+      0:['zero','0'], 1:['one','won','1','ek','एक'], 2:['two','to','too','2','do','दो'],
+      3:['three','tree','3','teen','तीन'], 4:['four','for','fore','4','char','चार'],
+      5:['five','5','panch','पांच'], 6:['six','6','chhah','छह'], 7:['seven','7','saat','सात'],
+      8:['eight','ate','8','aath','आठ'], 9:['nine','9','nau','नौ'], 10:['ten','10','das','दस']
+    };
+
+    const STORAGE_KEY = 'ranjan_academy_console_v1';
+    const defaultProgress = {
+      numbers:   { unlockedLevel: 1, completed: [], score: 0 },
+      english:   { unlockedLevel: 1, completed: [], score: 0 },
+      hindi:     { unlockedLevel: 1, completed: [], score: 0 },
+      countries: { unlockedLevel: 1, completed: [], score: 0 }
+    };
+
+    let progress = loadProgress();
+    let currentMode = null;
+    let currentLevel = 1;
+    let levelTargetCount = 8;
+    let levelCorrectCount = 0;
+    let currentItem = null;
+    let soundEnabled = true;
+
+    const SPEEDS = [
+      { label: '🐢 Slow',   pxPerSec: 46 },
+      { label: '🐇 Normal', pxPerSec: 78 },
+      { label: '🚀 Fast',   pxPerSec: 118 }
+    ];
+    let speedIndex = 0;
+    let isPaused = false;
+    let gateX = 650;
+    let gateState = 'approaching';
+    let lastTimestamp = null;
+    let rafId = null;
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+    let shouldRestartMic = false;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultProgress));
+        const p = JSON.parse(raw);
+        return {
+          numbers:   { ...defaultProgress.numbers,   ...(p.numbers || {}) },
+          english:   { ...defaultProgress.english,   ...(p.english || {}) },
+          hindi:     { ...defaultProgress.hindi,     ...(p.hindi || {}) },
+          countries: { ...defaultProgress.countries, ...(p.countries || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultProgress));
+      }
+    }
+
+    function saveProgress() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+      updateHomeBadges();
+    }
+
+    function updateHomeBadges() {
+      ['numbers', 'english', 'hindi', 'countries'].forEach(mode => {
+        const el = document.getElementById(`homeBadge${mode.charAt(0).toUpperCase() + mode.slice(1)}`);
+        if (el) {
+          el.textContent = `Level ${progress[mode].unlockedLevel}/20 • ⭐ ${progress[mode].score}`;
+        }
+      });
+    }
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      if (typeof muted !== 'undefined') {
+        muted = !soundEnabled;
+        const mIcon = document.getElementById('mute-icon');
+        const mLbl = document.getElementById('mute-label');
+        if (mIcon) mIcon.textContent = muted ? '🔇' : '🔊';
+        if (mLbl) mLbl.textContent = muted ? 'Muted' : 'Sound';
+      }
+    }
+
+    function playClick() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.06);
+      g.gain.setValueAtTime(0.08, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.09);
+    }
+
+    function playSuccessChime() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.07);
+        g.gain.setValueAtTime(0.16, ctx.currentTime + i * 0.07);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.07 + 0.32);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.07);
+        osc.stop(ctx.currentTime + i * 0.07 + 0.34);
+      });
+    }
+
+    function playBonkSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(190, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(65, ctx.currentTime + 0.18);
+      osc.frequency.exponentialRampToValueAtTime(125, ctx.currentTime + 0.32);
+      g.gain.setValueAtTime(0.2, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.36);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.38);
+    }
+
+    function playLevelCompletePop() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const pop = ctx.createOscillator();
+      const pg = ctx.createGain();
+      pop.type = 'sine';
+      pop.frequency.setValueAtTime(240, ctx.currentTime);
+      pop.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.1);
+      pg.gain.setValueAtTime(0.24, ctx.currentTime);
+      pg.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+      pop.connect(pg); pg.connect(ctx.destination);
+      pop.start(); pop.stop(ctx.currentTime + 0.13);
+
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, ctx.currentTime + 0.12 + i * 0.08);
+        g.gain.setValueAtTime(0.18, ctx.currentTime + 0.12 + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12 + i * 0.08 + 0.45);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(ctx.currentTime + 0.12 + i * 0.08);
+        osc.stop(ctx.currentTime + 0.12 + i * 0.08 + 0.47);
+      });
+    }
+
+    function hideAllBoloScreens() {
+      ['consoleHomeScreen', 'boloHomeScreen', 'levelMapScreen', 'gameScreen'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      });
+    }
+
+    function returnToConsoleHome() {
+      stopGateLoop();
+      stopMic();
+      currentMode = null;
+      document.getElementById('game5-container').classList.add('hidden');
+      document.getElementById('consoleApp').classList.remove('hidden');
+      hideAllBoloScreens();
+      const ch = document.getElementById('consoleHomeScreen');
+      ch.classList.remove('hidden');
+      ch.classList.add('flex');
+      document.getElementById('consoleHomeBtn').classList.add('hidden');
+      document.getElementById('boloHomeBtn').classList.add('hidden');
+      document.getElementById('mapBackBtn').classList.add('hidden');
+      updateHomeBadges();
+    }
+
+    function openBoloAurSikho() {
+      stopGateLoop();
+      stopMic();
+      currentMode = null;
+      document.getElementById('game5-container').classList.add('hidden');
+      document.getElementById('consoleApp').classList.remove('hidden');
+      hideAllBoloScreens();
+      const bh = document.getElementById('boloHomeScreen');
+      bh.classList.remove('hidden');
+      bh.classList.add('flex');
+      document.getElementById('consoleHomeBtn').classList.remove('hidden');
+      document.getElementById('consoleHomeBtn').classList.add('flex');
+      document.getElementById('boloHomeBtn').classList.add('hidden');
+      document.getElementById('mapBackBtn').classList.add('hidden');
+      updateHomeBadges();
+    }
+
+    function showBoloHomeScreen() {
+      openBoloAurSikho();
+    }
+
+    function openGame5() {
+      stopGateLoop();
+      stopMic();
+      currentMode = null;
+      document.getElementById('consoleApp').classList.add('hidden');
+      document.getElementById('game5-container').classList.remove('hidden');
+      if (typeof ensureAudio === 'function') ensureAudio();
+      if (renderer && camera) {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+    }
+
+    function openLevelMap(mode) {
+      stopGateLoop();
+      stopMic();
+      currentMode = mode;
+      hideAllBoloScreens();
+
+      const mapScreen = document.getElementById('levelMapScreen');
+      mapScreen.classList.remove('hidden');
+      mapScreen.classList.add('flex');
+
+      document.getElementById('consoleHomeBtn').classList.remove('hidden');
+      document.getElementById('consoleHomeBtn').classList.add('flex');
+      document.getElementById('boloHomeBtn').classList.remove('hidden');
+      document.getElementById('boloHomeBtn').classList.add('flex');
+      document.getElementById('mapBackBtn').classList.add('hidden');
+
+      const titles = {
+        numbers:   '1 2 3 Numbers — 20 Level Map',
+        english:   'A B C English — 20 Level Map',
+        hindi:     'क ख ग हिंदी — 20 Level Map',
+        countries: '🌍 Countries Mode — 20 Level Map'
+      };
+      document.getElementById('mapModeTitle').textContent = titles[mode];
+
+      renderLevelGrid();
+    }
+
+    function renderLevelGrid() {
+      const grid = document.getElementById('levelGrid');
+      grid.innerHTML = '';
+      const modeState = progress[currentMode];
+
+      for (let lvl = 1; lvl <= 20; lvl++) {
+        const isCompleted = modeState.completed.includes(lvl);
+        const isCurrent = lvl === modeState.unlockedLevel && !isCompleted;
+        const isUnlocked = lvl <= modeState.unlockedLevel;
+
+        const btn = document.createElement('button');
+        btn.className = 'bubble-btn relative flex flex-col items-center justify-center rounded-2xl p-3 sm:p-4 border-4 font-extrabold shadow-lg transition';
+
+        if (isCompleted) {
+          btn.className += ' bg-gradient-to-br from-emerald-400 to-green-600 text-white border-emerald-100';
+          btn.innerHTML = `<span class="text-xl sm:text-2xl">${lvl}</span><span class="text-xs mt-0.5">✅ Done</span>`;
+          btn.onclick = () => { playClick(); startLevel(lvl); };
+        } else if (isCurrent) {
+          btn.className += ' level-current-pulse bg-gradient-to-br from-blue-500 to-indigo-600 text-white border-amber-300';
+          btn.innerHTML = `<span class="text-xl sm:text-2xl">${lvl}</span><span class="text-xs mt-0.5 text-amber-200">▶ Play</span>`;
+          btn.onclick = () => { playClick(); startLevel(lvl); };
+        } else if (isUnlocked) {
+          btn.className += ' bg-gradient-to-br from-sky-400 to-blue-500 text-white border-white';
+          btn.innerHTML = `<span class="text-xl sm:text-2xl">${lvl}</span><span class="text-xs mt-0.5">Open</span>`;
+          btn.onclick = () => { playClick(); startLevel(lvl); };
+        } else {
+          btn.className += ' bg-slate-200/90 text-slate-400 border-slate-300 cursor-not-allowed';
+          btn.innerHTML = `<span class="text-lg">🔒</span><span class="text-xs mt-0.5">Lvl ${lvl}</span>`;
+          btn.disabled = true;
+        }
+        grid.appendChild(btn);
+      }
+    }
+
+    function startLevel(lvl) {
+      currentLevel = lvl;
+      levelCorrectCount = 0;
+      levelTargetCount = (lvl === 1 && currentMode === 'numbers') ? 10 : (lvl === 1 ? 8 : 6);
+      isPaused = false;
+      document.getElementById('pauseBtn').textContent = '⏸️ Pause';
+      document.getElementById('roadDashes').classList.remove('paused');
+
+      hideAllBoloScreens();
+      const gs = document.getElementById('gameScreen');
+      gs.classList.remove('hidden');
+      gs.classList.add('flex');
+      document.getElementById('consoleHomeBtn').classList.remove('hidden');
+      document.getElementById('consoleHomeBtn').classList.add('flex');
+      document.getElementById('boloHomeBtn').classList.remove('hidden');
+      document.getElementById('boloHomeBtn').classList.add('flex');
+      document.getElementById('mapBackBtn').classList.remove('hidden');
+      document.getElementById('mapBackBtn').classList.add('flex');
+
+      const badge = document.getElementById('hudModeBadge');
+      if (currentMode === 'numbers') {
+        badge.textContent = '1 2 3 Numbers';
+        badge.className = 'bg-blue-600 text-white font-bold px-3 py-1 rounded-full text-xs sm:text-sm shadow';
+      } else if (currentMode === 'english') {
+        badge.textContent = 'A B C English';
+        badge.className = 'bg-fuchsia-600 text-white font-bold px-3 py-1 rounded-full text-xs sm:text-sm shadow';
+      } else if (currentMode === 'hindi') {
+        badge.textContent = 'क ख ग हिंदी';
+        badge.className = 'bg-orange-500 text-white font-bold px-3 py-1 rounded-full text-xs sm:text-sm shadow';
+      } else {
+        badge.textContent = '🌍 Countries';
+        badge.className = 'bg-teal-600 text-white font-bold px-3 py-1 rounded-full text-xs sm:text-sm shadow';
+      }
+
+      loadNextQuestion();
+      startGateLoop();
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generateItemFor(mode, lvl, stepIdx) {
+      if (mode === 'numbers') {
+        let num = 1, hint = '1-Digit';
+        if (lvl === 1) { num = (stepIdx % 10) + 1; hint = 'Sequential 1–10'; }
+        else if (lvl === 2) { num = randInt(1, 9); hint = 'Random 1-Digit'; }
+        else if (lvl === 3) { num = randInt(10, 39); hint = 'Easy 2-Digit'; }
+        else if (lvl === 4) { num = randInt(40, 69); hint = 'Medium 2-Digit'; }
+        else if (lvl === 5) { num = Math.random() < 0.65 ? pickRandom(TRICKY_2DIGIT) : randInt(70, 99); hint = 'Hard 2-Digit 🔥'; }
+        else if (lvl === 6) { num = randInt(100, 499); hint = 'Easy 3-Digit'; }
+        else if (lvl === 7) { num = Math.random() < 0.5 ? pickRandom(TRICKY_3DIGIT) : randInt(500, 999); hint = 'Hard 3-Digit 🔥'; }
+        else if (lvl >= 8 && lvl <= 10) { num = randInt(1000, 9999); hint = '4-Digit Challenge'; }
+        else if (lvl >= 11 && lvl <= 14) { num = randInt(10000, 99999); hint = '5-Digit Challenge'; }
+        else { num = randInt(100, 99999); hint = 'Boss Mixed Numbers 👑'; }
+
+        const aliases = [String(num)];
+        if (NUM_WORDS[num]) aliases.push(...NUM_WORDS[num]);
+        return { display: String(num), aliases, isSentence: false, hint, numVal: num };
+      }
+
+      if (mode === 'english') {
+        if (lvl === 1) {
+          const ch = String.fromCharCode(65 + (stepIdx % 26));
+          return { display: ch, aliases: [ch.toLowerCase(), ...(LETTER_PHONETICS[ch] || [])], isSentence: false, hint: 'Sequential A–Z' };
+        }
+        if (lvl === 2) {
+          const ch = String.fromCharCode(65 + randInt(0, 25));
+          return { display: ch, aliases: [ch.toLowerCase(), ...(LETTER_PHONETICS[ch] || [])], isSentence: false, hint: 'Random A–Z' };
+        }
+        if (lvl >= 3 && lvl <= 5) {
+          const w = pickRandom(ENGLISH_WORDS_EASY);
+          return { display: w, aliases: [w.toLowerCase()], isSentence: false, hint: 'Easy Word' };
+        }
+        if (lvl >= 6 && lvl <= 9) {
+          const w = pickRandom(ENGLISH_WORDS_MED);
+          return { display: w, aliases: [w.toLowerCase()], isSentence: false, hint: 'Medium Word' };
+        }
+        if (lvl >= 10 && lvl <= 13) {
+          const w = pickRandom(ENGLISH_WORDS_HARD);
+          return { display: w, aliases: [w.toLowerCase()], isSentence: false, hint: 'Hard Word 🔥' };
+        }
+        if (lvl >= 14 && lvl <= 16) {
+          const s = pickRandom(ENGLISH_SENT_SHORT);
+          return { display: s, aliases: [s.toLowerCase()], isSentence: true, hint: 'Short Sentence' };
+        }
+        const s = pickRandom(ENGLISH_SENT_LONG);
+        return { display: s, aliases: [s.toLowerCase()], isSentence: true, hint: 'Long Sentence 👑' };
+      }
+
+      if (mode === 'countries') {
+        if (lvl <= 6) {
+          const c = pickRandom(COUNTRIES_EASY);
+          return { display: c, aliases: [c.toLowerCase()], isSentence: false, hint: 'Countries • Easy 🌍' };
+        }
+        if (lvl <= 13) {
+          const c = pickRandom(COUNTRIES_MED);
+          return { display: c, aliases: [c.toLowerCase()], isSentence: false, hint: 'Countries • Medium 🌍' };
+        }
+        const c = pickRandom(COUNTRIES_HARD);
+        return { display: c, aliases: [c.toLowerCase()], isSentence: false, hint: 'Countries • World Challenge 👑' };
+      }
+
+      if (lvl === 1) {
+        const ch = HINDI_VARNAMALA[stepIdx % HINDI_VARNAMALA.length];
+        return { display: ch, aliases: [ch], isSentence: false, hint: 'वर्णमाला क्रम से' };
+      }
+      if (lvl === 2) {
+        const ch = pickRandom(HINDI_VARNAMALA);
+        return { display: ch, aliases: [ch], isSentence: false, hint: 'रैंडम वर्ण' };
+      }
+      if (lvl >= 3 && lvl <= 5) {
+        const w = pickRandom(HINDI_2LETTER);
+        return { display: w, aliases: [w], isSentence: false, hint: 'दो अक्षर शब्द' };
+      }
+      if (lvl >= 6 && lvl <= 8) {
+        const w = pickRandom(HINDI_34LETTER);
+        return { display: w, aliases: [w], isSentence: false, hint: 'तीन-चार अक्षर शब्द' };
+      }
+      if (lvl >= 9 && lvl <= 12) {
+        const w = pickRandom(HINDI_MATRA);
+        return { display: w, aliases: [w], isSentence: false, hint: 'मात्रा वाले शब्द' };
+      }
+      if (lvl >= 13 && lvl <= 16) {
+        const s = pickRandom(HINDI_SENT_SHORT);
+        return { display: s, aliases: [s], isSentence: true, hint: 'छोटा वाक्य' };
+      }
+      const s = pickRandom(HINDI_SENT_LONG);
+      return { display: s, aliases: [s], isSentence: true, hint: 'बड़ा वाक्य 👑' };
+    }
+
+    function loadNextQuestion() {
+      currentItem = generateItemFor(currentMode, currentLevel, levelCorrectCount);
+
+      document.getElementById('hudLevelBadge').textContent = `Level ${currentLevel}`;
+      document.getElementById('hudProgressBadge').textContent = `${levelCorrectCount} / ${levelTargetCount}`;
+      document.getElementById('hudScoreText').textContent = `⭐ ${progress[currentMode].score}`;
+      document.getElementById('stageRuleHint').textContent = currentItem.hint;
+
+      const gateText = document.getElementById('gateTargetText');
+      gateText.textContent = currentItem.display;
+      if (currentItem.isSentence) {
+        gateText.className = 'text-yellow-300 font-extrabold text-lg sm:text-2xl drop-shadow-md leading-snug max-w-[230px]';
+      } else if (currentItem.display.length >= 8) {
+        gateText.className = 'text-yellow-300 font-extrabold text-xl sm:text-3xl drop-shadow-md leading-tight max-w-[250px]';
+      } else if (currentItem.display.length >= 5) {
+        gateText.className = 'text-yellow-300 font-extrabold text-2xl sm:text-4xl drop-shadow-md leading-tight';
+      } else {
+        gateText.className = 'text-yellow-300 font-extrabold text-5xl sm:text-6xl drop-shadow-md leading-tight';
+      }
+
+      document.getElementById('bubbleText').textContent = '🎤 ?';
+      document.getElementById('feedbackBanner').textContent = 'गेट आने से पहले सही जवाब बोलें!';
+      document.getElementById('feedbackBanner').className = 'text-base sm:text-lg font-extrabold text-indigo-900';
+
+      resetGatePosition();
+    }
+
+    function resetGatePosition() {
+      const stage = document.getElementById('gameStage');
+      const gate = document.getElementById('woodenGate');
+      const stageW = stage ? stage.clientWidth : window.innerWidth;
+      gateX = stageW - 20;
+      gateState = 'approaching';
+      gate.classList.remove('gate-matched', 'gate-collision');
+      gate.style.left = `${gateX}px`;
+      gate.style.opacity = '1';
+    }
+
+    function startGateLoop() {
+      stopGateLoop();
+      lastTimestamp = null;
+      const tick = (ts) => {
+        if (!lastTimestamp) lastTimestamp = ts;
+        const dt = (ts - lastTimestamp) / 1000;
+        lastTimestamp = ts;
+
+        if (!isPaused && gateState === 'approaching' && currentMode) {
+          const speed = SPEEDS[speedIndex].pxPerSec;
+          gateX -= speed * dt;
+          const gate = document.getElementById('woodenGate');
+          gate.style.left = `${gateX}px`;
+
+          const stage = document.getElementById('gameStage');
+          const avatar = document.getElementById('playerAvatar');
+          if (stage && avatar) {
+            const avatarRight = avatar.offsetLeft + avatar.offsetWidth - 22;
+            if (gateX <= avatarRight) {
+              triggerCollisionBonk('समय समाप्त! / Time up!');
+            }
+          }
+        }
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function stopGateLoop() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    function cycleSpeed() {
+      playClick();
+      speedIndex = (speedIndex + 1) % SPEEDS.length;
+      document.getElementById('speedBtn').textContent = SPEEDS[speedIndex].label;
+    }
+
+    function togglePause() {
+      playClick();
+      isPaused = !isPaused;
+      document.getElementById('pauseBtn').textContent = isPaused ? '▶️ Resume' : '⏸️ Pause';
+      document.getElementById('roadDashes').classList.toggle('paused', isPaused);
+    }
+
+    function normalizeText(str) {
+      return String(str).toLowerCase().replace(/[.,!?;:"'।\-]/g, '').trim();
+    }
+
+    function checkMatch(spoken) {
+      if (gateState !== 'approaching' || !currentItem) return;
+
+      const clean = normalizeText(spoken);
+      const targetClean = normalizeText(currentItem.display);
+      let isMatch = false;
+
+      if (currentMode === 'numbers') {
+        const digits = clean.match(/\d+/g);
+        if (digits && digits.includes(String(currentItem.numVal))) isMatch = true;
+        else isMatch = currentItem.aliases.some(a => clean.includes(normalizeText(a)));
+      } else if (currentItem.isSentence) {
+        const targetWords = targetClean.split(/\s+/).filter(Boolean);
+        const spokenWords = clean.split(/\s+/).filter(Boolean);
+        const hits = targetWords.filter(w => spokenWords.includes(w)).length;
+        isMatch = targetWords.length > 0 && (hits / targetWords.length) >= 0.65;
+      } else {
+        isMatch = currentItem.aliases.some(a => {
+          const na = normalizeText(a);
+          return clean === na || clean.split(/\s+/).includes(na) || (na.length >= 2 && clean.includes(na));
+        });
+      }
+
+      if (isMatch) {
+        triggerPassThrough();
+      }
+    }
+
+    function triggerPassThrough() {
+      gateState = 'matched';
+      playSuccessChime();
+
+      const gate = document.getElementById('woodenGate');
+      const avatar = document.getElementById('playerAvatar');
+      gate.classList.add('gate-matched');
+      avatar.classList.remove('bounce-idle', 'bonk-knockback');
+      avatar.classList.add('morph-success');
+
+      document.getElementById('feedbackBanner').textContent = '🎉 शाबाश! गेट पार कर लिया / Awesome!';
+      document.getElementById('feedbackBanner').className = 'text-base sm:text-lg font-extrabold text-emerald-700';
+
+      gate.style.transition = 'left 0.55s ease-in, opacity 0.55s ease-in';
+      gate.style.left = '-320px';
+      gate.style.opacity = '0.2';
+
+      const rect = avatar.getBoundingClientRect();
+      spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, ['#22c55e','#4ade80','#facc15','#38bdf8','#f43f5e'], 28);
+
+      progress[currentMode].score += 1;
+      levelCorrectCount += 1;
+      saveProgress();
+
+      setTimeout(() => {
+        gate.style.transition = '';
+        avatar.classList.remove('morph-success');
+        avatar.classList.add('bounce-idle');
+
+        if (levelCorrectCount >= levelTargetCount) {
+          handleLevelComplete();
+        } else {
+          loadNextQuestion();
+        }
+      }, 850);
+    }
+
+    function triggerCollisionBonk(reason) {
+      gateState = 'collided';
+      playBonkSound();
+
+      const stage = document.getElementById('gameStage');
+      const gate = document.getElementById('woodenGate');
+      const avatar = document.getElementById('playerAvatar');
+
+      stage.classList.remove('stage-shake');
+      void stage.offsetWidth;
+      stage.classList.add('stage-shake');
+
+      gate.classList.add('gate-collision');
+      avatar.classList.remove('bounce-idle', 'morph-success');
+      avatar.classList.add('bonk-knockback');
+
+      document.getElementById('feedbackBanner').textContent = `💥 धड़ाम! फिर कोशिश करें / Bonk! (${reason})`;
+      document.getElementById('feedbackBanner').className = 'text-base sm:text-lg font-extrabold text-rose-600';
+
+      const rect = avatar.getBoundingClientRect();
+      spawnParticles(rect.right - 10, rect.top + rect.height / 2, ['#ef4444','#cbd5e1','#fde047','#f97316'], 20);
+
+      setTimeout(() => {
+        avatar.classList.remove('bonk-knockback');
+        avatar.classList.add('bounce-idle');
+        resetGatePosition();
+      }, 850);
+    }
+
+    function handleLevelComplete() {
+      stopGateLoop();
+      playLevelCompletePop();
+
+      const modeSt = progress[currentMode];
+      if (!modeSt.completed.includes(currentLevel)) {
+        modeSt.completed.push(currentLevel);
+      }
+      if (currentLevel < 20 && modeSt.unlockedLevel <= currentLevel) {
+        modeSt.unlockedLevel = currentLevel + 1;
+      }
+      saveProgress();
+
+      document.getElementById('levelCompleteDesc').textContent =
+        currentLevel < 20
+          ? `शाबाश! लेवल ${currentLevel} पूरा हुआ — लेवल ${currentLevel + 1} अनलॉक हो गया!`
+          : `🏆 अद्भुत! आपने सभी 20 लेवल पार कर लिए!`;
+      document.getElementById('nextLevelBtn').classList.toggle('hidden', currentLevel >= 20);
+      document.getElementById('levelCompleteModal').classList.remove('hidden');
+    }
+
+    function closeLevelComplete() {
+      document.getElementById('levelCompleteModal').classList.add('hidden');
+    }
+
+    function goToNextLevel() {
+      closeLevelComplete();
+      if (currentLevel < 20) startLevel(currentLevel + 1);
+      else openLevelMap(currentMode);
+    }
+
+    function spawnParticles(ox, oy, colors, count) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'fx-particle rounded-full';
+        const size = 6 + Math.random() * 8;
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        el.style.left = `${ox}px`;
+        el.style.top = `${oy}px`;
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const dist = 45 + Math.random() * 95;
+        el.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
+        el.style.setProperty('--dy', `${Math.sin(ang) * dist - 30}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 950);
+      }
+    }
+
+    function toggleMic() {
+      if (!SpeechRecognition) {
+        document.getElementById('feedbackBanner').textContent =
+          'आपका ब्राउज़र माइक सपोर्ट नहीं करता — कृपया Google Chrome का उपयोग करें।';
+        return;
+      }
+      if (isListening) stopMic();
+      else startMic();
+    }
+
+    function startMic() {
+      if (!SpeechRecognition || !currentMode) return;
+      getAudioCtx();
+      if (recognition) { try { recognition.stop(); } catch (e) {} }
+
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = currentMode === 'hindi' ? 'hi-IN' : 'en-US';
+
+      recognition.onstart = () => {
+        isListening = true;
+        shouldRestartMic = true;
+        document.getElementById('micBtn').classList.add('listening');
+        document.getElementById('micBtnText').textContent = 'सुन रहा हूँ... / Listening';
+        document.getElementById('micIcon').textContent = '🔴';
+      };
+
+      recognition.onresult = (event) => {
+        const res = event.results[event.results.length - 1];
+        const transcript = res[0].transcript.trim();
+        document.getElementById('liveHeardText').textContent = transcript;
+        document.getElementById('bubbleText').textContent = transcript;
+        checkMatch(transcript);
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          shouldRestartMic = false;
+          document.getElementById('feedbackBanner').textContent =
+            'कृपया ब्राउज़र में माइक (Microphone) की अनुमति दें!';
+          stopMic();
+        }
+      };
+
+      recognition.onend = () => {
+        if (shouldRestartMic && currentMode) {
+          try { recognition.start(); } catch (e) { stopMic(); }
+        } else {
+          updateMicUIIdle();
+        }
+      };
+
+      try { recognition.start(); } catch (e) { updateMicUIIdle(); }
+    }
+
+    function stopMic() {
+      shouldRestartMic = false;
+      isListening = false;
+      if (recognition) { try { recognition.stop(); } catch (e) {} }
+      updateMicUIIdle();
+    }
+
+    function updateMicUIIdle() {
+      const btn = document.getElementById('micBtn');
+      if (btn) btn.classList.remove('listening');
+      document.getElementById('micBtnText').textContent = 'माइक चालू करें / Start Mic';
+      document.getElementById('micIcon').textContent = '🎤';
+    }
+
+    function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+    function confirmResetProgress() {
+      progress = JSON.parse(JSON.stringify(defaultProgress));
+      saveProgress();
+      try {
+        localStorage.removeItem('forest_fortress_3d_max_lvl_v4');
+        localStorage.removeItem('forest_fortress_3d_completed_v4');
+      } catch (e) {}
+      if (typeof maxUnlockedLevel !== 'undefined') {
+        maxUnlockedLevel = 1;
+        completedLevels = new Set();
+        const sInfo = document.getElementById('saved-info');
+        if (sInfo) sInfo.textContent = 'Start your 30-level adventure!';
+      }
+      closeResetModal();
+      returnToConsoleHome();
+    }
+
+    updateHomeBadges();
+  </script>
+
+  <!-- ==================== SCRIPT 2: GAME 5 (UNMODIFIED CORE GAMEPLAY) ==================== -->
+  <script>
+    // ===== SAVE (TinyDB / AppInventor + localStorage) =====
+    const SAVE_KEY = 'forest_fortress_3d_max_lvl_v4';
+    const COMPLETED_KEY = 'forest_fortress_3d_completed_v4';
+
+    function loadMaxUnlocked() {
+      try {
+        const v = parseInt(localStorage.getItem(SAVE_KEY) || localStorage.getItem('forest_fortress_3d_lvl_v3') || '1', 10);
+        return (isNaN(v) || v < 1 || v > 30) ? 1 : v;
+      } catch (e) { return 1; }
+    }
+    function loadCompletedList() {
+      try {
+        const raw = localStorage.getItem(COMPLETED_KEY);
+        if (raw) return new Set(JSON.parse(raw));
+      } catch (e) {}
+      const maxU = loadMaxUnlocked();
+      const s = new Set();
+      for (let i = 1; i < maxU; i++) s.add(i);
+      return s;
+    }
+
+    let maxUnlockedLevel = loadMaxUnlocked();
+    let completedLevels = loadCompletedList();
+
+    function saveProgress(unlockedLvl, completedLvl = null) {
+      if (completedLvl !== null && completedLvl >= 1 && completedLvl <= 30) completedLevels.add(completedLvl);
+      if (unlockedLvl > maxUnlockedLevel) maxUnlockedLevel = Math.min(30, unlockedLvl);
+      try {
+        localStorage.setItem(SAVE_KEY, String(maxUnlockedLevel));
+        localStorage.setItem(COMPLETED_KEY, JSON.stringify(Array.from(completedLevels)));
+      } catch (e) {}
+      try {
+        if (window.AppInventor && window.AppInventor.setWebViewString) {
+          window.AppInventor.setWebViewString(JSON.stringify({ type: 'SAVE_LEVEL', level: maxUnlockedLevel }));
+        }
+      } catch (e) {}
+    }
+
+    // ===== 30-LEVEL SELECTOR MODAL =====
+    function renderLevelsGrid() {
+      const grid = document.getElementById('levels-grid');
+      const summary = document.getElementById('levels-summary');
+      summary.textContent = `Completed: ${completedLevels.size} / 30 • Unlocked up to Level ${maxUnlockedLevel}`;
+      grid.innerHTML = '';
+
+      for (let i = 1; i <= 30; i++) {
+        const isCompleted = completedLevels.has(i) || i < maxUnlockedLevel;
+        const isCurrent = i === maxUnlockedLevel;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'relative aspect-square rounded-2xl font-black text-sm flex flex-col items-center justify-center transition active:scale-90 border-2 ';
+
+        if (isCompleted) {
+          btn.className += 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-emerald-200 shadow-lg hover:brightness-110';
+          btn.innerHTML = `<span>${i}</span><span class="text-[9px] text-amber-200 font-extrabold">✓</span>`;
+          btn.addEventListener('click', () => { closeLevelsModal(); ensureAudio(); startLevel(i); });
+        } else if (isCurrent) {
+          btn.className += 'bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 border-white shadow-xl ring-2 ring-amber-300/70 hover:brightness-105';
+          btn.innerHTML = `<span>${i}</span><span class="text-[9px] font-black">▶</span>`;
+          btn.addEventListener('click', () => { closeLevelsModal(); ensureAudio(); startLevel(i); });
+        } else {
+          btn.className += 'bg-slate-400/35 text-slate-600/70 border-slate-400/40 opacity-50 cursor-not-allowed';
+          btn.innerHTML = `<span class="text-xs">${i}</span><span class="text-[10px]">🔒</span>`;
+          btn.addEventListener('click', () => { toast(`🔒 Level ${i} लॉक है! पहले Level ${maxUnlockedLevel} पूरा करें।`, true); });
+        }
+        grid.appendChild(btn);
+      }
+    }
+    function openLevelsModal() {
+      renderLevelsGrid();
+      document.getElementById('levels-modal').classList.remove('hidden');
+      document.getElementById('levels-modal').classList.add('flex');
+    }
+    function closeLevelsModal() {
+      document.getElementById('levels-modal').classList.add('hidden');
+      document.getElementById('levels-modal').classList.remove('flex');
+    }
+
+    // ===== SMOOTH WEB AUDIO SFX + SOFT AMBIENT BACKGROUND MUSIC =====
+    let audioCtx = null, muted = false, bgmTimer = null, bgmGain = null, bgmStarted = false;
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!bgmStarted) startAmbientBGM();
+    }
+    function smoothTone(freq, type, dur, vol = 0.09, to = null, delay = 0) {
+      if (muted || !audioCtx) return;
+      const t0 = audioCtx.currentTime + delay;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(1600, t0);
+
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t0);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.025, dur * 0.2));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+      o.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    }
+    function smoothNoise(dur, vol = 0.12, filterFreq = 360) {
+      if (muted || !audioCtx) return;
+      const len = Math.floor(audioCtx.sampleRate * dur);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+      const src = audioCtx.createBufferSource(); src.buffer = buf;
+      const flt = audioCtx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = filterFreq;
+      const g = audioCtx.createGain(); g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      src.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+      src.start();
+    }
+    function startAmbientBGM() {
+      bgmStarted = true;
+      const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66];
+      let step = 0;
+      bgmTimer = setInterval(() => {
+        if (muted || !audioCtx || audioCtx.state !== 'running') return;
+        const f = notes[step % notes.length];
+        smoothTone(f * 0.5, 'sine', 1.6, 0.022);
+        if (step % 2 === 0) smoothTone(f, 'triangle', 0.9, 0.015);
+        step++;
+      }, 1150);
+    }
+    const SFX = {
+      shoot: () => { smoothTone(520, 'triangle', 0.16, 0.09, 190); smoothNoise(0.08, 0.04, 1200); },
+      superShoot: () => { smoothTone(680, 'triangle', 0.18, 0.1, 240); smoothTone(880, 'sine', 0.22, 0.08, 320, 0.05); },
+      hit: () => { smoothTone(220, 'sine', 0.1, 0.09, 95); smoothNoise(0.06, 0.05, 500); },
+      kill: () => { smoothTone(440, 'sine', 0.14, 0.08, 660); smoothTone(660, 'triangle', 0.18, 0.07, 880, 0.07); },
+      wrong: () => { smoothTone(190, 'triangle', 0.22, 0.11, 120); smoothTone(145, 'sine', 0.26, 0.1, 90, 0.1); },
+      crack: () => { smoothTone(120, 'triangle', 0.28, 0.14, 48); smoothNoise(0.24, 0.14, 340); },
+      collapse: () => { smoothTone(92, 'triangle', 1.1, 0.18, 28); smoothNoise(1.2, 0.22, 240); setTimeout(()=>smoothNoise(0.8, 0.15, 190), 380); },
+      drop: () => { smoothTone(520, 'sine', 0.16, 0.08, 680); smoothTone(780, 'triangle', 0.22, 0.08, 980, 0.12); },
+      levelUp: () => [392, 493.88, 587.33, 783.99].forEach((f,i)=>smoothTone(f, 'triangle', 0.26, 0.09, null, i*0.09))
+    };
+
+    // ===== EXPANDED NON-REPEATING QUESTION BANK =====
+    const SCIENCE_POOL = [
+      { subj: 'PHYSICS', q: 'SI Unit of Force is?', opts: ['Joule', 'Newton', 'Watt', 'Pascal'], ans: 1 },
+      { subj: 'PHYSICS', q: 'Speed = Distance / ___ ?', opts: ['Mass', 'Time', 'Force', 'Area'], ans: 1 },
+      { subj: 'PHYSICS', q: 'Ohm’s Law: V = ?', opts: ['I / R', 'I × R', 'R / I', 'I²R'], ans: 1 },
+      { subj: 'PHYSICS', q: 'SI Unit of Electric Current?', opts: ['Volt', 'Ohm', 'Ampere', 'Joule'], ans: 2 },
+      { subj: 'PHYSICS', q: 'Gravity (g) on Earth ≈', opts: ['9.8 m/s²', '3.8 m/s²', '1.6 m/s²', '12 m/s²'], ans: 0 },
+      { subj: 'PHYSICS', q: 'SI Unit of Work & Energy?', opts: ['Newton', 'Watt', 'Joule', 'Hertz'], ans: 2 },
+      { subj: 'PHYSICS', q: 'SI Unit of Power is?', opts: ['Watt', 'Joule', 'Volt', 'Tesla'], ans: 0 },
+      { subj: 'PHYSICS', q: 'SI Unit of Frequency?', opts: ['Ohm', 'Hertz', 'Kelvin', 'Lux'], ans: 1 },
+      { subj: 'PHYSICS', q: 'SI Unit of Pressure?', opts: ['Pascal', 'Newton', 'Watt', 'Ampere'], ans: 0 },
+      { subj: 'PHYSICS', q: 'Speed of light in vacuum ≈', opts: ['3×10⁸ m/s', '3×10⁵ m/s', '3×10⁶ m/s', '3×10⁴ m/s'], ans: 0 },
+      { subj: 'PHYSICS', q: 'Instrument to measure electric current?', opts: ['Voltmeter', 'Ammeter', 'Barometer', 'Hydrometer'], ans: 1 },
+      { subj: 'PHYSICS', q: 'Instrument to measure atmospheric pressure?', opts: ['Thermometer', 'Barometer', 'Odometer', 'Ammeter'], ans: 1 },
+      { subj: 'PHYSICS', q: 'Mirror used in car headlights?', opts: ['Convex', 'Concave', 'Plane', 'Prism'], ans: 1 },
+      { subj: 'PHYSICS', q: 'Unit of Electrical Resistance?', opts: ['Volt', 'Ohm', 'Watt', 'Coulomb'], ans: 1 },
+      { subj: 'PHYSICS', q: 'Which wave needs NO medium to travel?', opts: ['Sound', 'Water', 'Light', 'Seismic'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'Chemical symbol of Gold?', opts: ['Ag', 'Gd', 'Au', 'Fe'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'pH value of pure water?', opts: ['5', '7', '9', '2'], ans: 1 },
+      { subj: 'CHEMISTRY', q: 'Atomic number of Carbon?', opts: ['6', '8', '12', '4'], ans: 0 },
+      { subj: 'CHEMISTRY', q: 'Formula of Common Salt?', opts: ['HCl', 'NaOH', 'NaCl', 'CO₂'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'Lightest element is?', opts: ['Helium', 'Hydrogen', 'Oxygen', 'Lithium'], ans: 1 },
+      { subj: 'CHEMISTRY', q: 'Chemical symbol of Silver?', opts: ['Si', 'Sr', 'Ag', 'Au'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'Chemical symbol of Iron?', opts: ['Ir', 'Fe', 'In', 'I'], ans: 1 },
+      { subj: 'CHEMISTRY', q: 'Most abundant gas in Earth’s air?', opts: ['Oxygen', 'CO₂', 'Nitrogen', 'Argon'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'Formula of Water?', opts: ['HO₂', 'H₂O', 'H₂O₂', 'OH'], ans: 1 },
+      { subj: 'CHEMISTRY', q: 'Liquid metal at room temperature?', opts: ['Gallium', 'Sodium', 'Mercury', 'Lead'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'Hardest natural substance?', opts: ['Iron', 'Quartz', 'Diamond', 'Gold'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'Gas used in photosynthesis?', opts: ['O₂', 'CO₂', 'N₂', 'H₂'], ans: 1 },
+      { subj: 'CHEMISTRY', q: 'pH less than 7 means?', opts: ['Acidic', 'Basic', 'Neutral', 'Salty'], ans: 0 },
+      { subj: 'CHEMISTRY', q: 'Chemical symbol of Potassium?', opts: ['P', 'Po', 'K', 'Pt'], ans: 2 },
+      { subj: 'CHEMISTRY', q: 'Which gas is called Laughing Gas?', opts: ['NO₂', 'N₂O', 'CO', 'SO₂'], ans: 1 },
+      { subj: 'BIOLOGY', q: 'Powerhouse of the cell?', opts: ['Nucleus', 'Ribosome', 'Mitochondria', 'Vacuole'], ans: 2 },
+      { subj: 'BIOLOGY', q: 'Largest organ of the human body?', opts: ['Heart', 'Liver', 'Skin', 'Brain'], ans: 2 },
+      { subj: 'BIOLOGY', q: 'Vitamin produced by sunlight?', opts: ['Vitamin A', 'Vitamin B', 'Vitamin C', 'Vitamin D'], ans: 3 },
+      { subj: 'BIOLOGY', q: 'Number of bones in an adult human?', opts: ['200', '206', '212', '196'], ans: 1 },
+      { subj: 'BIOLOGY', q: 'Red pigment in human blood?', opts: ['Chlorophyll', 'Melanin', 'Hemoglobin', 'Insulin'], ans: 2 },
+      { subj: 'BIOLOGY', q: 'Green pigment in plant leaves?', opts: ['Chlorophyll', 'Keratin', 'Carotene', 'Glucose'], ans: 0 },
+      { subj: 'BIOLOGY', q: 'Control center of the cell?', opts: ['Cytoplasm', 'Nucleus', 'Membrane', 'Lysosome'], ans: 1 },
+      { subj: 'BIOLOGY', q: 'Which blood group is Universal Donor?', opts: ['AB+', 'A+', 'O-', 'B-'], ans: 2 },
+      { subj: 'BIOLOGY', q: 'Human heart has how many chambers?', opts: ['2', '3', '4', '5'], ans: 2 },
+      { subj: 'BIOLOGY', q: 'Normal human body temperature?', opts: ['35°C', '37°C', '39°C', '40°C'], ans: 1 },
+      { subj: 'SCIENCE', q: 'Red Planet of our solar system?', opts: ['Venus', 'Jupiter', 'Mars', 'Saturn'], ans: 2 },
+      { subj: 'SCIENCE', q: 'Closest planet to the Sun?', opts: ['Mercury', 'Venus', 'Earth', 'Mars'], ans: 0 },
+      { subj: 'SCIENCE', q: 'Largest planet in solar system?', opts: ['Saturn', 'Neptune', 'Jupiter', 'Earth'], ans: 2 },
+      { subj: 'SCIENCE', q: 'Natural satellite of Earth?', opts: ['Titan', 'Phobos', 'Moon', 'Europa'], ans: 2 },
+      { subj: 'SCIENCE', q: 'Boiling point of water (at sea level)?', opts: ['90°C', '100°C', '110°C', '120°C'], ans: 1 }
+    ];
+
+    const usedQuestionKeys = new Set();
+    function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+
+    function genMath(lvl) {
+      let ans, text;
+      const mode = rand(1, 9);
+      if (lvl <= 3) {
+        if (mode <= 5) {
+          const a = rand(2, 9 + lvl * 2), b = rand(2, 8 + lvl * 2);
+          ans = a + b; text = `${a} + ${b} = ?`;
+        } else {
+          const a = rand(8, 18 + lvl * 3), b = rand(2, a - 1);
+          ans = a - b; text = `${a} - ${b} = ?`;
+        }
+      } else if (lvl <= 8) {
+        if (mode <= 3) {
+          const a = rand(4, 14), b = rand(3, 12);
+          ans = a * b; text = `${a} × ${b} = ?`;
+        } else if (mode <= 6) {
+          const b = rand(3, 12), q = rand(3, 14);
+          ans = q; text = `${b * q} ÷ ${b} = ?`;
+        } else {
+          const a = rand(10, 35), b = rand(4, 18);
+          ans = a * 2 - b; text = `(2 × ${a}) - ${b} = ?`;
+        }
+      } else if (lvl <= 16) {
+        if (mode <= 3) {
+          const x = rand(3, 13), k = rand(2, 6), c = rand(4, 22);
+          ans = x; text = `${k}x + ${c} = ${k * x + c}, x = ?`;
+        } else if (mode <= 6) {
+          const n = rand(4, 18);
+          ans = n; text = `√${n * n} = ?`;
+        } else {
+          const p = [10, 20, 25, 50][rand(0, 3)], val = rand(2, 12) * 20;
+          ans = (p * val) / 100; text = `${p}% of ${val} = ?`;
+        }
+      } else if (lvl <= 23) {
+        if (mode <= 5) {
+          const n = rand(6, 15), c = rand(5, 28);
+          ans = n * n + c; text = `${n}² + ${c} = ?`;
+        } else {
+          const a = rand(5, 16), b = rand(3, 11), c = rand(2, 15);
+          ans = a * b - c; text = `(${a} × ${b}) - ${c} = ?`;
+        }
+      } else {
+        const a = rand(4, 12), b = rand(2, 6), c = rand(3, 9);
+        ans = a * b * c - (a + b); text = `(${a}×${b}×${c}) - (${a}+${b}) = ?`;
+      }
+
+      const s = new Set([ans]);
+      while (s.size < 4) s.add(Math.max(0, ans + rand(-9, 11)));
+      const arr = Array.from(s).sort(() => Math.random() - 0.5);
+      return { subj: lvl >= 15 ? 'HARD MATH' : 'MATH', q: text, opts: arr.map(String), ans: arr.indexOf(ans) };
+    }
+
+    function genHardGiftQuestion(lvl) {
+      let ans, text, label = 'HARD GIFT';
+      if (lvl <= 5) {
+        const a = rand(5, 10 + lvl), b = rand(3, 7), c = rand(4, 12);
+        ans = (a * b) + (c * 2);
+        text = `🔥 (${a} × ${b}) + (2 × ${c}) = ?`;
+        label = `HARD LVL ${lvl}`;
+      } else if (lvl <= 12) {
+        const a = rand(6, 14), b = rand(4, 10), x = rand(3, 9);
+        ans = a * b - (x * 2);
+        text = `🔥 (${a} × ${b}) − (2 × ${x}) = ?`;
+        label = `HARD LVL ${lvl}`;
+      } else if (lvl <= 20) {
+        const n = rand(7, 15), m = rand(4, 9), c = rand(10, 30);
+        ans = (n * n) - (m * m) + c;
+        text = `🔥 ${n}² − ${m}² + ${c} = ?`;
+        label = `EXPERT LVL ${lvl}`;
+      } else if (lvl <= 27) {
+        const k = rand(3, 7), x = rand(6, 15), p = rand(12, 28);
+        ans = x;
+        text = `🔥 ${k}x − ${p} = ${k * x - p}, तो x = ?`;
+        label = `MASTER LVL ${lvl}`;
+      } else {
+        const a = rand(9, 15), b = rand(5, 9), c = rand(4, 8), d = rand(15, 40);
+        ans = (a * b) + (c * c * 2) - d;
+        text = `🔥 (${a}×${b}) + (2×${c}²) − ${d} = ?`;
+        label = `EXTREME LVL ${lvl}`;
+      }
+      const s = new Set([ans]);
+      while (s.size < 4) s.add(Math.max(0, ans + rand(-14, 18)));
+      const arr = Array.from(s).sort(() => Math.random() - 0.5);
+      return { subj: label, q: text, opts: arr.map(String), ans: arr.indexOf(ans) };
+    }
+
+    function pickQuestion(lvl, isSuper = false) {
+      let q = null;
+      let tries = 0;
+      const useMath = (lvl <= 2 || Math.random() < 0.52);
+
+      while (!q && tries < 25) {
+        tries++;
+        if (useMath) {
+          const cand = genMath(lvl);
+          const key = `M:${cand.q}`;
+          if (!usedQuestionKeys.has(key)) { usedQuestionKeys.add(key); q = cand; }
+        } else {
+          const unused = SCIENCE_POOL.filter(item => !usedQuestionKeys.has(`S:${item.q}`));
+          if (unused.length === 0) SCIENCE_POOL.forEach(item => usedQuestionKeys.delete(`S:${item.q}`));
+          const avail = SCIENCE_POOL.filter(item => !usedQuestionKeys.has(`S:${item.q}`));
+          const chosen = avail[rand(0, avail.length - 1)];
+          usedQuestionKeys.add(`S:${chosen.q}`);
+          q = { ...chosen };
+        }
+      }
+      if (!q) q = genMath(lvl);
+      q.isSuper = isSuper;
+      return q;
+    }
+
+    function toast(msg, isErr = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.color = isErr ? '#fca5a5' : '#fde047';
+      t.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.remove('show'), 2300);
+    }
+
+    // ===== THREE.JS SCENE =====
+    let scene, camera, renderer, clock = new THREE.Clock();
+    let orbitTarget = new THREE.Vector3(-12.5, 3.2, 0);
+    let sph = new THREE.Spherical(32, Math.PI * 0.37, -0.58);
+    let isDragging = false, prevPt = { x: 0, y: 0 };
+    let pinchStartDist = null, pinchStartRadius = null;
+    let droneRadius = 62;
+    let autoChaseCam = true, droneMode = false, trackingArrow = null;
+    const camCurrentLook = new THREE.Vector3(-12.5, 3.2, 0);
+
+    const pathCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(84, 0.05, -12),
+      new THREE.Vector3(66, 0.05,  10),
+      new THREE.Vector3(48, 0.05,  -9),
+      new THREE.Vector3(30, 0.05,   8.5),
+      new THREE.Vector3(12, 0.05,  -6.5),
+      new THREE.Vector3(-4, 0.05,   4.2),
+      new THREE.Vector3(-13, 0.05,  1.6),
+      new THREE.Vector3(-19.0, 0.05, 0)
+    ]);
+
+    let heroArcher, bowGroup, topLimb, bottomLimb, bowStringLine, bowDrawAmount = 0;
+    let giftBoyObj = null, giftBoyState = 'waiting', giftBoyWalkTimer = 0;
+    let giftHitMesh = null;
+    let castleGroup, castleParts = [], castleCollapseTimer = 0, castleCollapsed = false, castleShake = 0;
+    let castleHpBarGroup = null, castleHpBarFill = null, castleCrackMeshes = [], castleFlags = [];
+    let barrierMesh = null, barrierHP = 0;
+    let activeArrows = [], smokePuffs = [], monsters = [], dyingMonsters = [], dustParticles = [];
+    let airplaneGroup = null, activeDrop = null;
+
+    let state = 'menu';
+    let level = maxUnlockedLevel;
+    let fortHP = 5, maxFortHP = 5;
+    let totalSpawn = 10, spawned = 0, spawnTimer = 1;
+    let currentQ = null, currentBonusQ = null, qCount = 0;
+    let doubleArrowEnd = 0, bonusReady = false, bonusCooldown = 5;
+    let dropCooldown = 13, giftOpenedThisLevel = false;
+    let quizLocked = false, streak = 0;
+
+    let aimPos = 50, aimDir = 1, pendingArrowCount = 1, pendingSuper = false;
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    function zoomCamera(factor) {
+      if (droneMode) droneRadius = THREE.MathUtils.clamp(droneRadius * factor, 24, 115);
+      else sph.radius = THREE.MathUtils.clamp(sph.radius * factor, 8, 95);
+    }
+
+    function init3D() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x88c999);
+      scene.fog = new THREE.FogExp2(0x7ec492, 0.0044);
+
+      camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 450);
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+      const hemi = new THREE.HemisphereLight(0xe6ffec, 0x2d4c2b, 0.9);
+      scene.add(hemi);
+      const sun = new THREE.DirectionalLight(0xfff4d4, 1.38);
+      sun.position.set(22, 48, 30);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      const d = 80;
+      sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
+      sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+      scene.add(sun);
+
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(420, 420, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0x3b7a3e, roughness: 0.92, metalness: 0.04 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      const pathPts = pathCurve.getPoints(140);
+      const pathMat = new THREE.MeshStandardMaterial({ color: 0x6b583e, roughness: 0.95 });
+      for (let i = 0; i < pathPts.length - 1; i++) {
+        const a = pathPts[i], b = pathPts[i + 1];
+        const seg = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.08, 3.6), pathMat);
+        seg.position.copy(a).lerp(b, 0.5);
+        seg.lookAt(b);
+        seg.receiveShadow = true;
+        scene.add(seg);
+      }
+
+      for (let x = -34; x <= 95; x += 14) {
+        createJungleTree(x, -19 - (Math.abs(x) % 5), 1.25 + (Math.abs(x) % 3) * 0.18);
+        createJungleTree(x + 4, 19 + (Math.abs(x) % 4), 1.2 + (Math.abs(x) % 3) * 0.16);
+      }
+
+      const pGeo = new THREE.SphereGeometry(0.07, 6, 6);
+      const pMat = new THREE.MeshBasicMaterial({ color: 0xfff59d, transparent: true, opacity: 0.65 });
+      for (let i = 0; i < 45; i++) {
+        const p = new THREE.Mesh(pGeo, pMat);
+        p.position.set(-20 + Math.random() * 115, 1 + Math.random() * 10, (Math.random() - 0.5) * 40);
+        p.userData = { baseY: p.position.y, speed: 0.6 + Math.random(), offset: Math.random() * Math.PI * 2 };
+        scene.add(p);
+        dustParticles.push(p);
+      }
+
+      buildMonsterCave();
+      buildRealisticCastleAndFortress();
+
+      heroArcher = createDetailedArcher(0xdc2626, 0x28543c);
+      heroArcher.root.position.set(-19.5, 2.55, 0);
+      scene.add(heroArcher.root);
+      buildDetailedBowAndAttach(heroArcher);
+
+      buildGiftBoy();
+      buildAirplane();
+
+      const el = renderer.domElement;
+      let downPt = { x: 0, y: 0 };
+      el.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        prevPt = { x: e.clientX, y: e.clientY };
+        downPt = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging || pinchStartDist !== null || (autoChaseCam && !droneMode && trackingArrow) || castleCollapsed) return;
+        const dx = e.clientX - prevPt.x, dy = e.clientY - prevPt.y;
+        prevPt = { x: e.clientX, y: e.clientY };
+        sph.theta -= dx * 0.0065;
+        sph.phi = THREE.MathUtils.clamp(sph.phi - dy * 0.0065, 0.14, Math.PI / 2 - 0.05);
+      });
+      window.addEventListener('pointerup', (e) => {
+        const moved = Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y);
+        isDragging = false;
+        if (moved < 9) check3DObjectClick(e.clientX, e.clientY);
+      });
+      el.addEventListener('wheel', (e) => { zoomCamera(e.deltaY > 0 ? 1.12 : 0.88); }, { passive: true });
+      el.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          isDragging = false;
+          pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          pinchStartRadius = droneMode ? droneRadius : sph.radius;
+        }
+      }, { passive: true });
+      el.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchStartDist !== null) {
+          const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          const scale = pinchStartDist / Math.max(10, dist);
+          if (droneMode) droneRadius = THREE.MathUtils.clamp(pinchStartRadius * scale, 24, 115);
+          else sph.radius = THREE.MathUtils.clamp(pinchStartRadius * scale, 8, 95);
+        }
+      }, { passive: true });
+      el.addEventListener('touchend', () => { pinchStartDist = null; });
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    function buildMonsterCave() {
+      const cave = new THREE.Group();
+      const startPt = pathCurve.getPoint(0);
+      const nextPt = pathCurve.getPoint(0.05);
+      cave.position.set(startPt.x, 0, startPt.z);
+      cave.lookAt(nextPt.x, 0, nextPt.z);
+
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.95, flatShading: true });
+      const darkRockMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.96, flatShading: true });
+      const holeMat = new THREE.MeshBasicMaterial({ color: 0x050811 });
+
+      const dome = new THREE.Mesh(new THREE.DodecahedronGeometry(8.5, 1), rockMat);
+      dome.scale.set(1.25, 0.95, 1.45);
+      dome.position.set(0, 3.2, -3.5);
+      dome.castShadow = true; dome.receiveShadow = true;
+      cave.add(dome);
+
+      const pL = new THREE.Mesh(new THREE.DodecahedronGeometry(3.6, 1), darkRockMat);
+      pL.position.set(-4.2, 2.4, 2.4); pL.scale.set(0.85, 1.3, 0.9); pL.castShadow = true; cave.add(pL);
+      const pR = new THREE.Mesh(new THREE.DodecahedronGeometry(3.6, 1), darkRockMat);
+      pR.position.set(4.2, 2.4, 2.4); pR.scale.set(0.85, 1.3, 0.9); pR.castShadow = true; cave.add(pR);
+
+      const top = new THREE.Mesh(new THREE.DodecahedronGeometry(4.2, 1), rockMat);
+      top.position.set(0, 6.2, 1.8); top.scale.set(1.6, 0.72, 1.0); top.castShadow = true; cave.add(top);
+
+      const mouth = new THREE.Mesh(new THREE.CircleGeometry(3.4, 16), holeMat);
+      mouth.position.set(0, 2.7, 2.8);
+      cave.add(mouth);
+
+      const glowMat = new THREE.MeshBasicMaterial({ color: 0xff5722 });
+      const tL = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), glowMat);
+      tL.position.set(-3.1, 4.4, 4.2); cave.add(tL);
+      const tR = tL.clone(); tR.position.x = 3.1; cave.add(tR);
+
+      scene.add(cave);
+    }
+
+    function check3DObjectClick(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      const targets = [];
+      if (giftHitMesh && giftBoyObj && giftBoyObj.giftGroup.visible && !giftOpenedThisLevel) targets.push(giftHitMesh);
+      if (activeDrop && activeDrop.hitMesh) targets.push(activeDrop.hitMesh);
+      if (!targets.length) return;
+
+      const hits = raycaster.intersectObjects(targets, false);
+      if (!hits.length) return;
+      if (hits[0].object === giftHitMesh) openBonusModal();
+      else if (activeDrop && hits[0].object === activeDrop.hitMesh) openAirdrop();
+    }
+
+    function createJungleTree(x, z, scale) {
+      const tree = new THREE.Group();
+      tree.position.set(x, 0, z);
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32 * scale, 0.55 * scale, 4.5 * scale, 7),
+        new THREE.MeshStandardMaterial({ color: 0x5c3d28, roughness: 0.9, flatShading: true })
+      );
+      trunk.position.y = 2.25 * scale; trunk.castShadow = true; trunk.receiveShadow = true;
+      tree.add(trunk);
+      const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x245e2a, roughness: 0.8, flatShading: true });
+      const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x357a38, roughness: 0.8, flatShading: true });
+      const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.3 * scale, 1), leafMat1);
+      c1.position.set(0, 4.8 * scale, 0); c1.castShadow = true; tree.add(c1);
+      const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.7 * scale, 1), leafMat2);
+      c2.position.set(0.9 * scale, 5.8 * scale, 0.5 * scale); c2.castShadow = true; tree.add(c2);
+      scene.add(tree);
+    }
+
+    function buildRealisticCastleAndFortress() {
+      if (castleGroup) scene.remove(castleGroup);
+      castleGroup = new THREE.Group();
+      castleParts = [];
+      castleCrackMeshes = [];
+      castleFlags = [];
+      castleCollapsed = false;
+      castleCollapseTimer = 0;
+      castleShake = 0;
+
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.82 });
+      const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.88 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.65 });
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x5c3415, roughness: 0.88 });
+      const winGlowMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+
+      const frontWall = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.55, 7.2), stoneMat);
+      frontWall.position.set(-20.4, 1.275, 0); frontWall.castShadow = true; frontWall.receiveShadow = true;
+      castleGroup.add(frontWall);
+
+      for (let z = -3.1; z <= 3.1; z += 1.24) {
+        const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.72), darkStoneMat);
+        merlon.position.set(-18.85, 2.88, z); merlon.castShadow = true;
+        castleGroup.add(merlon);
+      }
+
+      const gate = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.9, 2.1), woodMat);
+      gate.position.set(-18.42, 0.95, 0); castleGroup.add(gate);
+      const gateArch = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.28, 14, 1, false, 0, Math.PI), darkStoneMat);
+      gateArch.rotation.z = Math.PI / 2; gateArch.position.set(-18.4, 1.9, 0); castleGroup.add(gateArch);
+
+      [-2.1, 2.1].forEach(wz => {
+        const w = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.65, 0.5), winGlowMat);
+        w.position.set(-18.42, 1.65, wz); castleGroup.add(w);
+      });
+
+      const crackMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+      const crackSpecs = [
+        { pos: [-18.46, 1.4, -1.35], rot: 0.35, h: 1.5 },
+        { pos: [-18.46, 1.2,  1.25], rot: -0.45, h: 1.6 },
+        { pos: [-18.46, 0.9, -2.5], rot: -0.28, h: 1.8 },
+        { pos: [-18.46, 1.55, 2.3], rot: 0.52, h: 1.9 }
+      ];
+      crackSpecs.forEach(cs => {
+        const cg = new THREE.Group(); cg.position.set(...cs.pos);
+        const mainLine = new THREE.Mesh(new THREE.BoxGeometry(0.12, cs.h, 0.14), crackMat);
+        mainLine.rotation.x = cs.rot; cg.add(mainLine);
+        const branch = new THREE.Mesh(new THREE.BoxGeometry(0.12, cs.h * 0.55, 0.11), crackMat);
+        branch.position.set(0, 0.2, 0.22); branch.rotation.x = -cs.rot * 1.4; cg.add(branch);
+        cg.visible = false; castleGroup.add(cg); castleCrackMeshes.push(cg);
+      });
+
+      const addPart = (mesh, homeVec) => {
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        mesh.userData = {
+          homePos: homeVec.clone(),
+          vel: new THREE.Vector3((Math.random() - 0.5) * 4.5, 2.8 + Math.random() * 3.5, (Math.random() - 0.5) * 5.5),
+          rotVel: new THREE.Vector3((Math.random() - 0.5) * 3.2, (Math.random() - 0.5) * 2.2, (Math.random() - 0.5) * 3.2),
+          broken: false
+        };
+        castleGroup.add(mesh);
+        castleParts.push(mesh);
+      };
+
+      const keep = new THREE.Mesh(new THREE.BoxGeometry(4.6, 5.2, 5.8), stoneMat);
+      keep.position.set(-24.8, 2.6, 0); addPart(keep, keep.position);
+      const keepRoof = new THREE.Mesh(new THREE.ConeGeometry(4.1, 2.6, 4), roofMat);
+      keepRoof.rotation.y = Math.PI / 4; keepRoof.position.set(-24.8, 6.5, 0); addPart(keepRoof, keepRoof.position);
+
+      [-3.8, 3.8].forEach(tz => {
+        const turret = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.6, 6.2, 12), darkStoneMat);
+        turret.position.set(-24.2, 3.1, tz); addPart(turret, turret.position);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(1.9, 2.4, 12), roofMat);
+        cone.position.set(-24.2, 7.3, tz); addPart(cone, cone.position);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.8, 6), woodMat);
+        pole.position.set(-24.2, 9.2, tz); castleGroup.add(pole);
+        const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.65), new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide }));
+        flag.position.set(-23.55, 9.6, tz); castleGroup.add(flag); castleFlags.push(flag);
+      });
+
+      castleHpBarGroup = new THREE.Group();
+      castleHpBarGroup.position.set(-21.2, 8.6, 0);
+      castleHpBarGroup.add(new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.65), new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide })));
+      castleHpBarFill = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.42), new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide }));
+      castleHpBarFill.position.z = 0.02;
+      castleHpBarGroup.add(castleHpBarFill);
+      castleGroup.add(castleHpBarGroup);
+
+      scene.add(castleGroup);
+      updateCastleHealthBar3D();
+    }
+
+    function updateCastleHealthBar3D() {
+      if (!castleHpBarFill) return;
+      const ratio = Math.max(0, fortHP / maxFortHP);
+      castleHpBarFill.scale.x = Math.max(0.01, ratio);
+      castleHpBarFill.position.x = -(1 - ratio) * 2.6;
+      if (ratio > 0.6) castleHpBarFill.material.color.setHex(0x22c55e);
+      else if (ratio > 0.3) castleHpBarFill.material.color.setHex(0xf59e0b);
+      else castleHpBarFill.material.color.setHex(0xef4444);
+    }
+
+    function damageCastle() {
+      castleShake = 0.9;
+      SFX.crack();
+      updateCastleHealthBar3D();
+
+      const hitsTaken = maxFortHP - fortHP;
+      for (let i = 0; i < Math.min(hitsTaken, castleCrackMeshes.length); i++) castleCrackMeshes[i].visible = true;
+
+      const intact = castleParts.filter(p => !p.userData.broken);
+      if (intact.length > 0) {
+        const part = intact[intact.length - 1];
+        part.userData.broken = true;
+        part.position.y -= 1.05;
+        part.rotation.z += (Math.random() > 0.5 ? 0.2 : -0.2);
+        for (let i = 0; i < 10; i++) spawnSmoke(part.position.clone().add(new THREE.Vector3((Math.random()-0.5)*2, Math.random()*1.5, (Math.random()-0.5)*2)), 0.35);
+      }
+
+      if (fortHP <= 0 && !castleCollapsed) {
+        castleCollapsed = true;
+        castleCollapseTimer = 0;
+        droneMode = false;
+        trackingArrow = null;
+        SFX.collapse();
+        toast('🏚️ Castle Collapsing (Slow-Mo)...', true);
+        castleParts.forEach(p => { p.userData.broken = true; });
+        for (let i = 0; i < 32; i++) spawnSmoke(new THREE.Vector3(-23.5 + (Math.random()-0.5)*4, 1 + Math.random()*3.5, (Math.random()-0.5)*6), 0.55);
+      }
+    }
+
+    function createDetailedArcher(blindfoldHex, tunicHex) {
+      const root = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xebb68d, roughness: 0.58 });
+      const tunicMat = new THREE.MeshStandardMaterial({ color: tunicHex, roughness: 0.78 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x362c28, roughness: 0.82 });
+      const bootMat = new THREE.MeshStandardMaterial({ color: 0x1d140e, roughness: 0.7 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x1f140f, roughness: 0.88 });
+      const blindfoldMat = new THREE.MeshStandardMaterial({ color: blindfoldHex, roughness: 0.55 });
+
+      [-0.18, 0.18].forEach((lz) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.095, 1.05, 12), pantsMat);
+        leg.position.set(0, 0.78, lz); leg.castShadow = true; root.add(leg);
+
+        const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.11, 0.34, 12), bootMat);
+        boot.position.set(0.03, 0.17, lz); boot.castShadow = true; root.add(boot);
+
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.16), bootMat);
+        foot.position.set(0.11, 0.06, lz); foot.castShadow = true; root.add(foot);
+      });
+
+      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.23, 0.24, 14), pantsMat);
+      pelvis.position.set(0, 1.32, 0); pelvis.scale.set(0.85, 1, 1.25); root.add(pelvis);
+
+      const torsoGroup = new THREE.Group(); torsoGroup.position.set(0, 1.38, 0); root.add(torsoGroup);
+      const ribcage = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.25, 0.96, 16), tunicMat);
+      ribcage.position.y = 0.48; ribcage.scale.set(0.84, 1, 1.28); ribcage.castShadow = true; torsoGroup.add(ribcage);
+
+      const headGroup = new THREE.Group(); headGroup.position.set(0.03, 1.34, 0); torsoGroup.add(headGroup);
+      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.23, 20, 20), skinMat);
+      cranium.scale.set(1.04, 1.12, 0.94); cranium.castShadow = true; headGroup.add(cranium);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.242, 18, 18, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+      hair.position.set(-0.01, 0.02, 0); headGroup.add(hair);
+      const blindfold = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.12, 22), blindfoldMat);
+      blindfold.position.set(0.01, 0.015, 0); headGroup.add(blindfold);
+
+      const leftShoulderGroup = new THREE.Group(); leftShoulderGroup.position.set(0.06, 0.88, -0.36); torsoGroup.add(leftShoulderGroup);
+      const lUA = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.078, 0.78, 12), skinMat);
+      lUA.rotation.z = -Math.PI / 2; lUA.position.set(0.39, 0, 0); leftShoulderGroup.add(lUA);
+      const bowMount = new THREE.Group(); bowMount.position.set(0.82, 0, 0); leftShoulderGroup.add(bowMount);
+
+      const rightShoulderGroup = new THREE.Group(); rightShoulderGroup.position.set(-0.04, 0.88, 0.36); torsoGroup.add(rightShoulderGroup);
+      const rUA = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.078, 0.42, 12), skinMat);
+      rUA.rotation.z = -Math.PI / 2; rUA.position.set(0.21, 0, 0); rightShoulderGroup.add(rUA);
+      const rightElbowGroup = new THREE.Group(); rightElbowGroup.position.set(0.42, 0, 0); rightShoulderGroup.add(rightElbowGroup);
+      const rFA = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.065, 0.42, 12), skinMat);
+      rFA.rotation.z = -Math.PI / 2; rFA.position.set(0.21, 0, 0); rightElbowGroup.add(rFA);
+
+      return { root, torsoGroup, headGroup, rightShoulderGroup, rightElbowGroup, bowMount };
+    }
+
+    function buildDetailedBowAndAttach(archerObj) {
+      bowGroup = new THREE.Group();
+      const bowWoodMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.5 });
+      topLimb = new THREE.Group(); topLimb.position.set(0, 0.2, 0); bowGroup.add(topLimb);
+      const tMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.036, 0.95, 10), bowWoodMat);
+      tMesh.position.set(-0.12, 0.45, 0); tMesh.rotation.z = 0.26; topLimb.add(tMesh);
+      bottomLimb = new THREE.Group(); bottomLimb.position.set(0, -0.2, 0); bowGroup.add(bottomLimb);
+      const bMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.022, 0.95, 10), bowWoodMat);
+      bMesh.position.set(-0.12, -0.45, 0); bMesh.rotation.z = -0.26; bottomLimb.add(bMesh);
+      const sGeo = new THREE.BufferGeometry();
+      sGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.24, 1.08, 0, -0.24, 0, 0, -0.24, -1.08, 0]), 3));
+      bowStringLine = new THREE.Line(sGeo, new THREE.LineBasicMaterial({ color: 0xf8fafc }));
+      bowGroup.add(bowStringLine);
+      archerObj.bowMount.add(bowGroup);
+    }
+
+    function updateBowDraw(pull) {
+      if (!bowStringLine || !heroArcher) return;
+      topLimb.rotation.z = pull * 0.16; bottomLimb.rotation.z = -pull * 0.16;
+      const tipX = -0.24 - pull * 0.12, tipY = 1.08 - pull * 0.05, nockX = -0.24 - pull * 0.78;
+      const attr = bowStringLine.geometry.attributes.position;
+      attr.setXYZ(0, tipX, tipY, 0); attr.setXYZ(1, nockX, 0, 0); attr.setXYZ(2, tipX, -tipY, 0);
+      attr.needsUpdate = true;
+      heroArcher.rightShoulderGroup.rotation.y = THREE.MathUtils.lerp(0.55, -0.58, pull);
+      heroArcher.rightElbowGroup.rotation.y = THREE.MathUtils.lerp(0.68, 1.92, pull);
+    }
+
+    function buildGiftBoy() {
+      if (giftBoyObj && giftBoyObj.root) scene.remove(giftBoyObj.root);
+      const root = new THREE.Group();
+      root.position.set(-8.5, 0, 8.8);
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xebb68d, roughness: 0.6 });
+      const whiteShirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+      const darkBluePantsMat = new THREE.MeshStandardMaterial({ color: 0x0f2557, roughness: 0.78 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e1612, roughness: 0.88 });
+
+      const legGeo = new THREE.CylinderGeometry(0.135, 0.105, 1.16, 12);
+      const leftLeg = new THREE.Mesh(legGeo, darkBluePantsMat); leftLeg.position.set(-0.18, 0.60, 0); leftLeg.castShadow = true; root.add(leftLeg);
+      const rightLeg = new THREE.Mesh(legGeo, darkBluePantsMat); rightLeg.position.set(0.18, 0.60, 0); rightLeg.castShadow = true; root.add(rightLeg);
+
+      const shirt = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.94, 16), whiteShirtMat);
+      shirt.position.set(0, 1.64, 0); shirt.scale.set(1.2, 1, 0.82); shirt.castShadow = true; root.add(shirt);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 18), skinMat);
+      head.position.set(0, 2.32, 0.02); head.castShadow = true; root.add(head);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.232, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+      hair.position.set(0, 2.34, 0.01); root.add(hair);
+
+      const giftGroup = new THREE.Group();
+      giftGroup.position.set(0, 1.68, 0.75);
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.8, 0.9), new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.3, emissive: 0x854d0e, emissiveIntensity: 0.35 }));
+      box.castShadow = true; giftGroup.add(box);
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.16, 0.96), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+      giftGroup.add(rib);
+
+      giftHitMesh = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.6, 1.7), new THREE.MeshBasicMaterial({ visible: false }));
+      giftGroup.add(giftHitMesh);
+      root.add(giftGroup);
+
+      scene.add(root);
+      giftBoyObj = { root, leftLeg, rightLeg, giftGroup };
+      giftBoyState = 'waiting';
+      giftBoyWalkTimer = 0;
+    }
+
+    function buildAirplane() {
+      airplaneGroup = new THREE.Group();
+      airplaneGroup.add(new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.7, 0.85), new THREE.MeshStandardMaterial({ color: 0xf1f5f9 })));
+      airplaneGroup.add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.16, 5.5), new THREE.MeshStandardMaterial({ color: 0xdc2626 })));
+      airplaneGroup.position.set(70, 22, 0);
+      airplaneGroup.visible = false;
+      scene.add(airplaneGroup);
+    }
+
+    function spawnAirdrop() {
+      if (activeDrop) return;
+      airplaneGroup.visible = true;
+      airplaneGroup.position.set(65, 22, 0);
+
+      const crateGroup = new THREE.Group();
+      const dropX = 6 + Math.random() * 14;
+      const dropZ = (Math.random() - 0.5) * 6;
+      crateGroup.position.set(dropX, 21, dropZ);
+
+      const crate = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.45 }));
+      crate.castShadow = true; crateGroup.add(crate);
+
+      const chuteGroup = new THREE.Group(); chuteGroup.position.y = 3.2;
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(2.3, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: 0xfef08a, side: THREE.DoubleSide }));
+      chuteGroup.add(dome);
+      const ropeMat = new THREE.LineBasicMaterial({ color: 0xf8fafc });
+      [-1.5, 1.5].forEach(rx => {
+        chuteGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(rx, 0, 0), new THREE.Vector3(rx * 0.4, -2.5, 0)]), ropeMat));
+      });
+      crateGroup.add(chuteGroup);
+
+      const hitMesh = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.2, 3.2), new THREE.MeshBasicMaterial({ visible: false }));
+      crateGroup.add(hitMesh);
+
+      scene.add(crateGroup);
+      activeDrop = { group: crateGroup, chuteGroup, hitMesh, landed: false, sway: Math.random() * 6 };
+      toast('✈️ Airdrop गिर रहा है! बॉक्स पर टैप करो!');
+    }
+
+    function openAirdrop() {
+      if (!activeDrop) return;
+      SFX.drop();
+      scene.remove(activeDrop.group);
+      activeDrop = null;
+      const r = Math.random();
+      if (r < 0.42) { doubleArrowEnd = Date.now() + 20000; toast('🎁 Airdrop: 2x Arrows (20s)!'); }
+      else if (r < 0.78) { place3DBarrier(); }
+      else { fortHP = Math.min(maxFortHP, fortHP + 2); updateCastleHealthBar3D(); toast('🎁 Airdrop: +2 Castle HP!'); updateHUD(); }
+      renderBuffChips();
+    }
+
+    function place3DBarrier() {
+      if (barrierMesh) scene.remove(barrierMesh);
+      const pt = pathCurve.getPoint(0.76);
+      barrierMesh = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.0, 4.2), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 }));
+      barrierMesh.position.set(pt.x, 1.0, pt.z); barrierMesh.castShadow = true;
+      scene.add(barrierMesh); barrierHP = 6;
+      SFX.hit(); toast('🪵 3D Fence Barrier Placed!');
+    }
+
+    function spawnMonster(isExtraStrong = false) {
+      const r = Math.random();
+      let type = 'normal', hp = 1, speed = 0.024 + level * 0.0009, scale = 0.9, color = 0x16a34a;
+      if (isExtraStrong || (level >= 3 && r > 0.85)) {
+        type = 'mega'; hp = 4 + Math.floor(level / 8); speed = 0.016 + level * 0.0007; scale = 1.45; color = 0x7c3aed;
+      } else if (level >= 2 && r > 0.65) {
+        type = 'boss'; hp = 3; speed = 0.019 + level * 0.0008; scale = 1.2; color = 0xdc2626;
+      }
+
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75 * scale, 1), new THREE.MeshStandardMaterial({ color, flatShading: true }));
+      body.position.y = 0.85 * scale; body.castShadow = true; g.add(body);
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      const eL = new THREE.Mesh(new THREE.BoxGeometry(0.16*scale, 0.12*scale, 0.16*scale), eyeMat);
+      eL.position.set(-0.42*scale, 1.0*scale, 0.25*scale); g.add(eL);
+      const eR = eL.clone(); eR.position.z = -0.25*scale; g.add(eR);
+
+      const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(1.3 * scale, 0.18), new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide }));
+      hpBg.position.y = 2.0 * scale; g.add(hpBg);
+      const hpBar = new THREE.Mesh(new THREE.PlaneGeometry(1.2 * scale, 0.12), new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide }));
+      hpBar.position.set(0, 2.0 * scale, 0.01); g.add(hpBar);
+
+      g.position.copy(pathCurve.getPoint(0));
+      scene.add(g);
+      monsters.push({ mesh: g, hpBar, t: 0, hp, maxHp: hp, speed, type, scale, atkTimer: 0, color });
+    }
+
+    function triggerMonsterDeath(m) {
+      const pos = m.mesh.position.clone();
+      scene.remove(m.mesh);
+
+      m.hpBar.visible = false;
+      const bodyFall = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.75 * m.scale, 1),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, flatShading: true })
+      );
+      bodyFall.position.set(pos.x, 0.7 * m.scale, pos.z);
+      bodyFall.castShadow = true;
+      scene.add(bodyFall);
+
+      const shards = [];
+      for (let i = 0; i < 6; i++) {
+        const sh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28 * m.scale, 0.28 * m.scale, 0.28 * m.scale),
+          new THREE.MeshStandardMaterial({ color: m.color, flatShading: true })
+        );
+        sh.position.set(pos.x, 0.8 * m.scale, pos.z);
+        scene.add(sh);
+        shards.push({
+          mesh: sh,
+          vel: new THREE.Vector3((Math.random() - 0.5) * 4.5, 2.5 + Math.random() * 3.0, (Math.random() - 0.5) * 4.5)
+        });
+      }
+
+      dyingMonsters.push({
+        body: bodyFall,
+        shards,
+        age: 0,
+        maxAge: 2.1,
+        fallSide: Math.random() > 0.5 ? 1 : -1
+      });
+    }
+
+    function launchArrow(targetMonster, isSuper, accuracyFactor) {
+      const start = new THREE.Vector3(-18.5, 4.2, 0);
+      let end = new THREE.Vector3(12, 0.8, 0);
+      let duration = 0.95;
+
+      if (targetMonster) {
+        const distNow = start.distanceTo(targetMonster.mesh.position);
+        duration = THREE.MathUtils.clamp(distNow * 0.022, 0.45, 1.35);
+        const predictedT = Math.min(1.0, targetMonster.t + targetMonster.speed * duration);
+        end = pathCurve.getPoint(predictedT);
+        end.y = 0.85 * targetMonster.scale;
+      }
+
+      const willHit = accuracyFactor >= 0.45;
+      if (!willHit) {
+        end.z += (Math.random() > 0.5 ? 3.2 : -3.2);
+        end.x += (Math.random() - 0.5) * 3.0;
+        toast('⚠️ Aim Off! Arrow Missed!', true);
+      } else if (accuracyFactor < 0.72) {
+        end.z += (Math.random() > 0.5 ? 0.55 : -0.55);
+      }
+
+      const dist = start.distanceTo(end);
+      const arcHeight = Math.max(2.4, dist * 0.16);
+
+      const arrow = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.8, 8), new THREE.MeshStandardMaterial({ color: isSuper ? 0xfacc15 : 0xd9a05b }));
+      shaft.rotation.z = -Math.PI / 2; arrow.add(shaft);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8 }));
+      tip.rotation.z = -Math.PI / 2; tip.position.x = 0.98; arrow.add(tip);
+      arrow.position.copy(start);
+      scene.add(arrow);
+
+      const obj = { mesh: arrow, start, end, arcHeight, duration, elapsed: 0, target: targetMonster, isSuper, dmg: isSuper ? 5 : 1, willHit };
+      activeArrows.push(obj);
+      trackingArrow = obj;
+    }
+
+    function spawnSmoke(pos, scale = 0.16) {
+      const m = new THREE.Mesh(new THREE.DodecahedronGeometry(scale, 1), new THREE.MeshBasicMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.72 }));
+      m.position.copy(pos); scene.add(m);
+      smokePuffs.push({ mesh: m, age: 0, maxAge: 1.05 });
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-lvl').textContent = level;
+      document.getElementById('hud-left').textContent = Math.max(0, monsters.length + (totalSpawn - spawned));
+      document.getElementById('hud-hp').textContent = `${Math.max(0, fortHP)}/${maxFortHP}`;
+      document.getElementById('hud-streak').textContent = streak;
+    }
+
+    function renderBuffChips() {
+      const box = document.getElementById('buff-chips');
+      const rem = Math.max(0, Math.ceil((doubleArrowEnd - Date.now()) / 1000));
+      box.innerHTML = rem > 0 ? `<div class="glass px-2.5 py-1 rounded-xl text-emerald-300 text-[10px] font-extrabold">2x Arrows: ${rem}s</div>` : '';
+    }
+
+    function startLevel(lvl) {
+      level = lvl;
+      monsters.forEach(m => scene.remove(m.mesh)); monsters = [];
+      dyingMonsters.forEach(d => { scene.remove(d.body); d.shards.forEach(s => scene.remove(s.mesh)); }); dyingMonsters = [];
+      activeArrows.forEach(a => scene.remove(a.mesh)); activeArrows = [];
+      trackingArrow = null;
+      if (barrierMesh) { scene.remove(barrierMesh); barrierMesh = null; barrierHP = 0; }
+      spawned = 0; spawnTimer = 0.7; qCount = 0; quizLocked = false; streak = 0;
+      totalSpawn = Math.min(10 + level * 2, 36);
+      maxFortHP = 5;
+      fortHP = maxFortHP;
+      buildRealisticCastleAndFortress();
+      giftOpenedThisLevel = false; bonusReady = false; bonusCooldown = 4; dropCooldown = 12;
+      buildGiftBoy();
+      state = 'quiz';
+      document.getElementById('start-overlay').classList.add('hidden');
+      document.getElementById('end-overlay').classList.add('hidden');
+      updateHUD(); renderBuffChips(); loadNextQ();
+    }
+
+    function loadNextQ() {
+      qCount++;
+      quizLocked = false;
+      const isSuper = (qCount % 5 === 0);
+      currentQ = pickQuestion(level, isSuper);
+      document.getElementById('quiz-box').classList.remove('hidden');
+      document.getElementById('aim-box').classList.add('hidden');
+      document.getElementById('q-badge').textContent = isSuper ? `SUPER ${currentQ.subj}` : currentQ.subj;
+      document.getElementById('q-reward').textContent = isSuper ? '5 Arrows!' : (Date.now() < doubleArrowEnd ? '2x Active!' : '1 Arrow');
+      document.getElementById('q-text').textContent = currentQ.q;
+      document.getElementById('q-opts').innerHTML = currentQ.opts.map((o, i) =>
+        `<button id="q-opt-${i}" onclick="answerQ(${i}, this)" class="py-2.5 px-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-extrabold text-xs sm:text-sm transition active:scale-95">${o}</button>`
+      ).join('');
+      state = 'quiz';
+    }
+
+    function answerQ(i, btnEl) {
+      if (state !== 'quiz' || quizLocked) return;
+      ensureAudio();
+
+      if (i === currentQ.ans) {
+        streak++;
+        pendingArrowCount = currentQ.isSuper ? 5 : (Date.now() < doubleArrowEnd ? 2 : 1);
+        pendingSuper = currentQ.isSuper;
+        document.getElementById('quiz-box').classList.add('hidden');
+        document.getElementById('aim-box').classList.remove('hidden');
+        state = 'aiming';
+        aimPos = 10; aimDir = 1; bowDrawAmount = 0;
+        updateHUD();
+      } else {
+        streak = 0;
+        quizLocked = true;
+        if (btnEl) btnEl.classList.add('btn-wrong');
+        SFX.wrong();
+        updateHUD();
+
+        const r = Math.random();
+        if (r < 0.36 && monsters.length > 0) {
+          monsters.forEach(m => { m.speed *= 1.14; });
+          toast('❌ गलत! दुश्मनों की स्पीड बढ़ गई!', true);
+        } else if (r < 0.72 && monsters.length > 0) {
+          monsters.forEach(m => {
+            m.hp += 1; m.maxHp += 1;
+            m.scale = Math.min(2.0, m.scale * 1.07);
+            m.mesh.scale.setScalar(1.07);
+          });
+          toast('❌ गलत! दुश्मनों की पावर (+1 HP) बढ़ गई!', true);
+        } else {
+          spawnMonster(true);
+          updateHUD();
+          toast('❌ गलत! +1 ताकतवर दुश्मन गुफा से निकला!', true);
+        }
+
+        setTimeout(() => { if (state === 'quiz') loadNextQ(); }, 600);
+      }
+    }
+
+    function fireFromAim() {
+      if (state !== 'aiming') return;
+      ensureAudio();
+      const acc = 1 - (Math.abs(aimPos - 50) / 50);
+      if (pendingSuper) SFX.superShoot(); else SFX.shoot();
+      updateBowDraw(0);
+
+      const sorted = [...monsters].sort((a, b) => b.t - a.t);
+      const closest = sorted[0] || null;
+      for (let i = 0; i < pendingArrowCount; i++) {
+        const tgt = i === 0 ? closest : (sorted[i % Math.max(1, sorted.length)] || closest);
+        launchArrow(tgt, pendingSuper, i === 0 ? acc : Math.max(0.75, acc));
+      }
+      loadNextQ();
+    }
+
+    function openBonusModal() {
+      if (giftOpenedThisLevel) return;
+      currentBonusQ = genHardGiftQuestion(level);
+      document.getElementById('bonus-badge').textContent = `${currentBonusQ.subj} • GIFT BONUS`;
+      document.getElementById('bonus-q').textContent = currentBonusQ.q;
+      document.getElementById('bonus-opts').innerHTML = currentBonusQ.opts.map((o, i) =>
+        `<button onclick="answerBonus(${i})" class="py-2 rounded-xl bg-emerald-600/20 border border-emerald-700/30 font-extrabold text-xs">${o}</button>`
+      ).join('');
+      document.getElementById('bonus-modal').classList.remove('hidden');
+      document.getElementById('bonus-modal').classList.add('flex');
+    }
+    function closeBonusModal() {
+      document.getElementById('bonus-modal').classList.add('hidden');
+      document.getElementById('bonus-modal').classList.remove('flex');
+    }
+    function answerBonus(i) {
+      closeBonusModal();
+      giftOpenedThisLevel = true; bonusReady = false;
+      if (giftBoyObj) {
+        giftBoyObj.giftGroup.visible = false;
+        giftBoyState = 'walking_away';
+        giftBoyWalkTimer = 0;
+      }
+      if (i === currentBonusQ.ans) {
+        SFX.levelUp();
+        if (Math.random() < 0.5) { doubleArrowEnd = Date.now() + 12000; toast('🎁 Hard Gift Won: 2x Arrows (12s)!'); }
+        else { fortHP = Math.min(maxFortHP, fortHP + 2); updateCastleHealthBar3D(); toast('🎁 Hard Gift Won: +2 Castle HP!'); updateHUD(); }
+      } else { SFX.wrong(); toast('Gift Box vanished!', true); }
+      renderBuffChips();
+    }
+
+    function showEnd(isWin, isLevelClear) {
+      state = isLevelClear ? 'transition' : (isWin ? 'victory' : 'gameover');
+      const ov = document.getElementById('end-overlay');
+      const btn = document.getElementById('end-btn');
+      ov.classList.remove('hidden'); ov.classList.add('flex');
+
+      if (isLevelClear) {
+        saveProgress(level + 1, level);
+        SFX.levelUp();
+        document.getElementById('end-icon').textContent = '🏆';
+        document.getElementById('end-title').textContent = `Level ${level} Complete!`;
+        document.getElementById('end-sub').textContent = `Saved! Unlocked Level ${level + 1}/30.`;
+        btn.textContent = `Go to Level ${level + 1}`;
+        btn.onclick = () => startLevel(level + 1);
+      } else if (isWin) {
+        saveProgress(30, 30);
+        SFX.levelUp();
+        document.getElementById('end-icon').textContent = '👑';
+        document.getElementById('end-title').textContent = 'All 30 Levels Cleared!';
+        document.getElementById('end-sub').textContent = 'Ultimate 3D Archery Defender!';
+        btn.textContent = 'Play Level 1 Again';
+        btn.onclick = () => startLevel(1);
+      } else {
+        SFX.wrong();
+        document.getElementById('end-icon').textContent = '🏚️';
+        document.getElementById('end-title').textContent = 'Castle Destroyed!';
+        document.getElementById('end-sub').textContent = `5 enemies breached your castle at Level ${level}/30.`;
+        btn.textContent = 'Retry Level';
+        btn.onclick = () => startLevel(level);
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      dustParticles.forEach(p => { p.position.y = p.userData.baseY + Math.sin(elapsed * p.userData.speed + p.userData.offset) * 0.4; });
+      castleFlags.forEach((f, idx) => { f.rotation.y = Math.sin(elapsed * 4.5 + idx) * 0.25; });
+      if (castleHpBarGroup) castleHpBarGroup.lookAt(camera.position);
+
+      for (let i = dyingMonsters.length - 1; i >= 0; i--) {
+        const d = dyingMonsters[i];
+        d.age += dt;
+
+        if (d.age < 0.5) {
+          d.body.rotation.z = THREE.MathUtils.lerp(d.body.rotation.z, d.fallSide * (Math.PI / 2), dt * 8);
+          d.body.position.y = Math.max(0.25, d.body.position.y - dt * 2.2);
+        } else {
+          d.body.position.y -= dt * 0.95;
+        }
+
+        d.shards.forEach(sh => {
+          sh.vel.y -= 9.8 * dt;
+          sh.mesh.position.addScaledVector(sh.vel, dt);
+          sh.mesh.rotation.x += dt * 4;
+          sh.mesh.rotation.z += dt * 3;
+          if (sh.mesh.position.y < 0.15) {
+            sh.mesh.position.y = 0.15 - Math.max(0, d.age - 0.8) * 0.7;
+          }
+        });
+
+        if (d.age >= d.maxAge) {
+          scene.remove(d.body);
+          d.shards.forEach(sh => scene.remove(sh.mesh));
+          dyingMonsters.splice(i, 1);
+        }
+      }
+
+      if (castleShake > 0) {
+        castleShake = Math.max(0, castleShake - dt * 1.6);
+        castleGroup.position.x = (Math.random() - 0.5) * castleShake * 0.4;
+      } else if (castleGroup) {
+        castleGroup.position.x = 0;
+      }
+      if (castleCollapsed) {
+        castleCollapseTimer += dt;
+        const slowDt = dt * 0.32;
+        castleParts.forEach(p => {
+          if (p.position.y > 0.45) {
+            p.position.addScaledVector(p.userData.vel, slowDt * 0.6);
+            p.userData.vel.y -= 9.8 * slowDt;
+            p.rotation.x += p.userData.rotVel.x * slowDt;
+            p.rotation.z += p.userData.rotVel.z * slowDt;
+          }
+        });
+      }
+
+      if (giftBoyObj) {
+        if (giftBoyState === 'waiting') {
+          giftBoyObj.root.rotation.y = Math.atan2(camera.position.x - giftBoyObj.root.position.x, camera.position.z - giftBoyObj.root.position.z);
+        } else if (giftBoyState === 'walking_away') {
+          giftBoyWalkTimer += dt;
+          giftBoyObj.root.rotation.y = Math.PI * 0.12;
+          giftBoyObj.root.position.z += dt * 4.2;
+          giftBoyObj.root.position.x += dt * 1.5;
+          const sw = Math.sin(giftBoyWalkTimer * 10) * 0.55;
+          giftBoyObj.leftLeg.rotation.x = sw; giftBoyObj.rightLeg.rotation.x = -sw;
+          if (giftBoyWalkTimer > 6.5) { scene.remove(giftBoyObj.root); giftBoyObj = null; giftBoyState = 'gone'; }
+        }
+      }
+
+      if (state === 'quiz' || state === 'aiming') {
+        if (state === 'aiming') {
+          aimPos += aimDir * dt * 115;
+          if (aimPos >= 96) { aimPos = 96; aimDir = -1; }
+          if (aimPos <= 4) { aimPos = 4; aimDir = 1; }
+          document.getElementById('aim-cursor').style.left = aimPos + '%';
+          bowDrawAmount = Math.min(1, bowDrawAmount + dt * 2.5);
+          updateBowDraw(bowDrawAmount);
+        }
+
+        if (!giftOpenedThisLevel && !bonusReady) { bonusCooldown -= dt; if (bonusCooldown <= 0) bonusReady = true; }
+        if (!activeDrop) { dropCooldown -= dt; if (dropCooldown <= 0) { dropCooldown = 22; spawnAirdrop(); } }
+        if (Date.now() < doubleArrowEnd) renderBuffChips();
+
+        if (airplaneGroup.visible) { airplaneGroup.position.x -= dt * 22; if (airplaneGroup.position.x < -55) airplaneGroup.visible = false; }
+        if (activeDrop) {
+          activeDrop.sway += dt * 2.4;
+          activeDrop.chuteGroup.rotation.z = Math.sin(activeDrop.sway) * 0.14;
+          if (!activeDrop.landed) {
+            activeDrop.group.position.y -= dt * 2.1;
+            if (activeDrop.group.position.y <= 0.75) {
+              activeDrop.group.position.y = 0.75;
+              activeDrop.chuteGroup.visible = false;
+              activeDrop.landed = true;
+              toast('📦 Airdrop ज़मीन पर! टैप करके खोलो!');
+            }
+          }
+        }
+
+        if (spawned < totalSpawn) {
+          spawnTimer -= dt;
+          if (spawnTimer <= 0) { spawnMonster(false); spawned++; spawnTimer = Math.max(1.3, 3.1 - level * 0.05); updateHUD(); }
+        }
+
+        for (let i = monsters.length - 1; i >= 0; i--) {
+          const m = monsters[i];
+          if (barrierMesh && barrierHP > 0 && m.t >= 0.74 && m.t <= 0.80) {
+            m.atkTimer += dt;
+            if (m.atkTimer >= 0.85) {
+              m.atkTimer = 0; barrierHP--; SFX.hit();
+              if (barrierHP <= 0) { scene.remove(barrierMesh); barrierMesh = null; toast('Barrier Broken!', true); }
+            }
+          } else { m.t += m.speed * dt; }
+
+          if (m.t >= 1) {
+            fortHP = Math.max(0, fortHP - 1);
+            scene.remove(m.mesh); monsters.splice(i, 1); updateHUD();
+            damageCastle();
+            if (fortHP <= 0) {
+              state = 'collapsing';
+              setTimeout(() => showEnd(false, false), 3000);
+              return;
+            }
+          } else {
+            m.mesh.position.copy(pathCurve.getPoint(m.t));
+            m.hpBar.lookAt(camera.position);
+          }
+        }
+
+        for (let i = activeArrows.length - 1; i >= 0; i--) {
+          const a = activeArrows[i];
+          a.elapsed += dt;
+          const p = Math.min(1, a.elapsed / a.duration);
+          const pos = new THREE.Vector3().lerpVectors(a.start, a.end, p);
+          pos.y += Math.sin(p * Math.PI) * a.arcHeight;
+          const np = Math.min(1, p + 0.02);
+          const npos = new THREE.Vector3().lerpVectors(a.start, a.end, np);
+          npos.y += Math.sin(np * Math.PI) * a.arcHeight;
+          a.mesh.position.copy(pos);
+          a.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), npos.clone().sub(pos).normalize());
+          if (Math.random() < 0.75) spawnSmoke(pos, 0.14);
+
+          if (p >= 1) {
+            scene.remove(a.mesh);
+            if (trackingArrow === a) trackingArrow = null;
+            if (a.willHit && a.target && monsters.includes(a.target)) {
+              a.target.hp -= a.dmg;
+              a.target.hpBar.scale.x = Math.max(0.01, a.target.hp / a.target.maxHp);
+              if (a.target.hp <= 0) {
+                SFX.kill();
+                triggerMonsterDeath(a.target);
+                monsters = monsters.filter(x => x !== a.target);
+                updateHUD();
+              } else {
+                SFX.hit();
+              }
+            }
+            activeArrows.splice(i, 1);
+          }
+        }
+
+        for (let i = smokePuffs.length - 1; i >= 0; i--) {
+          const s = smokePuffs[i]; s.age += dt;
+          s.mesh.position.y += dt * 0.8;
+          s.mesh.scale.addScalar(dt * 1.4);
+          s.mesh.material.opacity = Math.max(0, (1 - s.age / s.maxAge) * 0.65);
+          if (s.age >= s.maxAge) { scene.remove(s.mesh); smokePuffs.splice(i, 1); }
+        }
+
+        if (spawned >= totalSpawn && monsters.length === 0) {
+          if (level >= 30) showEnd(true, false); else showEnd(false, true);
+        }
+      }
+
+      if (castleCollapsed) {
+        const angle = castleCollapseTimer * 0.35;
+        const desired = new THREE.Vector3(-22 + Math.cos(angle) * 20, 11.5, Math.sin(angle) * 18);
+        camera.position.lerp(desired, 0.08);
+        camCurrentLook.lerp(new THREE.Vector3(-22.5, 3.2, 0), 0.1);
+        camera.lookAt(camCurrentLook);
+      } else if (droneMode) {
+        const desired = new THREE.Vector3(12, droneRadius, droneRadius * 0.3);
+        camera.position.lerp(desired, 0.08);
+        camCurrentLook.lerp(new THREE.Vector3(10, 0, 0), 0.08);
+        camera.lookAt(camCurrentLook);
+      } else if (autoChaseCam && trackingArrow) {
+        const ap = trackingArrow.mesh.position;
+        camera.position.lerp(new THREE.Vector3(ap.x - 4.2, ap.y + 1.7, ap.z + 3.2), 0.14);
+        camCurrentLook.lerp(new THREE.Vector3(ap.x + 5.5, ap.y - 0.1, ap.z), 0.16);
+        camera.lookAt(camCurrentLook);
+      } else {
+        const desired = orbitTarget.clone().add(new THREE.Vector3().setFromSpherical(sph));
+        camera.position.lerp(desired, 0.1);
+        camCurrentLook.lerp(orbitTarget, 0.1);
+        camera.lookAt(camCurrentLook);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    document.getElementById('g5-console-back-btn').addEventListener('click', () => {
+      if (typeof playClick === 'function') playClick();
+      returnToConsoleHome();
+    });
+
+    const hudPanel = document.getElementById('left-hud-panel');
+    const hudDotCore = document.getElementById('hud-dot-core');
+    document.getElementById('btn-hud-dot').addEventListener('click', () => {
+      const isOpen = hudPanel.classList.contains('hud-open');
+      hudPanel.classList.toggle('hud-open', !isOpen);
+      hudPanel.classList.toggle('hud-collapsed', isOpen);
+      hudDotCore.classList.toggle('bg-amber-300', isOpen);
+      hudDotCore.classList.toggle('bg-emerald-400', !isOpen);
+    });
+
+    document.getElementById('btn-fire').addEventListener('click', fireFromAim);
+    document.getElementById('btn-start').addEventListener('click', () => { ensureAudio(); startLevel(maxUnlockedLevel); });
+    document.getElementById('btn-view-levels').addEventListener('click', () => { ensureAudio(); openLevelsModal(); });
+    document.getElementById('btn-levels-hud').addEventListener('click', () => { ensureAudio(); openLevelsModal(); });
+    document.getElementById('btn-close-levels').addEventListener('click', closeLevelsModal);
+    document.getElementById('end-levels-btn').addEventListener('click', () => {
+      document.getElementById('end-overlay').classList.add('hidden');
+      openLevelsModal();
+    });
+    document.getElementById('btn-zoom-in').addEventListener('click', () => zoomCamera(0.82));
+    document.getElementById('btn-zoom-out').addEventListener('click', () => zoomCamera(1.22));
+
+    document.getElementById('btn-mute').addEventListener('click', () => {
+      muted = !muted;
+      soundEnabled = !muted;
+      const sIcon = document.getElementById('soundIcon');
+      if (sIcon) sIcon.textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('mute-icon').textContent = muted ? '🔇' : '🔊';
+      document.getElementById('mute-label').textContent = muted ? 'Muted' : 'Sound';
+    });
+    document.getElementById('btn-drone').addEventListener('click', () => {
+      droneMode = !droneMode;
+      document.getElementById('btn-drone').classList.toggle('text-amber-300', droneMode);
+      toast(droneMode ? '🛸 Drone Shot ON (Use + / − or Pinch)' : '🛸 Drone Shot OFF');
+    });
+    document.getElementById('btn-cam').addEventListener('click', () => {
+      droneMode = false; autoChaseCam = !autoChaseCam;
+      document.getElementById('cam-label').textContent = autoChaseCam ? 'Chase' : 'Free';
+    });
+
+    document.getElementById('saved-info').textContent = maxUnlockedLevel > 1
+      ? `Saved Progress: Level ${maxUnlockedLevel}/30 (${completedLevels.size} completed)`
+      : 'Start your 30-level adventure!';
+
+    init3D();
+    animate();
+  </script>
+</body>
+</html>
