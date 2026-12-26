@@ -1037,7 +1037,7 @@
         <div id="videos-list-container"></div>
       </div>
 
-      <!-- 2. QUIZZES, PAPERS & ACADEMY AI (REPLACED GEMINI TAB) -->
+      <!-- 2. QUIZZES, PAPERS & ACADEMY AI -->
       <div id="view-quizzes" class="view-section">
         <div class="sub-tab-bar">
           <div id="subtab-btn-single" class="sub-tab-btn active" onclick="switchQuizSubTab('single')">Single Quiz</div>
@@ -1094,7 +1094,7 @@
         <div id="quiz-subview-gemini" style="display: none;">
           <div class="card" style="min-height: 300px;">
             <div style="font-weight: 800; font-size: 0.92rem; color: var(--text-dark); margin-bottom: 8px;">
-              <i class="fa-solid fa-robot" style="color:#15803d;"></i> Ranjan Sir Academy AI (Created by Ankesh)
+              <i class="fa-solid fa-robot" style="color:#15803d;"></i> Ranjan Sir Academy AI
             </div>
             <div id="academy-ai-history" class="ai-chat-history-box"></div>
             <div style="display:flex; gap:8px; align-items:center;">
@@ -1371,22 +1371,21 @@ For Text-Input:
     const GROQ_API_KEY = ""; // सुरक्षित उपयोग के लिए अपनी Groq key यहाँ भरें (पब्लिक में न डालें)
     const GROQ_MODEL = "llama-3.3-70b-versatile";
     const ASSISTANT_SYSTEM_PROMPT = `
-You are the voice & chat assistant for Ranjan Sir Academy Admin App.
+You are the assistant for Ranjan Sir Academy Admin App.
 Creator: Ankesh.
-Role: Help the admin (Ranjan Sir) in Ranjan Sir Academy Admin App, explain what you can do clearly, and follow app commands/workflows as added across phases (wake word "Hey Assistant" / "हे असिस्टेंट", shutdown phrases like "बंद हो जाओ", "क्लोज हो जाओ", "ओके बाय", live transcript display, chat & paper controls, and confirmation prompts).
-Keep answers clear, concise, and helpful in Hindi/Hinglish as requested by the user.
+Only mention who created you or which app you belong to when asked (for example, if asked who made you or what app this is).
+When waking up, keep greetings minimal ("Hello" or "Hi").
+Never process the assistant's own spoken audio as user input.
 `.trim();
 
     let isAssistantAwake = false;
     let isAssistantMicActive = false;
+    let isMicManuallyMuted = false;
+    let isAssistantSpeaking = false;
+    let speechCooldownUntil = 0;
     let isDotMenuExpanded = false;
     let speechRecInstance = null;
-    let academyAiMessages = [
-      {
-        role: 'bot',
-        text: 'नमस्ते! मैं Ranjan Sir Academy Admin App का असिस्टेंट हूँ। मुझे Ankesh ने बनाया है। "हे असिस्टेंट" बोलकर या AI बटन दबाकर वेक करें।'
-      }
-    ];
+    let academyAiMessages = [];
 
     const SPECTRUM_7_COLORS = [
       "#ef4444", // Red (lowest)
@@ -1439,47 +1438,86 @@ Keep answers clear, concise, and helpful in Hindi/Hinglish as requested by the u
       isAdmin: true
     };
 
-    /* Phase 1: Wake word, shutdown, glowing dot, transcript box & Groq chat */
+    /* Phase 1: Wake word, shutdown, glowing dot, transcript box & echo-safe speech */
     function pulseAssistantDotGlow() {
       const dot = document.getElementById('assistant-floating-dot');
       if (!dot) return;
       dot.classList.add('voice-glow');
-      setTimeout(() => dot.classList.remove('voice-glow'), 260);
+      setTimeout(() => dot.classList.remove('voice-glow'), 240);
+    }
+
+    function stopSpeechRecognitionHard() {
+      if (!speechRecInstance) return;
+      try {
+        speechRecInstance.onend = null;
+        speechRecInstance.abort();
+      } catch (e) {}
+      speechRecInstance = null;
     }
 
     function speakAssistantReply(text) {
       if (!text) return;
       pulseAssistantDotGlow();
+
+      // Pause recognition while assistant speaks so it never hears itself
+      const wasMicEnabled = isAssistantMicActive && !isMicManuallyMuted;
+      isAssistantSpeaking = true;
+      speechCooldownUntil = Date.now() + 1200;
+      stopSpeechRecognitionHard();
+
+      const resumeIfAllowed = () => {
+        isAssistantSpeaking = false;
+        speechCooldownUntil = Date.now() + 700;
+        if (isAssistantAwake && wasMicEnabled && !isMicManuallyMuted) {
+          setTimeout(() => {
+            if (isAssistantAwake && isAssistantMicActive && !isMicManuallyMuted && !isAssistantSpeaking) {
+              startSpeechRecognitionEngine();
+            }
+          }, 550);
+        }
+      };
+
       try {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = 'hi-IN';
+          utter.lang = 'en-US';
           utter.onstart = () => pulseAssistantDotGlow();
+          utter.onend = resumeIfAllowed;
+          utter.onerror = resumeIfAllowed;
           window.speechSynthesis.speak(utter);
+        } else {
+          resumeIfAllowed();
         }
-      } catch (e) {}
+      } catch (e) {
+        resumeIfAllowed();
+      }
     }
 
     function wakeAssistantManual() {
       isAssistantAwake = true;
+      isMicManuallyMuted = false;
       isAssistantMicActive = true;
+      syncMicIconUi();
       document.getElementById('assistant-floating-wrapper').style.display = 'flex';
       pulseAssistantDotGlow();
-      startSpeechRecognitionEngine();
-      const greet = 'मैं Ranjan Sir Academy Admin App का असिस्टेंट हूँ। मुझे Ankesh ने बनाया है। बताइए क्या करना है?';
+      const greet = Math.random() < 0.5 ? 'Hello' : 'Hi';
       appendAcademyAiMessage('bot', greet);
       speakAssistantReply(greet);
-      showToast('Assistant Awake');
+      showToast(greet);
     }
 
     function shutdownAssistant() {
-      const byeText = 'ठीक है, बंद हो रहा हूँ।';
-      appendAcademyAiMessage('bot', byeText);
-      speakAssistantReply(byeText);
       isAssistantAwake = false;
       isAssistantMicActive = false;
+      isMicManuallyMuted = true;
+      isAssistantSpeaking = false;
       isDotMenuExpanded = false;
+      stopSpeechRecognitionHard();
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+      syncMicIconUi();
       document.getElementById('assistant-sub-actions').classList.remove('expanded');
       document.getElementById('assistant-floating-wrapper').style.display = 'none';
       document.getElementById('assistant-transcript-box').style.display = 'none';
@@ -1492,17 +1530,32 @@ Keep answers clear, concise, and helpful in Hindi/Hinglish as requested by the u
       document.getElementById('assistant-sub-actions').classList.toggle('expanded', isDotMenuExpanded);
     }
 
-    function toggleAssistantMic() {
-      isAssistantMicActive = !isAssistantMicActive;
-      pulseAssistantDotGlow();
+    function syncMicIconUi() {
       const icon = document.getElementById('assistant-mic-icon');
-      if (isAssistantMicActive) {
+      if (!icon) return;
+      if (isAssistantMicActive && !isMicManuallyMuted) {
         icon.className = 'fa-solid fa-microphone';
-        startSpeechRecognitionEngine();
-        showToast('Mic On');
       } else {
         icon.className = 'fa-solid fa-microphone-slash';
+      }
+    }
+
+    function toggleAssistantMic() {
+      pulseAssistantDotGlow();
+      if (isAssistantMicActive && !isMicManuallyMuted) {
+        // Turn Mic OFF completely
+        isAssistantMicActive = false;
+        isMicManuallyMuted = true;
+        stopSpeechRecognitionHard();
+        syncMicIconUi();
         showToast('Mic Off');
+      } else {
+        // Turn Mic ON
+        isMicManuallyMuted = false;
+        isAssistantMicActive = true;
+        syncMicIconUi();
+        startSpeechRecognitionEngine();
+        showToast('Mic On');
       }
     }
 
@@ -1518,6 +1571,7 @@ Keep answers clear, concise, and helpful in Hindi/Hinglish as requested by the u
     }
 
     function handleSpokenPhrase(spoken) {
+      if (isAssistantSpeaking || Date.now() < speechCooldownUntil) return;
       const clean = (spoken || '').trim();
       if (!clean) return;
       const lower = clean.toLowerCase();
@@ -1551,7 +1605,7 @@ Keep answers clear, concise, and helpful in Hindi/Hinglish as requested by the u
         return;
       }
 
-      if (!isAssistantAwake) return;
+      if (!isAssistantAwake || !isAssistantMicActive || isMicManuallyMuted) return;
 
       // Show live transcript on command
       if (
@@ -1561,7 +1615,7 @@ Keep answers clear, concise, and helpful in Hindi/Hinglish as requested by the u
         lower.includes('show transcript')
       ) {
         openAssistantTranscriptBox(clean);
-        speakAssistantReply('लाइव ट्रांसक्रिप्ट स्क्रीन पर दिखा दिया है।');
+        speakAssistantReply('Shown');
         return;
       }
 
@@ -1572,60 +1626,72 @@ Keep answers clear, concise, and helpful in Hindi/Hinglish as requested by the u
         lower.includes('hide transcript')
       ) {
         closeAssistantTranscriptBox();
-        speakAssistantReply('ट्रांसक्रिप्ट बॉक्स बंद कर दिया है।');
+        speakAssistantReply('Closed');
         return;
       }
 
-      // Send spoken prompt to Academy AI (Groq or personality fallback)
+      // Send spoken prompt to Academy AI
       switchTab('quizzes');
       switchQuizSubTab('gemini');
       sendAcademyAiPrompt(clean);
     }
 
     function startSpeechRecognitionEngine() {
+      if (!isAssistantMicActive || isMicManuallyMuted || isAssistantSpeaking) return;
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return;
-      try {
-        if (!speechRecInstance) {
-          speechRecInstance = new SR();
-          speechRecInstance.lang = 'hi-IN';
-          speechRecInstance.continuous = true;
-          speechRecInstance.interimResults = true;
 
-          speechRecInstance.onresult = (event) => {
-            let finalChunk = '';
-            let interimChunk = '';
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-              const t = event.results[i][0].transcript;
-              if (event.results[i].isFinal) finalChunk += t + ' ';
-              else interimChunk += t + ' ';
-            }
-            pulseAssistantDotGlow();
-            const liveText = (finalChunk + interimChunk).trim();
-            if (document.getElementById('assistant-transcript-box').style.display === 'block' && liveText) {
-              document.getElementById('assistant-transcript-text').innerText = liveText;
-            }
-            if (finalChunk.trim()) {
-              handleSpokenPhrase(finalChunk.trim());
-            }
-          };
-
-          speechRecInstance.onend = () => {
-            if (isAssistantMicActive) {
-              try { speechRecInstance.start(); } catch (e) {}
-            }
-          };
-        }
-        speechRecInstance.start();
-      } catch (e) {}
-    }
-
-    // Auto-start wake listener on first user tap if browser allows
-    document.addEventListener('pointerdown', () => {
-      if (!speechRecInstance) {
-        startSpeechRecognitionEngine();
+      if (speechRecInstance) {
+        try { speechRecInstance.start(); } catch (e) {}
+        return;
       }
-    }, { once: true });
+
+      try {
+        const rec = new SR();
+        rec.lang = 'hi-IN';
+        rec.continuous = false;
+        rec.interimResults = true;
+
+        rec.onresult = (event) => {
+          if (isAssistantSpeaking || Date.now() < speechCooldownUntil) return;
+          let finalChunk = '';
+          let interimChunk = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const t = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalChunk += t + ' ';
+            else interimChunk += t + ' ';
+          }
+          pulseAssistantDotGlow();
+          const liveText = (finalChunk + interimChunk).trim();
+          if (document.getElementById('assistant-transcript-box').style.display === 'block' && liveText) {
+            document.getElementById('assistant-transcript-text').innerText = liveText;
+          }
+          if (finalChunk.trim()) {
+            handleSpokenPhrase(finalChunk.trim());
+          }
+        };
+
+        rec.onend = () => {
+          speechRecInstance = null;
+          if (isAssistantAwake && isAssistantMicActive && !isMicManuallyMuted && !isAssistantSpeaking) {
+            setTimeout(() => {
+              if (isAssistantAwake && isAssistantMicActive && !isMicManuallyMuted && !isAssistantSpeaking) {
+                startSpeechRecognitionEngine();
+              }
+            }, 350);
+          }
+        };
+
+        rec.onerror = () => {
+          speechRecInstance = null;
+        };
+
+        speechRecInstance = rec;
+        rec.start();
+      } catch (e) {
+        speechRecInstance = null;
+      }
+    }
 
     function renderAcademyAiHistory() {
       const box = document.getElementById('academy-ai-history');
@@ -1654,11 +1720,11 @@ Keep answers clear, concise, and helpful in Hindi/Hinglish as requested by the u
 
       if (!GROQ_API_KEY) {
         const lower = userText.toLowerCase();
-        let reply = 'मैं Ranjan Sir Academy Admin App का असिस्टेंट हूँ, जिसे Ankesh ने बनाया है। Groq API key जुड़ने पर मैं पूरा AI उत्तर दूँगा (चरण 1 सक्रिय है)।';
+        let reply = 'जी, बताइए।';
         if (lower.includes('किसने बनाया') || lower.includes('who made') || lower.includes('बनाया है')) {
-          reply = 'मुझे Ankesh ने बनाया है, और मैं Ranjan Sir Academy Admin App के लिए काम करता हूँ।';
-        } else if (lower.includes('क्या कर सकते') || lower.includes('capabilities') || lower.includes('काम')) {
-          reply = 'मैं Ranjan Sir Academy Admin App में आपकी मदद करता हूँ—वेक वर्ड, लाइव ट्रांसक्रिप्ट, और अगले चरणों में चैट व पेपर सेट जैसे कार्यों में सहायता करूँगा।';
+          reply = 'मुझे Ankesh ने बनाया है।';
+        } else if (lower.includes('किसका') || lower.includes('किस ऐप') || lower.includes('which app')) {
+          reply = 'यह Ranjan Sir Academy Admin App के लिए है।';
         }
         appendAcademyAiMessage('bot', reply);
         speakAssistantReply(reply);
