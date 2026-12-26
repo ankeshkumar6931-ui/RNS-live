@@ -57,6 +57,19 @@
       background: var(--bg-gradient);
     }
 
+    /* When assistant is awake, block everything except floating assistant controls */
+    body.assistant-awake-lock .app-container {
+      pointer-events: none;
+      filter: brightness(0.95);
+    }
+    body.assistant-awake-lock #assistant-floating-wrapper,
+    body.assistant-awake-lock #assistant-floating-wrapper *,
+    body.assistant-awake-lock #assistant-transcript-box,
+    body.assistant-awake-lock #assistant-transcript-box *,
+    body.assistant-awake-lock #custom-toast {
+      pointer-events: auto;
+    }
+
     #global-progress-bar {
       position: absolute;
       top: 0;
@@ -85,7 +98,6 @@
       100% { background-position: -200% 0; }
     }
 
-    /* Smoke collapse animation */
     @keyframes smokeCollapse {
       0% {
         opacity: 1;
@@ -108,7 +120,6 @@
       pointer-events: none;
     }
 
-    /* Red border + horizontal shake */
     @keyframes redAlertShake {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-7px); }
@@ -168,7 +179,7 @@
     #custom-toast.show { top: 20px; }
     #custom-toast i { color: #2e6618; font-size: 1.1rem; }
 
-    /* Phase 1: Floating Assistant Dot & Controls */
+    /* Floating Assistant Dot & Controls */
     #assistant-floating-wrapper {
       position: fixed;
       right: 18px;
@@ -205,8 +216,8 @@
       box-shadow: 0 8px 16px rgba(15, 35, 25, 0.22);
     }
     #assistant-floating-dot {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #fef08a, #eab308);
       border: 2px solid #ffffff;
@@ -215,11 +226,11 @@
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     #assistant-floating-dot.voice-glow {
-      transform: scale(1.25);
-      box-shadow: 0 0 18px 6px rgba(250, 204, 21, 0.88);
+      transform: scale(1.28);
+      box-shadow: 0 0 20px 7px rgba(250, 204, 21, 0.92);
     }
 
-    /* Phase 1: Live Transcript Box */
+    /* Live Transcript Box */
     #assistant-transcript-box {
       position: fixed;
       left: 50%;
@@ -248,7 +259,7 @@
       -webkit-user-select: text;
     }
 
-    /* Phase 1: Gemini sub-tab custom AI chat */
+    /* Academy AI chat history */
     .ai-chat-history-box {
       max-height: 220px;
       overflow-y: auto;
@@ -411,7 +422,6 @@
     .tag-r2 { background: #64748b; }
     .tag-r3 { background: #b45309; }
 
-    /* Birthday pop celebration particles */
     .pop-burst-layer {
       position: absolute;
       inset: 0;
@@ -747,7 +757,6 @@
       flex-shrink: 0;
     }
 
-    /* Side action bar when chat messages are selected */
     #chat-side-action-bar {
       position: fixed;
       right: 12px;
@@ -784,7 +793,6 @@
       cursor: pointer;
     }
 
-    /* Graph + straight connecting line + smoke card */
     .graph-section-wrapper {
       position: relative;
     }
@@ -897,7 +905,6 @@
       border-color: rgba(255, 255, 255, 0.95);
     }
 
-    /* Paper slide panel */
     .paper-panel-viewport {
       position: relative;
       overflow: hidden;
@@ -916,7 +923,6 @@
       flex-shrink: 0;
     }
 
-    /* Circular progress ring for inline text grading */
     .inline-ring-wrap {
       position: relative;
       width: 34px;
@@ -943,7 +949,7 @@
     <span id="toast-message">Action Completed!</span>
   </div>
 
-  <!-- Phase 1: Live Transcript Box -->
+  <!-- Live Transcript Box -->
   <div id="assistant-transcript-box">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
       <span style="font-size:0.74rem; font-weight:800; color:var(--text-dark);">
@@ -954,7 +960,7 @@
     <div id="assistant-transcript-text">बोलना शुरू करें...</div>
   </div>
 
-  <!-- Phase 1: Floating Yellow Dot + Cut & Mic Controls -->
+  <!-- Floating Yellow Dot + Cut & Mic Controls -->
   <div id="assistant-floating-wrapper">
     <div id="assistant-sub-actions">
       <button type="button" class="assistant-mini-btn" onclick="shutdownAssistant()" title="Close Assistant">×</button>
@@ -1367,34 +1373,29 @@ For Text-Input:
     const CLOUDINARY_CLOUD_NAME = "vijvpsmy";
     const CLOUDINARY_UPLOAD_PRESET = "MrAnkesh";
 
-    // Phase 1: Groq API configuration & Academy Assistant personality
-    const GROQ_API_KEY = ""; // सुरक्षित उपयोग के लिए अपनी Groq key यहाँ भरें (पब्लिक में न डालें)
+    // Groq API config & Assistant personality
+    const GROQ_API_KEY = ""; // यहाँ अपनी Groq API key डालें
     const GROQ_MODEL = "llama-3.3-70b-versatile";
     const ASSISTANT_SYSTEM_PROMPT = `
-You are the assistant for Ranjan Sir Academy Admin App.
-Creator: Ankesh.
-Only mention who created you or which app you belong to when asked (for example, if asked who made you or what app this is).
-When waking up, keep greetings minimal ("Hello" or "Hi").
-Never process the assistant's own spoken audio as user input.
+You are the voice assistant for Ranjan Sir Academy Admin App.
+Rule 1: Whenever you wake up or hear "hey assistant" / "हे असिस्टेंट", reply only with "Hello".
+Rule 2: Creator is Ankesh and this app is Ranjan Sir Academy Admin App. Mention who created you or which app this is ONLY when asked.
+Rule 3: Keep spoken answers clear, natural, and concise.
 `.trim();
 
     let isAssistantAwake = false;
-    let isAssistantMicActive = false;
+    let isBackgroundWakeListening = true;
     let isMicManuallyMuted = false;
     let isAssistantSpeaking = false;
     let speechCooldownUntil = 0;
     let isDotMenuExpanded = false;
     let speechRecInstance = null;
+    let echoStreamRef = null;
     let academyAiMessages = [];
+    let lastSpokenEchoPhrase = "";
 
     const SPECTRUM_7_COLORS = [
-      "#ef4444", // Red (lowest)
-      "#f97316", // Orange
-      "#eab308", // Yellow
-      "#22c55e", // Green
-      "#06b6d4", // Cyan
-      "#3b82f6", // Blue
-      "#8b5cf6"  // Violet (highest)
+      "#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#8b5cf6"
     ];
 
     let homePosts = [];
@@ -1438,7 +1439,26 @@ Never process the assistant's own spoken audio as user input.
       isAdmin: true
     };
 
-    /* Phase 1: Wake word, shutdown, glowing dot, transcript box & echo-safe speech */
+    /* Echo Cancellation Audio Track + Wake Word + Navigation Commands */
+    async function enableEchoCancelledMicStream() {
+      if (echoStreamRef) return;
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          echoStreamRef = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    function applyAssistantLockUi(locked) {
+      document.body.classList.toggle('assistant-awake-lock', Boolean(locked));
+    }
+
     function pulseAssistantDotGlow() {
       const dot = document.getElementById('assistant-floating-dot');
       if (!dot) return;
@@ -1455,25 +1475,36 @@ Never process the assistant's own spoken audio as user input.
       speechRecInstance = null;
     }
 
+    function pickSmoothVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      return (
+        voices.find(v => /hi(-|_)?IN/i.test(v.lang) && /natural|google|hindi/i.test(v.name)) ||
+        voices.find(v => /hi(-|_)?IN/i.test(v.lang)) ||
+        voices.find(v => /en(-|_)?(IN|US|GB)/i.test(v.lang)) ||
+        voices[0]
+      );
+    }
+
     function speakAssistantReply(text) {
       if (!text) return;
       pulseAssistantDotGlow();
+      lastSpokenEchoPhrase = text.trim().toLowerCase();
 
-      // Pause recognition while assistant speaks so it never hears itself
-      const wasMicEnabled = isAssistantMicActive && !isMicManuallyMuted;
       isAssistantSpeaking = true;
-      speechCooldownUntil = Date.now() + 1200;
+      speechCooldownUntil = Date.now() + 1400;
       stopSpeechRecognitionHard();
 
-      const resumeIfAllowed = () => {
+      const finishSpeaking = () => {
         isAssistantSpeaking = false;
-        speechCooldownUntil = Date.now() + 700;
-        if (isAssistantAwake && wasMicEnabled && !isMicManuallyMuted) {
+        speechCooldownUntil = Date.now() + 850;
+        if ((isAssistantAwake || isBackgroundWakeListening) && !isMicManuallyMuted) {
           setTimeout(() => {
-            if (isAssistantAwake && isAssistantMicActive && !isMicManuallyMuted && !isAssistantSpeaking) {
+            if (!isAssistantSpeaking && !isMicManuallyMuted && (isAssistantAwake || isBackgroundWakeListening)) {
               startSpeechRecognitionEngine();
             }
-          }, 550);
+          }, 600);
         }
       };
 
@@ -1481,27 +1512,33 @@ Never process the assistant's own spoken audio as user input.
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = 'en-US';
+          const chosenVoice = pickSmoothVoice();
+          if (chosenVoice) utter.voice = chosenVoice;
+          utter.lang = chosenVoice ? chosenVoice.lang : 'hi-IN';
+          utter.pitch = 1.0;
+          utter.rate = 0.96;
           utter.onstart = () => pulseAssistantDotGlow();
-          utter.onend = resumeIfAllowed;
-          utter.onerror = resumeIfAllowed;
+          utter.onend = finishSpeaking;
+          utter.onerror = finishSpeaking;
           window.speechSynthesis.speak(utter);
         } else {
-          resumeIfAllowed();
+          finishSpeaking();
         }
       } catch (e) {
-        resumeIfAllowed();
+        finishSpeaking();
       }
     }
 
     function wakeAssistantManual() {
+      enableEchoCancelledMicStream();
       isAssistantAwake = true;
+      isBackgroundWakeListening = true;
       isMicManuallyMuted = false;
-      isAssistantMicActive = true;
+      applyAssistantLockUi(true);
       syncMicIconUi();
       document.getElementById('assistant-floating-wrapper').style.display = 'flex';
       pulseAssistantDotGlow();
-      const greet = Math.random() < 0.5 ? 'Hello' : 'Hi';
+      const greet = 'Hello';
       appendAcademyAiMessage('bot', greet);
       speakAssistantReply(greet);
       showToast(greet);
@@ -1509,15 +1546,8 @@ Never process the assistant's own spoken audio as user input.
 
     function shutdownAssistant() {
       isAssistantAwake = false;
-      isAssistantMicActive = false;
-      isMicManuallyMuted = true;
-      isAssistantSpeaking = false;
       isDotMenuExpanded = false;
-      stopSpeechRecognitionHard();
-      try {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      } catch (e) {}
-      syncMicIconUi();
+      applyAssistantLockUi(false);
       document.getElementById('assistant-sub-actions').classList.remove('expanded');
       document.getElementById('assistant-floating-wrapper').style.display = 'none';
       document.getElementById('assistant-transcript-box').style.display = 'none';
@@ -1533,7 +1563,7 @@ Never process the assistant's own spoken audio as user input.
     function syncMicIconUi() {
       const icon = document.getElementById('assistant-mic-icon');
       if (!icon) return;
-      if (isAssistantMicActive && !isMicManuallyMuted) {
+      if (!isMicManuallyMuted) {
         icon.className = 'fa-solid fa-microphone';
       } else {
         icon.className = 'fa-solid fa-microphone-slash';
@@ -1542,17 +1572,14 @@ Never process the assistant's own spoken audio as user input.
 
     function toggleAssistantMic() {
       pulseAssistantDotGlow();
-      if (isAssistantMicActive && !isMicManuallyMuted) {
-        // Turn Mic OFF completely
-        isAssistantMicActive = false;
+      if (!isMicManuallyMuted) {
         isMicManuallyMuted = true;
         stopSpeechRecognitionHard();
         syncMicIconUi();
         showToast('Mic Off');
       } else {
-        // Turn Mic ON
         isMicManuallyMuted = false;
-        isAssistantMicActive = true;
+        enableEchoCancelledMicStream();
         syncMicIconUi();
         startSpeechRecognitionEngine();
         showToast('Mic On');
@@ -1570,16 +1597,63 @@ Never process the assistant's own spoken audio as user input.
       document.getElementById('assistant-transcript-box').style.display = 'none';
     }
 
+    function handleVoiceNavigationCommand(lower) {
+      // Unlock UI first if executing a navigation command
+      const goTab = (tabName, subTab = null) => {
+        isAssistantAwake = false;
+        applyAssistantLockUi(false);
+        document.getElementById('assistant-floating-wrapper').style.display = 'none';
+        switchTab(tabName);
+        if (subTab) switchQuizSubTab(subTab);
+      };
+
+      if (lower.includes('चैट') || lower.includes('chat')) {
+        goTab('chat');
+        speakAssistantReply('Chat opened');
+        return true;
+      }
+      if (lower.includes('पेपर') || lower.includes('paper')) {
+        goTab('quizzes', 'papers');
+        speakAssistantReply('Papers opened');
+        return true;
+      }
+      if (lower.includes('क्विज़') || lower.includes('क्विज') || lower.includes('quiz')) {
+        goTab('quizzes', 'single');
+        speakAssistantReply('Quizzes opened');
+        return true;
+      }
+      if (lower.includes('पोल') || lower.includes('poll')) {
+        goTab('polls');
+        speakAssistantReply('Polls opened');
+        return true;
+      }
+      if (lower.includes('लाइव') || lower.includes('live')) {
+        goTab('live');
+        speakAssistantReply('Live opened');
+        return true;
+      }
+      if (lower.includes('वीडियो') || lower.includes('video') || lower.includes('होम') || lower.includes('home')) {
+        goTab('videos');
+        speakAssistantReply('Videos opened');
+        return true;
+      }
+      return false;
+    }
+
     function handleSpokenPhrase(spoken) {
-      if (isAssistantSpeaking || Date.now() < speechCooldownUntil) return;
+      if (isAssistantSpeaking || Date.now() < speechCooldownUntil || isMicManuallyMuted) return;
       const clean = (spoken || '').trim();
       if (!clean) return;
       const lower = clean.toLowerCase();
 
+      // Ignore self-echo if phrase matches what assistant just spoke
+      if (lastSpokenEchoPhrase && (lower === lastSpokenEchoPhrase || lastSpokenEchoPhrase.includes(lower))) {
+        return;
+      }
+
       pulseAssistantDotGlow();
 
-      const transcriptBoxVisible = document.getElementById('assistant-transcript-box').style.display === 'block';
-      if (transcriptBoxVisible) {
+      if (document.getElementById('assistant-transcript-box').style.display === 'block') {
         document.getElementById('assistant-transcript-text').innerText = clean;
       }
 
@@ -1595,49 +1669,43 @@ Never process the assistant's own spoken audio as user input.
         return;
       }
 
-      // Wake word
+      // Wake word works from background at any time
       if (
         lower.includes('हे असिस्टेंट') ||
         lower.includes('hey assistant') ||
-        lower.includes('हे अस्सिटेंट')
+        lower.includes('हे अस्सिटेंट') ||
+        lower.includes('हेलो असिस्टेंट') ||
+        lower.includes('hello assistant')
       ) {
         wakeAssistantManual();
         return;
       }
 
-      if (!isAssistantAwake || !isAssistantMicActive || isMicManuallyMuted) return;
+      if (!isAssistantAwake) return;
 
-      // Show live transcript on command
-      if (
-        lower.includes('टेक्स्ट में लिख करके दिखाओ') ||
-        lower.includes('टेक्स्ट में दिखाओ') ||
-        lower.includes('ट्रांसक्रिप्ट दिखाओ') ||
-        lower.includes('show transcript')
-      ) {
+      // Transcript visibility commands
+      if (lower.includes('टेक्स्ट में लिख करके दिखाओ') || lower.includes('टेक्स्ट में दिखाओ') || lower.includes('ट्रांसक्रिप्ट दिखाओ')) {
         openAssistantTranscriptBox(clean);
         speakAssistantReply('Shown');
         return;
       }
-
-      // Hide live transcript on command
-      if (
-        lower.includes('ट्रांसक्रिप्ट बंद') ||
-        lower.includes('टेक्स्ट बंद करो') ||
-        lower.includes('hide transcript')
-      ) {
+      if (lower.includes('ट्रांसक्रिप्ट बंद') || lower.includes('टेक्स्ट बंद करो')) {
         closeAssistantTranscriptBox();
         speakAssistantReply('Closed');
         return;
       }
 
-      // Send spoken prompt to Academy AI
-      switchTab('quizzes');
-      switchQuizSubTab('gemini');
+      // Navigation commands (Videos / Quiz / Paper / Poll / Live / Chat)
+      if (handleVoiceNavigationCommand(lower)) {
+        return;
+      }
+
+      // Send prompt without auto-switching tab
       sendAcademyAiPrompt(clean);
     }
 
     function startSpeechRecognitionEngine() {
-      if (!isAssistantMicActive || isMicManuallyMuted || isAssistantSpeaking) return;
+      if (isMicManuallyMuted || isAssistantSpeaking) return;
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return;
 
@@ -1653,7 +1721,7 @@ Never process the assistant's own spoken audio as user input.
         rec.interimResults = true;
 
         rec.onresult = (event) => {
-          if (isAssistantSpeaking || Date.now() < speechCooldownUntil) return;
+          if (isAssistantSpeaking || Date.now() < speechCooldownUntil || isMicManuallyMuted) return;
           let finalChunk = '';
           let interimChunk = '';
           for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -1673,9 +1741,9 @@ Never process the assistant's own spoken audio as user input.
 
         rec.onend = () => {
           speechRecInstance = null;
-          if (isAssistantAwake && isAssistantMicActive && !isMicManuallyMuted && !isAssistantSpeaking) {
+          if (!isMicManuallyMuted && !isAssistantSpeaking && (isAssistantAwake || isBackgroundWakeListening)) {
             setTimeout(() => {
-              if (isAssistantAwake && isAssistantMicActive && !isMicManuallyMuted && !isAssistantSpeaking) {
+              if (!isMicManuallyMuted && !isAssistantSpeaking && (isAssistantAwake || isBackgroundWakeListening)) {
                 startSpeechRecognitionEngine();
               }
             }, 350);
@@ -1692,6 +1760,19 @@ Never process the assistant's own spoken audio as user input.
         speechRecInstance = null;
       }
     }
+
+    // Start background wake listening on first interaction or load
+    document.addEventListener('pointerdown', () => {
+      enableEchoCancelledMicStream();
+      if (!isMicManuallyMuted && !isAssistantSpeaking && !speechRecInstance) {
+        startSpeechRecognitionEngine();
+      }
+    }, { once: true });
+
+    window.addEventListener('load', () => {
+      enableEchoCancelledMicStream();
+      startSpeechRecognitionEngine();
+    });
 
     function renderAcademyAiHistory() {
       const box = document.getElementById('academy-ai-history');
@@ -1720,7 +1801,7 @@ Never process the assistant's own spoken audio as user input.
 
       if (!GROQ_API_KEY) {
         const lower = userText.toLowerCase();
-        let reply = 'जी, बताइए।';
+        let reply = 'Groq API key set नहीं है।';
         if (lower.includes('किसने बनाया') || lower.includes('who made') || lower.includes('बनाया है')) {
           reply = 'मुझे Ankesh ने बनाया है।';
         } else if (lower.includes('किसका') || lower.includes('किस ऐप') || lower.includes('which app')) {
@@ -1793,7 +1874,6 @@ Never process the assistant's own spoken audio as user input.
       if (bar) bar.style.display = show ? 'block' : 'none';
     }
 
-    /* Firebase-backed 0-100% progress runner */
     async function runFirebaseProgressTask(label, asyncFirebaseWork) {
       const modal = document.getElementById('firebase-op-modal');
       const fill = document.getElementById('fb-op-fill');
@@ -1850,7 +1930,6 @@ Never process the assistant's own spoken audio as user input.
       return clean ? clean.charAt(0).toUpperCase() : "?";
     }
 
-    /* Spectrum coloring: lowest -> Red, highest -> Violet, distinct colors even on ties */
     function assignSpectrumColors(items) {
       const n = items.length;
       if (n === 0) return [];
@@ -1885,7 +1964,6 @@ Never process the assistant's own spoken audio as user input.
       return 'https://api.dicebear.com/7.x/micah/svg?seed=' + encodeURIComponent(uid || 'User');
     }
 
-    /* Startup Top 1-2-3 Podium Spotlight */
     function renderStartupPodium() {
       const overlay = document.getElementById('startup-podium-overlay');
       const skel = document.getElementById('startup-podium-skeleton');
@@ -1956,7 +2034,6 @@ Never process the assistant's own spoken audio as user input.
       }, 360);
     }
 
-    /* Straight line + smoke collapse connected voter/leaderboard card */
     function closeConnectedOverlay(withSmoke = true, callback = null) {
       if (!connectedOverlayEl && !connectedLineEl) {
         activeConnectedState = null;
@@ -2125,7 +2202,6 @@ Never process the assistant's own spoken audio as user input.
       }
     });
 
-    /* Top-layer profile modal */
     function openTopLayerProfile(uid) {
       if (!uid) return;
       if (uid === adminUser.id) {
@@ -2164,7 +2240,6 @@ Never process the assistant's own spoken audio as user input.
       document.getElementById('top-layer-profile-modal').style.display = 'none';
     }
 
-    /* Score chain: Quiz + Paper = Base; +/- Adjustment = Final Score */
     function getScoreBreakdown(uid) {
       const u = userProfilesMap[uid] || {};
       let quizScore = 0;
@@ -2187,7 +2262,6 @@ Never process the assistant's own spoken audio as user input.
       return { quizScore, paperScore, baseScore, adjustment, finalScore };
     }
 
-    /* Fetch Firebase data */
     async function fetchData() {
       try {
         const res = await fetch(`${FIREBASE_URL}/.json`);
@@ -2317,7 +2391,6 @@ Never process the assistant's own spoken audio as user input.
       if (chatContainer) chatContainer.scrollTop = chatContainer.scrollHeight;
     }
 
-    /* Cloudinary helper (based on dp.html) */
     function uploadFileToCloudinary(file) {
       return new Promise((resolve, reject) => {
         const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
@@ -2340,7 +2413,7 @@ Never process the assistant's own spoken audio as user input.
       });
     }
 
-    /* 1. Videos (YouTube + Cloudinary thumbnails, preview, delete with 0-100% progress) */
+    /* 1. Videos */
     async function postVideo() {
       const title = document.getElementById('v-title').value.trim();
       const videoId = document.getElementById('v-id').value.trim();
@@ -2574,7 +2647,7 @@ Never process the assistant's own spoken audio as user input.
       });
     }
 
-    /* 3. Polls (7-color spectrum Red->Violet, first letter only, straight line + smoke collapse, 0-100% progress) */
+    /* 3. Polls */
     function addPollOptionInput() {
       const box = document.getElementById('poll-options-dynamic-box');
       const count = box.querySelectorAll('.poll-opt-input-row').length;
@@ -2814,7 +2887,7 @@ Never process the assistant's own spoken audio as user input.
       showToast(checked ? 'SIR Tag Added!' : 'SIR Tag Removed!');
     }
 
-    /* 5. Group Chat (MR HTML style, long-press multi-select + auto-disable on last unselect, confirm + 0-100% progress, + photo) */
+    /* 5. Group Chat */
     function deduplicateChatMessages(arr) {
       const seenIds = new Set();
       const out = [];
@@ -3082,7 +3155,7 @@ Never process the assistant's own spoken audio as user input.
       });
     }
 
-    /* 6. Papers (HTML) + 12-Hr Minute-Hand Clock + Slide Panel + Text Grading Ring + Red Shake + Celebration */
+    /* 6. Papers (HTML) + 12-Hr Clock + Slide Panel + Grading + Celebration */
     let clockAmPm = 'AM';
     let clockMinutesFromNow = 15;
     let isDraggingClock = false;
@@ -3311,7 +3384,6 @@ Never process the assistant's own spoken audio as user input.
       }
     }
 
-    /* Diagram + upload (full photo preview, no circle frame) */
     function openAdminDiagramModal(paperId, qIdx) {
       activeDiagramPaperId = paperId;
       activeDiagramQIdx = qIdx;
@@ -3389,7 +3461,6 @@ Never process the assistant's own spoken audio as user input.
       document.getElementById('diagram-photo-view-modal').style.display = 'none';
     }
 
-    /* Grading logic & validation */
     function isTextResponseApproved(respVal) {
       return Boolean(respVal && typeof respVal === 'object' && (respVal.status === 'CORRECT_TEXT' || respVal.status === 'WRONG_TEXT'));
     }
@@ -3493,7 +3564,6 @@ Never process the assistant's own spoken audio as user input.
       activeGradeUid = null;
     }
 
-    /* Non-blocking inline circular ring progress while syncing to Firebase */
     async function approveTextQuestionWithRing(qIdx) {
       if (!activeGradePaperId || !activeGradeUid) return;
       const paper = papersList.find(p => p.id === activeGradePaperId);
@@ -3763,7 +3833,7 @@ Never process the assistant's own spoken audio as user input.
       });
     }
 
-    /* 7. Rankings & Score Manager (+ / - delta only, score chain, complete profile removal) */
+    /* 7. Rankings & Score Manager */
     function openGlobalRankingsModal() {
       const box = document.getElementById('rankings-list-container');
       const usersArr = Object.keys(userProfilesMap)
