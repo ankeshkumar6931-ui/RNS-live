@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  
+
   <title>Ranjan Sir Academy - Student Portal Pro</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -28,8 +28,8 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
 
-    input, select, textarea { 
-      user-select: text; 
+    input, select, textarea {
+      user-select: text;
       -webkit-user-select: text;
     }
 
@@ -81,7 +81,6 @@
       100% { background-position: -200% 0; }
     }
 
-    /* SKELETON LOADING SHIMMER */
     .skeleton-shimmer {
       background: linear-gradient(90deg, rgba(255,255,255,0.35) 25%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0.35) 75%);
       background-size: 200% 100%;
@@ -114,7 +113,6 @@
       text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.8);
     }
 
-    /* CUSTOM TOAST POPUP - SUPPORTS GREEN AND RED TYPE */
     #custom-toast {
       position: fixed;
       top: -70px;
@@ -150,7 +148,6 @@
     }
     #custom-toast.toast-success i { color: #2e6618 !important; }
 
-    /* IN-APP NOTIFICATION BANNER (SLIDES DOWN & AUTO-HIDES, CLICK TO NAVIGATE) */
     #in-app-notif-banner {
       position: fixed;
       top: -100px;
@@ -209,7 +206,7 @@
 
     .form-group { margin-bottom: 14px; text-align: left; }
     .form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 700; }
-    
+
     .input-field {
       width: 100%;
       background: rgba(255, 255, 255, 0.65);
@@ -224,6 +221,28 @@
       box-shadow: inset 2px 3px 6px rgba(20, 45, 30, 0.1);
     }
     .input-field option { background: #d4e7dc; color: var(--text-dark); font-weight: 600; }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrap .input-field {
+      padding-right: 44px;
+    }
+    .password-eye-btn {
+      position: absolute;
+      right: 12px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
     .btn-submit {
       width: 100%;
@@ -269,7 +288,6 @@
     .badge-silver-overlay { background: #64748b; }
     .badge-bronze-overlay { background: #b45309; }
 
-    /* SIR TAG BADGES */
     .sir-badge-tag {
       display: inline-block;
       font-size: 0.6rem;
@@ -300,7 +318,61 @@
       box-shadow: 0 2px 5px rgba(0,0,0,0.2);
     }
 
-    /* VERTICAL BUILDING GRAPH FOR TEACHER POSTED QUIZZES */
+    /* UNSEEN BLUE DOT & ONLINE/OFFLINE BADGES */
+    .unseen-blue-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px rgba(37, 99, 235, 0.75);
+      flex-shrink: 0;
+    }
+    .status-online-text {
+      color: #2563eb;
+      font-weight: 800;
+      font-size: 0.72rem;
+    }
+    .status-offline-text {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+    .seen-receipt-text {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 3px;
+      padding-right: 4px;
+      text-align: right;
+    }
+
+    /* TOP-3 CELEBRATION POPUP ANIMATION */
+    @keyframes celebrationPopOnce {
+      0% { transform: scale(0.72) translateY(16px); opacity: 0; }
+      65% { transform: scale(1.04) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .celebration-pop-card {
+      animation: celebrationPopOnce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .top3-modal-close-x {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-dark);
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .vertical-graph-container {
       display: flex;
       align-items: flex-end;
@@ -363,7 +435,6 @@
       white-space: nowrap;
     }
 
-    /* QUIZ LOADER ABOVE QUESTION */
     .quiz-sync-loader {
       display: flex;
       align-items: center;
@@ -405,9 +476,10 @@
       flex: 1; background: rgba(255, 255, 255, 0.6); border: 1.5px solid var(--card-border);
       border-radius: 20px; padding: 12px 6px; text-align: center; position: relative; cursor: pointer;
     }
-    .podium-rank-1 { order: 2; transform: scale(1.08); background: rgba(254, 240, 138, 0.8); border-color: #eab308; }
-    .podium-rank-2 { order: 1; background: rgba(226, 232, 240, 0.8); border-color: #94a3b8; }
-    .podium-rank-3 { order: 3; background: rgba(254, 215, 170, 0.8); border-color: #d97706; }
+    /* 1st in center (order 2), 2nd on right (order 3), 3rd on left (order 1) */
+    .podium-rank-1 { order: 2; transform: scale(1.08); background: rgba(254, 240, 138, 0.85); border-color: #eab308; }
+    .podium-rank-2 { order: 3; background: rgba(226, 232, 240, 0.85); border-color: #94a3b8; }
+    .podium-rank-3 { order: 1; background: rgba(254, 215, 170, 0.85); border-color: #d97706; }
     .podium-avatar { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }
     .podium-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 10px; color: #fff; }
     .badge-gold { background: #eab308; color: #000; }
@@ -440,7 +512,7 @@
     .badge-yt { background: rgba(220, 38, 38, 0.85); }
     .badge-cloud { background: rgba(16, 185, 129, 0.85); }
 
-    /* FLOATING CLEAN YOUTUBE PLAYER (FROM hide.html: 150% -> 200% ZOOM) */
+    /* FLOATING PLAYER (YOUTUBE + CLOUDINARY) */
     #floatingPlayer {
       position: fixed;
       top: 70px;
@@ -474,7 +546,7 @@
       align-items: center;
       justify-content: center;
       cursor: grab;
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent);
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), transparent);
       touch-action: none;
     }
     #dragHandle:active {
@@ -485,6 +557,24 @@
       height: 4px;
       background: rgba(255, 255, 255, 0.6);
       border-radius: 10px;
+    }
+    .fp-expand-btn {
+      position: absolute;
+      left: 8px;
+      top: 4px;
+      width: 24px;
+      height: 22px;
+      border-radius: 7px;
+      border: none;
+      background: rgba(16, 185, 129, 0.92);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 12;
     }
     .fp-close-btn {
       position: absolute;
@@ -511,14 +601,19 @@
       transform-origin: center center;
       transition: transform 0.15s ease-out;
     }
-    #floatingPlayer iframe {
+    .video-inner.cloud-mode {
+      transform: none !important;
+    }
+    #floatingPlayer iframe,
+    #floatingPlayer video {
       width: 100%;
       height: 100%;
       border: 0;
       display: block;
+      object-fit: contain;
     }
 
-    /* ADMIN GAME MODE VIEW (DIRECTLY ABOVE NAV BAR) */
+    /* ADMIN GAME MODE VIEW */
     #view-game {
       position: absolute;
       top: 0;
@@ -565,14 +660,14 @@
       color: white; font-weight: 800; font-size: 0.75rem;
     }
 
-    .avatar-grid { 
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 8px; 
+    .avatar-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 8px;
       max-height: 180px; overflow-y: auto; padding: 6px; background: rgba(255,255,255,0.4); border-radius: 16px;
     }
     .avatar-grid::-webkit-scrollbar { width: 4px; }
     .avatar-grid::-webkit-scrollbar-thumb { background: rgba(30, 70, 50, 0.2); border-radius: 10px; }
-    .avatar-option { 
-      width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--card-border); 
+    .avatar-option {
+      width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--card-border);
       cursor: pointer; object-fit: cover; background: rgba(255,255,255,0.7);
       transition: transform 0.18s ease;
     }
@@ -584,19 +679,19 @@
     .chat-message.other-message { align-self: flex-start; }
     .chat-message.admin-message { align-self: flex-start; max-width: 90%; }
     .chat-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--card-border); flex-shrink: 0; cursor: pointer; }
-    
+
     .chat-bubble-wrapper {
       position: relative;
       touch-action: pan-y;
       will-change: transform;
     }
-    .chat-bubble { 
-      padding: 12px 16px; 
-      border-radius: 22px; 
-      font-size: 0.9rem; 
-      word-break: break-word; 
-      border: 1.5px solid var(--card-border); 
-      transition: background 0.3s ease, transform 0.1s ease-out; 
+    .chat-bubble {
+      padding: 12px 16px;
+      border-radius: 22px;
+      font-size: 0.9rem;
+      word-break: break-word;
+      border: 1.5px solid var(--card-border);
+      transition: background 0.3s ease, transform 0.1s ease-out;
     }
     .my-message .chat-bubble { background: rgba(185, 230, 198, 0.85); color: #1f3a2b; border-bottom-right-radius: 4px; }
     .other-message .chat-bubble { background: rgba(255, 255, 255, 0.7); color: var(--text-dark); border-bottom-left-radius: 4px; }
@@ -606,7 +701,7 @@
       border-color: rgba(255, 165, 0, 0.75) !important;
       color: var(--text-dark);
     }
-    
+
     .chat-bubble.blue-flash {
       background: rgba(59, 130, 246, 0.85) !important;
       color: #fff !important;
@@ -624,7 +719,6 @@
       box-shadow: 0 4px 10px rgba(0,0,0,0.1);
     }
 
-    /* LIVE TYPING INDICATOR BAR */
     #typing-indicator-bar {
       display: none;
       width: 100%;
@@ -655,7 +749,6 @@
       40% { transform: translateY(-4px); opacity: 1; }
     }
 
-    /* NEW MESSAGE SCROLL-TO-BOTTOM BUTTON */
     #new-msg-scroll-btn {
       position: absolute;
       bottom: 165px;
@@ -691,27 +784,43 @@
       flex-direction: column;
     }
 
+    /* NORMAL UNZOOMED NAV BAR */
     .nav-bar {
       position: absolute; bottom: 0; left: 0; right: 0; height: 85px; background: rgba(220, 242, 225, 0.55);
       backdrop-filter: blur(20px); border-top: 1.5px solid var(--card-border); display: flex; justify-content: space-around; align-items: center; z-index: 9999; padding: 0 12px;
+      transform: none !important;
     }
     .nav-item {
+      position: relative;
       display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-dark);
       cursor: pointer; width: 54px; height: 54px; border: 1.5px solid var(--card-border);
       background: rgba(200, 238, 208, 0.55); border-radius: 48% 52% 45% 55% / 53% 47% 53% 47%;
     }
     .nav-item i { font-size: 1.15rem; pointer-events: none; }
     .nav-item span { font-size: 0.58rem; margin-top: 2px; font-weight: 800; pointer-events: none; }
-    .nav-item.active { transform: translateY(-3px) scale(1.05); border-color: rgba(255, 255, 255, 0.95); background: rgba(185, 232, 198, 0.85); }
+    .nav-item.active { border-color: rgba(255, 255, 255, 0.95); background: rgba(185, 232, 198, 0.85); }
+
+    .live-red-dot {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 6px rgba(239, 68, 68, 0.85);
+      display: none;
+    }
 
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(20, 45, 30, 0.45); display: none; justify-content: center; align-items: center; z-index: 999999; backdrop-filter: blur(10px);
     }
     .modal-card {
-      background: rgba(225, 248, 230, 0.98); border: 1.5px solid var(--card-border); padding: 22px; border-radius: 32px; width: 90%; max-width: 360px; text-align: center;
+      background: rgba(225, 248, 230, 0.98); border: 1.5px solid var(--card-border); padding: 22px; border-radius: 32px; width: 90%; max-width: 360px; text-align: center; position: relative;
     }
 
-    /* LOCKED 0-100% PAPER SUBMISSION PROGRESS OVERLAY */
+    /* LOCKED 0-100% PROGRESS OVERLAY (PAPER + PROFILE UPDATE) */
     #paper-submit-lock-overlay {
       position: fixed;
       inset: 0;
@@ -752,7 +861,6 @@
     .auth-tab { flex: 1; padding: 8px; text-align: center; font-weight: 800; cursor: pointer; color: var(--text-muted); border-radius: 12px; }
     .auth-tab.active { background: rgba(185, 232, 198, 0.9); color: var(--text-dark); }
 
-    /* FULLSCREEN IMAGE LIGHTBOX WITH ZOOM & PINCH */
     #image-lightbox-modal {
       position: fixed;
       inset: 0;
@@ -806,7 +914,7 @@
       background: rgba(255, 255, 255, 0.4);
     }
 
-    /* FULLSCREEN DEDICATED VIDEO PLAYER CONTAINER */
+    /* NORMAL / EXPANDED VIEW PLAYER CONTAINER (YOUTUBE + CLOUDINARY) */
     #dedicated-fullscreen-player {
       position: fixed;
       inset: 0;
@@ -818,9 +926,11 @@
       align-items: center;
       overflow: hidden;
     }
-    #dedicated-fullscreen-player video {
+    #dedicated-fullscreen-player video,
+    #dedicated-fullscreen-player iframe {
       width: 100%;
       height: 100%;
+      border: 0;
       object-fit: contain;
     }
     .clickable-link {
@@ -842,7 +952,7 @@
     <span id="toast-message">Notification</span>
   </div>
 
-  <!-- IN-APP NOTIFICATION BANNER (NEW CHAT / QUIZ / PAPER) -->
+  <!-- IN-APP NOTIFICATION BANNER -->
   <div id="in-app-notif-banner" onclick="handleInAppBannerClick()">
     <i id="in-app-notif-icon" class="fa-solid fa-bell" style="font-size: 1.2rem; color: #15803d;"></i>
     <div style="flex: 1; min-width: 0;">
@@ -851,11 +961,11 @@
     </div>
   </div>
 
-  <!-- LOCKED 0-100% PAPER SUBMISSION OVERLAY -->
+  <!-- LOCKED 0-100% PROGRESS OVERLAY (PAPER & PROFILE UPDATE) -->
   <div id="paper-submit-lock-overlay">
     <div class="submit-progress-box">
-      <div style="font-size: 1rem; font-weight: 800; color: var(--text-dark);">Submitting Paper Set...</div>
-      <div id="submit-progress-stage-text" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-top: 4px;">Preparing answers...</div>
+      <div id="submit-progress-main-title" style="font-size: 1rem; font-weight: 800; color: var(--text-dark);">Submitting Paper Set...</div>
+      <div id="submit-progress-stage-text" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-top: 4px;">Preparing...</div>
       <div class="submit-progress-track">
         <div id="submit-progress-bar-fill" class="submit-progress-fill"></div>
       </div>
@@ -863,11 +973,14 @@
     </div>
   </div>
 
-  <!-- FLOATING CLEAN YOUTUBE PLAYER (150% - 200% ZOOM) -->
+  <!-- FLOATING PLAYER (YOUTUBE + CLOUDINARY + EXPAND BUTTON) -->
   <div id="floatingPlayer">
     <div id="dragHandle">
+      <button type="button" class="fp-expand-btn" onclick="expandFloatingToNormalMode(); event.stopPropagation();" title="Expand / Normal View">
+        <i class="fa-solid fa-expand"></i>
+      </button>
       <div class="handle-bar"></div>
-      <button type="button" class="fp-close-btn" onclick="closeYtMiniPlayer(); event.stopPropagation();" title="Close">×</button>
+      <button type="button" class="fp-close-btn" onclick="closeFloatingPlayer(); event.stopPropagation();" title="Close">×</button>
     </div>
     <div class="video-inner" id="videoInner">
       <iframe
@@ -876,10 +989,11 @@
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         allowfullscreen>
       </iframe>
+      <video id="cloud-floating-video" controls playsinline style="display:none;"></video>
     </div>
   </div>
 
-  <!-- FULLSCREEN IMAGE LIGHTBOX WITH ZOOM / BACK BUTTON -->
+  <!-- FULLSCREEN IMAGE LIGHTBOX -->
   <div id="image-lightbox-modal">
     <div class="lightbox-back-btn" onclick="closeImageLightbox()">
       <i class="fa-solid fa-arrow-left"></i>
@@ -889,12 +1003,43 @@
     </div>
   </div>
 
+  <!-- TOP-3 CELEBRATION POPUP MODAL (1ST CENTER, 2ND RIGHT, 3RD LEFT, + YOU RANK AT BOTTOM) -->
+  <div id="top3-welcome-modal" class="modal-overlay" onclick="closeTop3WelcomeModal()">
+    <div id="top3-celebration-card" class="modal-card celebration-pop-card" style="width: 94%; max-width: 400px;" onclick="event.stopPropagation()">
+      <button type="button" class="top3-modal-close-x" onclick="closeTop3WelcomeModal()" title="Close">×</button>
+      <div style="font-size: 1.5rem; margin-bottom: 2px;">🎉 🏆 🎉</div>
+      <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 2px;">Top Performers</h3>
+      <p style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 16px;">1st, 2nd &amp; 3rd Leaderboard</p>
+
+      <div id="top3-popup-podium" class="podium-container" style="margin-bottom: 14px;"></div>
+
+      <div id="top3-you-rank-card" style="background: rgba(255,255,255,0.75); border: 1.5px solid #15803d; border-radius: 18px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <span style="font-weight: 800; font-size: 0.85rem; color: var(--text-dark);">You</span>
+        <span id="top3-you-rank-label" style="font-weight: 800; font-size: 0.85rem; color: #15803d;">Rank -</span>
+      </div>
+
+      <button class="btn-submit" style="padding: 10px;" type="button" onclick="closeTop3WelcomeModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- LOGOUT CONFIRMATION POPUP MODAL ("ARE YOU SURE?") -->
+  <div id="logout-confirm-modal" class="modal-overlay" onclick="closeLogoutConfirmModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 6px;">Are you sure?</h3>
+      <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 16px;">Do you really want to log out of your account?</p>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn-submit btn-secondary" style="padding: 11px;" type="button" onclick="closeLogoutConfirmModal()">Cancel</button>
+        <button class="btn-submit btn-danger" style="padding: 11px;" type="button" onclick="confirmAndExecuteLogout()">OK</button>
+      </div>
+    </div>
+  </div>
+
   <!-- AUTHENTICATION MODAL (LOGIN / SIGNUP) -->
   <div id="auth-modal" class="modal-overlay" style="display: flex;">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 4px;">Ranjan Sir Academy</h2>
       <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px;">Welcome! Log in or create an account</p>
-      
+
       <div class="auth-tab-bar">
         <div id="tab-btn-login" class="auth-tab active" onclick="switchAuthMode('login')">Log In</div>
         <div id="tab-btn-signup" class="auth-tab" onclick="switchAuthMode('signup')">Create Account</div>
@@ -902,14 +1047,28 @@
 
       <div id="auth-form-login">
         <div class="form-group"><label>Student Name</label><input type="text" id="login-name" class="input-field" placeholder="Enter Your Name"></div>
-        <div class="form-group"><label>Roll Number</label><input type="text" id="login-roll" class="input-field" placeholder="Enter Roll Number"></div>
-        <div class="form-group"><label>Password</label><input type="password" id="login-pass" class="input-field" placeholder="Enter Password"></div>
+        <div class="form-group">
+          <label>Roll Number</label>
+          <input type="text" id="login-roll" class="input-field" inputmode="numeric" pattern="[0-9]*" placeholder="Enter Roll Number (Numbers only)" oninput="enforceNumericOnly(this)">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="password-wrap">
+            <input type="password" id="login-pass" class="input-field" placeholder="Enter Password">
+            <button type="button" class="password-eye-btn" onclick="togglePasswordEye('login-pass', this)" title="Show / Hide Password">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
         <button class="btn-submit" type="button" onclick="handleLogin()">Log In</button>
       </div>
 
       <div id="auth-form-signup" style="display: none;">
         <div class="form-group"><label>Full Name</label><input type="text" id="reg-name" class="input-field" placeholder="Your Name"></div>
-        <div class="form-group"><label>Roll Number / User ID</label><input type="text" id="reg-id" class="input-field" placeholder="Create Roll / ID"></div>
+        <div class="form-group">
+          <label>Roll Number / User ID</label>
+          <input type="text" id="reg-id" class="input-field" inputmode="numeric" pattern="[0-9]*" placeholder="Enter Roll Number (Numbers only)" oninput="enforceNumericOnly(this)">
+        </div>
         <div class="form-group">
           <label>Class</label>
           <select id="reg-class" class="input-field">
@@ -925,8 +1084,16 @@
             <option value="10th Class" selected>10th Class</option>
           </select>
         </div>
-        <div class="form-group"><label>Create Password</label><input type="password" id="reg-pass" class="input-field" placeholder="Create Password"></div>
-        <button class="btn-submit" type="button" onclick="handleSignUp()">Create Account & Login</button>
+        <div class="form-group">
+          <label>Create Password</label>
+          <div class="password-wrap">
+            <input type="password" id="reg-pass" class="input-field" placeholder="Create Password">
+            <button type="button" class="password-eye-btn" onclick="togglePasswordEye('reg-pass', this)" title="Show / Hide Password">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <button class="btn-submit" type="button" onclick="handleSignUp()">Create Account &amp; Login</button>
       </div>
     </div>
   </div>
@@ -935,11 +1102,11 @@
   <div id="sync-dp-modal" class="modal-overlay">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3 style="font-size: 1.1rem; font-weight: 800; margin-bottom: 6px;">Update Profile Picture</h3>
-      <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 16px;">After selecting your DP in the editor link, tap Scan & Update to sync it from Firebase.</p>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 16px;">After selecting your DP in the editor link, tap Scan &amp; Update to sync it from Firebase.</p>
       <div style="background: rgba(255,255,255,0.6); border-radius: 12px; height: 10px; overflow: hidden; margin-bottom: 14px;">
         <div id="sync-progress-fill" style="width: 0%; height: 100%; background: #15803d; transition: width 0.3s ease;"></div>
       </div>
-      <button class="btn-submit" type="button" onclick="executeScanAndSyncDp()" style="margin-bottom: 8px;"><i class="fa-solid fa-qrcode"></i> Scan & Update DP</button>
+      <button class="btn-submit" type="button" onclick="executeScanAndSyncDp()" style="margin-bottom: 8px;"><i class="fa-solid fa-qrcode"></i> Scan &amp; Update DP</button>
       <button class="btn-submit btn-secondary" type="button" onclick="closeSyncDpModal()">Close</button>
     </div>
   </div>
@@ -962,7 +1129,7 @@
     </div>
 
     <div class="content-area" id="main-content-scroll">
-      
+
       <!-- 1. HOME SCREEN -->
       <div id="view-home" class="view-section active">
         <div class="card">
@@ -1032,13 +1199,14 @@
           </div>
 
           <div class="card" style="display:flex; align-items:center; gap:14px; cursor:pointer; background:rgba(185, 232, 198, 0.7);" onclick="openGroupChat()">
-            <div style="width:50px; height:50px; border-radius:50%; background:#15803d; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.4rem;">
+            <div style="width:50px; height:50px; border-radius:50%; background:#15803d; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.4rem; flex-shrink:0;">
               <i class="fa-solid fa-users"></i>
             </div>
-            <div style="flex:1;">
+            <div style="flex:1; min-width:0;">
               <h3 style="font-size:1rem; font-weight:800; margin-bottom:2px;">Academy Group Chat</h3>
-              <p style="font-size:0.75rem; color:var(--text-muted);">Chat with all students & teachers</p>
+              <p style="font-size:0.75rem; color:var(--text-muted);">Chat with all students &amp; teachers</p>
             </div>
+            <div id="group-chat-unseen-dot" class="unseen-blue-dot" style="display:none;"></div>
             <i class="fa-solid fa-chevron-right" style="color:var(--text-muted);"></i>
           </div>
 
@@ -1054,7 +1222,7 @@
         </div>
       </div>
 
-      <!-- 4. TEACHER / SIR QUIZ POST VIEW (VISIBLE ONLY WHEN ADMIN GRANTS SIR TAG) -->
+      <!-- 4. TEACHER / SIR QUIZ POST VIEW -->
       <div id="view-teacher-quiz" class="view-section">
         <div class="card">
           <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 4px;"><i class="fa-solid fa-chalkboard-user" style="color: #d97706;"></i> Post Quiz Question</h3>
@@ -1117,8 +1285,20 @@
           <p id="profile-preview-roll" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; margin-bottom: 15px;">Roll: -</p>
 
           <div class="form-group"><label>Full Name</label><input type="text" id="prof-input-name" class="input-field"></div>
-          <div class="form-group"><label>Password</label><input type="password" id="prof-input-pass" class="input-field"></div>
-          
+          <div class="form-group">
+            <label>Roll Number</label>
+            <input type="text" id="prof-input-roll" class="input-field" inputmode="numeric" pattern="[0-9]*" placeholder="Roll Number (Numbers only)" oninput="enforceNumericOnly(this)">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <div class="password-wrap">
+              <input type="password" id="prof-input-pass" class="input-field">
+              <button type="button" class="password-eye-btn" onclick="togglePasswordEye('prof-input-pass', this)" title="Show / Hide Password">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
           <div class="form-group">
             <label>Class</label>
             <select id="prof-input-class" class="input-field">
@@ -1155,7 +1335,7 @@
 
     </div>
 
-    <!-- ADMIN GAME MODE VIEW (SITS DIRECTLY ABOVE NAV BAR) -->
+    <!-- ADMIN GAME MODE VIEW -->
     <div id="view-game" class="view-section">
       <div id="game-skeleton-overlay">
         <div class="skeleton-shimmer" style="width: 72px; height: 72px; border-radius: 50%;"></div>
@@ -1172,7 +1352,7 @@
       <i class="fa-solid fa-arrow-down"></i>
     </button>
 
-    <!-- CHAT INPUT BAR WITH TYPING INDICATOR, REPLY PREVIEW AND PLUS ICON FOR IMAGES -->
+    <!-- CHAT INPUT BAR -->
     <div class="chat-input-bar" id="chat-input-bar-container">
       <div id="typing-indicator-bar">
         <span id="typing-indicator-text">typing</span>
@@ -1183,28 +1363,25 @@
         <span id="reply-preview-text" style="font-weight:700; color:var(--text-dark); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Replying to...</span>
         <i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="cancelReplyMessage()"></i>
       </div>
-      
-      <!-- INPUT ROW FOR ACTIVE USER -->
+
       <div id="chat-active-input-row" style="display:flex; width:100%; gap:8px; align-items:center;">
         <button class="btn-submit" type="button" style="width: 42px; height: 42px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(255,255,255,0.85);" onclick="triggerChatGallerySelection()" title="Send Image">
           <i class="fa-solid fa-plus" style="font-size: 1.1rem; color: #15803d;"></i>
         </button>
         <input type="file" id="chat-gallery-input" accept="image/*" style="display: none;" onchange="handleChatImageUpload(event)">
-        
+
         <input type="text" id="chat-message-input" class="input-field" placeholder="Type a message..." style="flex: 1; border-radius: 20px; padding: 10px 16px;" oninput="handleChatTypingInput()" onkeypress="handleChatKeyPress(event)">
         <button class="btn-submit" type="button" style="width: 45px; height: 45px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;" onclick="sendChatMessage()">
           <i class="fa-solid fa-paper-plane" style="font-size: 0.95rem;"></i>
         </button>
       </div>
 
-      <!-- UNBLOCK BUTTON FOR BLOCKER -->
       <div id="chat-unblock-action-row" style="display:none; width:100%;">
         <button class="btn-submit btn-secondary" style="padding:10px;" onclick="toggleBlockActiveUser()">
           <i class="fa-solid fa-unlock"></i> Unblock User to Chat
         </button>
       </div>
 
-      <!-- BLOCKED NOTICE FOR BLOCKED USER -->
       <div id="chat-blocked-notice" style="display:none; width:100%; text-align:center; font-size:0.85rem; font-weight:800; color:#b91c1c; padding:10px; background:rgba(254,226,226,0.9); border-radius:14px; border:1px solid rgba(239,68,68,0.4);">
         You are blocked by Admin
       </div>
@@ -1220,7 +1397,7 @@
       </div>
     </div>
 
-    <!-- STUDENT SCORE BREAKDOWN MODAL (SIR TAG SHOWS ONLY AVATAR + NAME) -->
+    <!-- STUDENT SCORE BREAKDOWN MODAL (ONLY QUIZ + PAPER + FINAL TOTAL; SIR TAG SHOWS AVATAR + NAME) -->
     <div id="student-score-modal" class="modal-overlay" onclick="closeStudentScoreModal()">
       <div class="modal-card" onclick="event.stopPropagation()">
         <div id="modal-normal-header">
@@ -1242,16 +1419,12 @@
 
         <div id="modal-score-box" style="text-align: left; background: rgba(255,255,255,0.6); padding: 14px; border-radius: 18px; font-size: 0.85rem; border: 1px solid var(--card-border); margin-bottom: 14px;">
           <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:700;">
-            <span>Quiz / Normal Questions:</span>
+            <span>Quiz:</span>
             <span id="modal-score-quiz" style="color:#15803d;">0 Score</span>
           </div>
           <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:700;">
-            <span>HTML / Paper Sets:</span>
+            <span>Paper:</span>
             <span id="modal-score-paper" style="color:#2563eb;">0 Score</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:700;">
-            <span>Other / Bonus:</span>
-            <span id="modal-score-other" style="color:#d97706;">0 Score</span>
           </div>
           <div style="border-top:1px solid rgba(0,0,0,0.1); padding-top:8px; display:flex; justify-content:space-between; font-weight:800;">
             <span>Final Total Score:</span>
@@ -1268,7 +1441,7 @@
       <div class="modal-card" style="width: 95%; max-width: 440px; max-height: 85vh; overflow-y: auto; text-align: left;" onclick="event.stopPropagation()">
         <h3 id="responses-paper-title" style="font-size: 1.1rem; font-weight: 800; margin-bottom: 4px;">Paper Results</h3>
         <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 14px;">Tap avatar for details or score for question breakdown.</p>
-        
+
         <div id="paper-responses-list-box" style="max-height: 320px; overflow-y: auto; margin-bottom: 14px;"></div>
 
         <button class="btn-submit" style="padding: 10px;" type="button" onclick="closePaperResponsesModal()">Close</button>
@@ -1290,51 +1463,21 @@
       </div>
     </div>
 
-    <!-- SMALL POPUP CLOUDINARY VIDEO PLAYER MODAL -->
-    <div id="cloud-video-modal" class="modal-overlay" onclick="closeCloudPlayer()">
-      <div class="modal-card" id="cloud-video-card-box" style="width: 95%; max-width: 480px; padding: 12px; transition: all 0.3s ease; position: relative; overflow: hidden;" onclick="event.stopPropagation()">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; z-index:10; position:relative;">
-          <h3 id="cloud-v-title" style="font-size:0.9rem; font-weight:800; max-width: 80%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Cloud Video Player</h3>
-          <div style="display:flex; gap:12px; align-items:center;">
-            <i class="fa-solid fa-expand" id="video-expand-icon" style="font-size:1.1rem; cursor:pointer;" onclick="launchDedicatedFullscreenVideo()" title="Fullscreen"></i>
-            <i class="fa-solid fa-xmark" style="font-size:1.2rem; cursor:pointer;" onclick="closeCloudPlayer()"></i>
-          </div>
-        </div>
-        
-        <div id="video-overlay-wrapper" style="position: relative; width: 100%; background: #000; border-radius: 18px; overflow: hidden;" onclick="toggleVideoControlsOverlay('popup')">
-          <video id="cloud-video-element" style="width: 100%; max-height: 55vh; display: block; object-fit: contain;"></video>
-          
-          <div id="video-floating-controls" style="position: absolute; inset: 0; background: rgba(0,0,0,0.45); display: flex; flex-direction: column; justify-content: space-between; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;">
-            <div style="display: flex; justify-content: flex-end;">
-              <button onclick="launchDedicatedFullscreenVideo(); event.stopPropagation();" style="background: rgba(255,255,255,0.85); border: none; border-radius: 50%; width: 34px; height: 34px; font-weight: 800; cursor: pointer;"><i class="fa-solid fa-expand"></i></button>
-            </div>
-            <div style="display: flex; justify-content: center; align-items: center; gap: 20px;">
-              <button onclick="skipVideoTime(-10, 'popup'); event.stopPropagation();" style="background: rgba(255,255,255,0.7); border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer;"><i class="fa-solid fa-backward-step"></i></button>
-              <button onclick="toggleCustomPlayPause('popup'); event.stopPropagation();" style="background: rgba(255,255,255,0.9); border: none; border-radius: 50%; width: 50px; height: 50px; cursor: pointer;"><i id="custom-play-pause-icon" class="fa-solid fa-pause" style="font-size: 1.2rem;"></i></button>
-              <button onclick="skipVideoTime(10, 'popup'); event.stopPropagation();" style="background: rgba(255,255,255,0.7); border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer;"><i class="fa-solid fa-forward-step"></i></button>
-            </div>
-            <div style="width: 100%; background: rgba(255,255,255,0.3); height: 5px; border-radius: 4px; overflow: hidden;">
-              <div id="video-progress-bar" style="width: 0%; height: 100%; background: #10b981;"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- FULLSCREEN DEDICATED PLAYER OVERLAY -->
+    <!-- NORMAL / EXPANDED VIEW PLAYER OVERLAY (NO FLOATING, NORMAL NAV BAR) -->
     <div id="dedicated-fullscreen-player" onclick="toggleVideoControlsOverlay('fullscreen')">
-      <video id="fullscreen-video-element"></video>
-      <div id="fullscreen-floating-controls" style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; flex-direction: column; justify-content: space-between; padding: 24px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;">
+      <video id="fullscreen-video-element" style="display:none;"></video>
+      <iframe id="expanded-yt-iframe" src="" style="display:none;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      <div id="fullscreen-floating-controls" style="position: absolute; inset: 0; background: rgba(0,0,0,0.45); display: flex; flex-direction: column; justify-content: space-between; padding: 24px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
-          <h3 id="fullscreen-v-title" style="color: #fff; font-size: 1rem; font-weight: 800;">Cloud Video Player</h3>
-          <button onclick="closeDedicatedFullscreenVideo(); event.stopPropagation();" style="background: rgba(255,255,255,0.85); border: none; border-radius: 50%; width: 38px; height: 38px; font-weight: 800; cursor: pointer;"><i class="fa-solid fa-compress"></i></button>
+          <h3 id="fullscreen-v-title" style="color: #fff; font-size: 1rem; font-weight: 800;">Video Player</h3>
+          <button onclick="closeDedicatedFullscreenVideo(); event.stopPropagation();" style="background: rgba(255,255,255,0.85); border: none; border-radius: 50%; width: 38px; height: 38px; font-weight: 800; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div style="display: flex; justify-content: center; align-items: center; gap: 30px;">
+        <div id="fs-cloud-transport-row" style="display: none; justify-content: center; align-items: center; gap: 30px;">
           <button onclick="skipVideoTime(-10, 'fullscreen'); event.stopPropagation();" style="background: rgba(255,255,255,0.7); border: none; border-radius: 50%; width: 48px; height: 48px; cursor: pointer;"><i class="fa-solid fa-backward-step"></i></button>
           <button onclick="toggleCustomPlayPause('fullscreen'); event.stopPropagation();" style="background: rgba(255,255,255,0.95); border: none; border-radius: 50%; width: 60px; height: 60px; cursor: pointer;"><i id="fullscreen-play-pause-icon" class="fa-solid fa-pause" style="font-size: 1.5rem;"></i></button>
           <button onclick="skipVideoTime(10, 'fullscreen'); event.stopPropagation();" style="background: rgba(255,255,255,0.7); border: none; border-radius: 50%; width: 48px; height: 48px; cursor: pointer;"><i class="fa-solid fa-forward-step"></i></button>
         </div>
-        <div style="width: 100%; background: rgba(255,255,255,0.3); height: 6px; border-radius: 4px; overflow: hidden;">
+        <div id="fs-cloud-progress-track" style="display: none; width: 100%; background: rgba(255,255,255,0.3); height: 6px; border-radius: 4px; overflow: hidden;">
           <div id="fullscreen-video-progress-bar" style="width: 0%; height: 100%; background: #10b981;"></div>
         </div>
       </div>
@@ -1348,7 +1491,7 @@
           <span id="exam-timer-badge" style="font-size:0.75rem; font-weight:800; background:rgba(239,68,68,0.2); color:#b91c1c; padding:3px 8px; border-radius:10px;">⏳ 00:00</span>
         </div>
         <p id="exam-subtitle-msg" style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 14px;">Answer all questions below and submit.</p>
-        
+
         <div id="exam-questions-box"></div>
 
         <button id="btn-submit-paper-final" class="btn-submit" style="margin-top: 15px;" onclick="submitFullPaperSet()">Submit Paper Answers</button>
@@ -1371,7 +1514,10 @@
     <!-- NAV BAR -->
     <div class="nav-bar">
       <div class="nav-item active" data-tab="home" onclick="switchTab('home')"><i class="fa-solid fa-house"></i><span>Home</span></div>
-      <div class="nav-item" data-tab="live" onclick="switchTab('live')"><i class="fa-solid fa-tower-broadcast"></i><span>Live</span></div>
+      <div class="nav-item" data-tab="live" onclick="switchTab('live')">
+        <span id="live-nav-red-dot" class="live-red-dot"></span>
+        <i class="fa-solid fa-tower-broadcast"></i><span>Live</span>
+      </div>
       <div class="nav-item" data-tab="chat" onclick="switchTab('chat')"><i class="fa-solid fa-comment-dots"></i><span>Chat</span></div>
       <div class="nav-item" id="nav-game-mode" data-tab="game" style="display:none;" onclick="switchTab('game')"><i class="fa-solid fa-gamepad"></i><span>Game</span></div>
       <div class="nav-item" id="nav-teacher-quiz" data-tab="teacher-quiz" style="display:none;" onclick="switchTab('teacher-quiz')"><i class="fa-solid fa-chalkboard-user"></i><span>Quiz</span></div>
@@ -1400,6 +1546,23 @@
     let blockedUsersMap = {};
     let remoteBlockedByList = {};
     let allDirectChatsData = {};
+    let globalChatRawMessages = [];
+
+    // PER-ROOM CHAT CACHE & LOADING TRACKING
+    let chatCacheMap = {};
+    let chatRoomSigMap = {};
+    let chatRoomCountMap = {};
+    let chatRoomLoadedOnceMap = {};
+
+    // SEEN MESSAGES TRACKING (FOR UNSEEN BLUE DOT)
+    let seenChatMsgIdSet = new Set();
+
+    // ONLINE / OFFLINE STATUS MAP (5 MIN CHECK INTERVAL)
+    let onlineStatusMap = {};
+    let lastOnlineHeartbeatSent = 0;
+
+    // INITIAL TOP-3 CELEBRATION POPUP FLAG
+    let hasShownTop3Popup = false;
 
     let isChatMultiSelect = false;
     let selectedChatMsgIds = new Set();
@@ -1407,6 +1570,8 @@
     let replyingToMsg = null;
     let controlsHideTimeout = null;
     let activeVideoUrl = "";
+    let activeVideoIsCloud = false;
+    let activeVideoTitle = "";
     let globalRankMap = {};
 
     // SKELETON & GAME MODE STATE
@@ -1415,10 +1580,10 @@
     let gameModeEnabled = false;
     let gameModeLink = "";
     let loadedGameUrl = "";
+    let hasActiveLiveStream = false;
+    let activeLiveDataObj = null;
 
     // SMART CHAT SCROLL, DEDUPLICATION & TYPING STATE
-    let lastRenderedChatSignature = "";
-    let lastChatMsgCount = 0;
     let typingStatusData = {};
     let lastTypingPushTime = 0;
     let typingClearTimer = null;
@@ -1443,6 +1608,27 @@
     let zoomInitialScale = 1;
     let isPinching = false;
 
+    function enforceNumericOnly(inputEl) {
+      if (!inputEl) return;
+      const cleaned = inputEl.value.replace(/[^0-9]/g, '');
+      if (inputEl.value !== cleaned) {
+        inputEl.value = cleaned;
+      }
+    }
+
+    function togglePasswordEye(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const icon = btnEl ? btnEl.querySelector('i') : null;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        if (icon) icon.className = 'fa-solid fa-eye-slash';
+      } else {
+        inp.type = 'password';
+        if (icon) icon.className = 'fa-solid fa-eye';
+      }
+    }
+
     function showToast(msg, isError = false) {
       const toast = document.getElementById('custom-toast');
       const icon = document.getElementById('toast-icon');
@@ -1464,7 +1650,6 @@
       if (bar) bar.style.display = show ? 'block' : 'none';
     }
 
-    // --- SIR TAG HELPERS ---
     function isTeacherUser(uid, userObj = null) {
       const u = userObj || (uid && userProfilesMap ? userProfilesMap[uid] : null);
       if (!u) return false;
@@ -1515,7 +1700,6 @@
       }
     }
 
-    // --- ACTIVITY STARTER / LINK HANDLER ---
     function openExternalLink(url) {
       if (!url) return;
       if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
@@ -1580,7 +1764,7 @@
 
     function saveUserProfileToDb() {
       if (!currentUser) return;
-      
+
       const cleanUserData = {
         id: currentUser.id,
         roll: currentUser.roll,
@@ -1594,12 +1778,118 @@
 
       const dataStr = JSON.stringify(cleanUserData);
       localStorage.setItem('saved_user_profile', dataStr);
-      
+
       if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
         window.AppInventor.setWebViewString(dataStr);
       } else {
         window.WebViewerString = dataStr;
       }
+    }
+
+    // SEEN MESSAGES STORAGE HELPERS (FOR BLUE DOT)
+    function getSeenMsgsStorageKey() {
+      return `seen_chat_msgs_${currentUser ? currentUser.id : 'guest'}`;
+    }
+
+    function loadSeenChatMsgsFromStorage() {
+      seenChatMsgIdSet = new Set();
+      try {
+        const arr = JSON.parse(localStorage.getItem(getSeenMsgsStorageKey()) || '[]');
+        if (Array.isArray(arr)) arr.forEach(id => seenChatMsgIdSet.add(id));
+      } catch (e) {}
+    }
+
+    function markMessagesAsSeen(msgList) {
+      if (!currentUser || !Array.isArray(msgList) || msgList.length === 0) return;
+      let changed = false;
+      msgList.forEach(m => {
+        if (m && m.msgId && m.senderId !== currentUser.id && !seenChatMsgIdSet.has(m.msgId)) {
+          seenChatMsgIdSet.add(m.msgId);
+          changed = true;
+        }
+      });
+      if (changed) {
+        try {
+          localStorage.setItem(getSeenMsgsStorageKey(), JSON.stringify(Array.from(seenChatMsgIdSet)));
+        } catch (e) {}
+      }
+    }
+
+    function hasUnseenMessagesInList(msgList) {
+      if (!currentUser || !Array.isArray(msgList)) return false;
+      return msgList.some(m => m && m.msgId && m.senderId !== currentUser.id && !seenChatMsgIdSet.has(m.msgId));
+    }
+
+    // RECORD SEEN TIMESTAMP ON LATEST SENT MESSAGE IN PERSONAL CHAT
+    async function recordSeenTimestampForDirectChat(targetUid, msgArr) {
+      if (!currentUser || !targetUid || !Array.isArray(msgArr) || msgArr.length === 0) return;
+      const chatId = getDirectChatId(currentUser.id, targetUid);
+      let anyUpdated = false;
+      for (let i = 0; i < msgArr.length; i++) {
+        const m = msgArr[i];
+        if (m && m.senderId !== currentUser.id && !m.seenAt) {
+          m.seenAt = Date.now();
+          anyUpdated = true;
+        }
+      }
+      if (anyUpdated) {
+        chatCacheMap[chatId] = msgArr;
+        if (allDirectChatsData[chatId]) {
+          allDirectChatsData[chatId].messages = msgArr;
+        }
+        try {
+          await fetch(`${FIREBASE_URL}/DirectChats/${chatId}/messages.json`, {
+            method: 'PUT',
+            body: JSON.stringify(msgArr)
+          });
+        } catch (e) {}
+      }
+    }
+
+    // ONLINE / OFFLINE STATUS (5-MINUTE CHECK INTERVAL)
+    function sendOnlineHeartbeatIfNeeded(force = false) {
+      if (!currentUser || !currentUser.id) return;
+      const now = Date.now();
+      const FIVE_MIN_MS = 5 * 60 * 1000;
+      if (!force && (now - lastOnlineHeartbeatSent < FIVE_MIN_MS)) return;
+      lastOnlineHeartbeatSent = now;
+      onlineStatusMap[currentUser.id] = now;
+      fetch(`${FIREBASE_URL}/OnlineStatus/${currentUser.id}.json`, {
+        method: 'PUT',
+        body: JSON.stringify(now)
+      }).catch(() => {});
+    }
+
+    function isUserOnlineByFiveMin(uid) {
+      if (!uid) return false;
+      const ts = onlineStatusMap[uid];
+      if (!ts) return false;
+      const FIVE_MIN_MS = 5 * 60 * 1000;
+      return (Date.now() - Number(ts)) <= FIVE_MIN_MS;
+    }
+
+    function getOnlineStatusBadgeHtml(uid) {
+      if (isUserOnlineByFiveMin(uid)) {
+        return `<span class="status-online-text">Online</span>`;
+      }
+      return `<span class="status-offline-text">Offline</span>`;
+    }
+
+    // RELATIVE TIME FORMATTER FOR SEEN RECEIPT
+    function formatTimeAgo(seenAtMs) {
+      if (!seenAtMs) return '';
+      const diffSec = Math.max(0, Math.floor((Date.now() - Number(seenAtMs)) / 1000));
+      if (diffSec < 60) return `${diffSec}s ago`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay < 30) return `${diffDay}d ago`;
+      const diffMonth = Math.floor(diffDay / 30);
+      if (diffMonth < 12) return `${diffMonth}mo ago`;
+      const diffYear = Math.floor(diffMonth / 12);
+      return `${diffYear}y ago`;
     }
 
     window.onload = () => {
@@ -1629,7 +1919,7 @@
 
       try {
         let webViewData = window.WebViewerString || (window.AppInventor && typeof window.AppInventor.getWebViewString === 'function' ? window.AppInventor.getWebViewString() : null);
-        
+
         if (!webViewData || webViewData === "" || webViewData === "{}") {
           webViewData = localStorage.getItem('saved_user_profile');
         }
@@ -1638,9 +1928,11 @@
           const parsedUser = JSON.parse(webViewData);
           if (parsedUser && parsedUser.id) {
             currentUser = parsedUser;
+            loadSeenChatMsgsFromStorage();
             document.getElementById('auth-modal').style.display = 'none';
             document.getElementById('user-badge-status').innerText = currentUser.name || 'Student';
             updateTeacherTagUI();
+            sendOnlineHeartbeatIfNeeded(true);
             fetchFirebaseData();
             return;
           }
@@ -1689,11 +1981,12 @@
     function populateProfileForm() {
       if (!currentUser) return;
       document.getElementById('prof-input-name').value = currentUser.name || '';
+      document.getElementById('prof-input-roll').value = currentUser.roll || currentUser.id || '';
       document.getElementById('prof-input-pass').value = currentUser.password || '';
       document.getElementById('prof-input-class').value = currentUser.classVal || '10th Class';
       document.getElementById('prof-input-board').value = currentUser.board || 'Bihar Board';
       document.getElementById('profile-preview-name').innerText = currentUser.name;
-      document.getElementById('profile-preview-roll').innerText = `Roll: ${currentUser.roll || 'N/A'}`;
+      document.getElementById('profile-preview-roll').innerText = `Roll: ${currentUser.roll || currentUser.id || 'N/A'}`;
       document.getElementById('profile-preview-dp').src = currentUser.dp || 'https://api.dicebear.com/7.x/micah/svg?seed=Default';
       document.getElementById('profile-rank-overlay').innerHTML = isTeacherUser(currentUser.id, currentUser)
         ? `<div class="sir-avatar-pill">SIR</div>`
@@ -1701,27 +1994,101 @@
       initAvatarGrid();
     }
 
+    // UPDATE PROFILE WITH 0% TO 100% FIREBASE PROGRESS BAR
     async function updateUserProfile() {
       if (!currentUser) return;
-      currentUser.name = document.getElementById('prof-input-name').value.trim();
-      currentUser.password = document.getElementById('prof-input-pass').value.trim();
-      currentUser.classVal = document.getElementById('prof-input-class').value.trim();
-      currentUser.board = document.getElementById('prof-input-board').value.trim();
+      const rollInput = document.getElementById('prof-input-roll');
+      enforceNumericOnly(rollInput);
+      const newRoll = rollInput ? rollInput.value.trim() : (currentUser.roll || currentUser.id);
+      const newName = document.getElementById('prof-input-name').value.trim();
+      const newPass = document.getElementById('prof-input-pass').value.trim();
+      const newClass = document.getElementById('prof-input-class').value.trim();
+      const newBoard = document.getElementById('prof-input-board').value.trim();
 
-      document.getElementById('user-badge-status').innerText = currentUser.name;
-      document.getElementById('profile-preview-name').innerText = currentUser.name;
+      if (!newName || !newRoll || !newPass) {
+        showToast('Name, Roll Number and Password are required.', true);
+        return;
+      }
 
-      await fetch(`${FIREBASE_URL}/UsersMap/${currentUser.id}.json`, { method: 'PUT', body: JSON.stringify(currentUser) });
-      saveUserProfileToDb();
+      const overlay = document.getElementById('paper-submit-lock-overlay');
+      const mainTitle = document.getElementById('submit-progress-main-title');
+      const fill = document.getElementById('submit-progress-bar-fill');
+      const pctText = document.getElementById('submit-progress-percent-text');
+      const stageText = document.getElementById('submit-progress-stage-text');
 
-      showToast('Profile Updated Successfully!');
-      fetchFirebaseData();
+      mainTitle.innerText = 'Updating Profile...';
+      fill.style.width = '0%';
+      pctText.innerText = '0%';
+      stageText.innerText = 'Validating profile details...';
+      overlay.style.display = 'flex';
+      toggleProgressBar(true);
+
+      try {
+        await new Promise(r => setTimeout(r, 150));
+        fill.style.width = '25%';
+        pctText.innerText = '25%';
+        stageText.innerText = 'Preparing updated profile...';
+
+        currentUser.name = newName;
+        currentUser.roll = newRoll;
+        currentUser.password = newPass;
+        currentUser.classVal = newClass;
+        currentUser.board = newBoard;
+        currentUser.score = calculateStudentScores(currentUser.id).totalScore;
+
+        await new Promise(r => setTimeout(r, 150));
+        fill.style.width = '50%';
+        pctText.innerText = '50%';
+        stageText.innerText = 'Saving locally...';
+        saveUserProfileToDb();
+
+        await new Promise(r => setTimeout(r, 150));
+        fill.style.width = '75%';
+        pctText.innerText = '75%';
+        stageText.innerText = 'Syncing with Firebase...';
+        await fetch(`${FIREBASE_URL}/UsersMap/${currentUser.id}.json`, {
+          method: 'PUT',
+          body: JSON.stringify(currentUser)
+        });
+
+        await fetchFirebaseData();
+
+        fill.style.width = '100%';
+        pctText.innerText = '100%';
+        stageText.innerText = 'Profile Updated!';
+        await new Promise(r => setTimeout(r, 350));
+
+        document.getElementById('user-badge-status').innerText = currentUser.name;
+        document.getElementById('profile-preview-name').innerText = currentUser.name;
+        document.getElementById('profile-preview-roll').innerText = `Roll: ${currentUser.roll}`;
+        showToast('Profile Updated Successfully!');
+      } catch (e) {
+        showToast('Failed to update profile on Firebase.', true);
+      } finally {
+        overlay.style.display = 'none';
+        toggleProgressBar(false);
+        mainTitle.innerText = 'Submitting Paper Set...';
+      }
     }
 
+    // LOGOUT WITH "ARE YOU SURE?" POPUP (CANCEL / OK)
     function handleLogOut() {
+      document.getElementById('logout-confirm-modal').style.display = 'flex';
+    }
+
+    function closeLogoutConfirmModal() {
+      document.getElementById('logout-confirm-modal').style.display = 'none';
+    }
+
+    async function confirmAndExecuteLogout() {
+      closeLogoutConfirmModal();
+      const uidToClear = currentUser ? currentUser.id : null;
+      if (uidToClear) {
+        fetch(`${FIREBASE_URL}/OnlineStatus/${uidToClear}.json`, { method: 'DELETE' }).catch(() => {});
+      }
       currentUser = null;
       localStorage.removeItem('saved_user_profile');
-      
+
       if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
         window.AppInventor.setWebViewString("");
       } else {
@@ -1736,12 +2103,14 @@
 
     async function handleLogin() {
       const nameInput = document.getElementById('login-name').value.trim();
-      const rollInput = document.getElementById('login-roll').value.trim();
+      const rollInputEl = document.getElementById('login-roll');
+      enforceNumericOnly(rollInputEl);
+      const rollInput = rollInputEl.value.trim();
       const passInput = document.getElementById('login-pass').value.trim();
 
-      if (!nameInput || !rollInput || !passInput) { 
-        showToast('Please fill all login fields', true); 
-        return; 
+      if (!nameInput || !rollInput || !passInput) {
+        showToast('Please fill all login fields', true);
+        return;
       }
 
       let res = await fetch(`${FIREBASE_URL}/UsersMap/${rollInput}.json`);
@@ -1750,11 +2119,13 @@
       if (uData && uData.password === passInput) {
         if (uData.name && uData.name.trim().toLowerCase() === nameInput.toLowerCase()) {
           currentUser = uData;
+          loadSeenChatMsgsFromStorage();
           document.getElementById('auth-modal').style.display = 'none';
           document.getElementById('user-badge-status').innerText = currentUser.name;
           updateTeacherTagUI();
           populateProfileForm();
           saveUserProfileToDb();
+          sendOnlineHeartbeatIfNeeded(true);
 
           showToast(`Welcome back, ${currentUser.name}!`);
           fetchFirebaseData();
@@ -1768,13 +2139,15 @@
 
     async function handleSignUp() {
       const name = document.getElementById('reg-name').value.trim();
-      const uid = document.getElementById('reg-id').value.trim();
+      const uidEl = document.getElementById('reg-id');
+      enforceNumericOnly(uidEl);
+      const uid = uidEl.value.trim();
       const pass = document.getElementById('reg-pass').value.trim();
       const classVal = document.getElementById('reg-class').value;
 
-      if (!name || !uid || !pass) { 
-        showToast('Please fill all sign-up fields', true); 
-        return; 
+      if (!name || !uid || !pass) {
+        showToast('Please fill all sign-up fields', true);
+        return;
       }
 
       let res = await fetch(`${FIREBASE_URL}/UsersMap/${uid}.json`);
@@ -1795,6 +2168,7 @@
         dp: 'https://api.dicebear.com/7.x/micah/svg?seed=' + uid,
         score: 0
       };
+      loadSeenChatMsgsFromStorage();
 
       await fetch(`${FIREBASE_URL}/UsersMap/${uid}.json`, { method: 'PUT', body: JSON.stringify(currentUser) });
       document.getElementById('auth-modal').style.display = 'none';
@@ -1802,12 +2176,13 @@
       updateTeacherTagUI();
       populateProfileForm();
       saveUserProfileToDb();
+      sendOnlineHeartbeatIfNeeded(true);
 
       showToast('Account created successfully!');
       fetchFirebaseData();
     }
 
-    // --- IN-APP NOTIFICATION BANNER QUEUE & NAVIGATION ---
+    // --- IN-APP NOTIFICATION BANNER QUEUE ---
     function pushInAppNotification(notif) {
       notifQueue.push(notif);
       if (!isBannerShowing) {
@@ -1941,7 +2316,7 @@
       currentDmIds.forEach(id => seenDmMsgIds.add(id));
     }
 
-    // --- OWN SENT MESSAGES LOCAL STORAGE QUEUE + STRICT DEDUPLICATION ---
+    // --- OWN SENT MESSAGES QUEUE + DEDUPLICATION ---
     function getOwnPendingQueueKey() {
       return `own_pending_msgs_${currentUser ? currentUser.id : 'guest'}`;
     }
@@ -2255,9 +2630,16 @@
       return localEndTime;
     }
 
+    function updateLiveNavDotUI() {
+      const dot = document.getElementById('live-nav-red-dot');
+      if (!dot) return;
+      dot.style.display = hasActiveLiveStream ? 'block' : 'none';
+    }
+
     async function fetchFirebaseData() {
       try {
         if (currentUser) {
+          sendOnlineHeartbeatIfNeeded(false);
           flushOwnPendingMessages();
           flushPendingQuizzes();
         }
@@ -2265,7 +2647,10 @@
         let res = await fetch(`${FIREBASE_URL}/.json`);
         let data = await res.json();
         if (data) {
-          // ADMIN GAME MODE CHECK
+          if (data.OnlineStatus && typeof data.OnlineStatus === 'object') {
+            onlineStatusMap = data.OnlineStatus;
+          }
+
           if (data.GameMode && typeof data.GameMode === 'object') {
             gameModeEnabled = data.GameMode.enabled === true || data.GameMode.active === true;
             gameModeLink = data.GameMode.url || data.GameMode.link || '';
@@ -2275,46 +2660,15 @@
           }
           updateGameModeUI();
 
-          // TYPING STATUS
           typingStatusData = data.TypingStatus || {};
           updateTypingIndicatorUI();
 
-          if (data.UsersMap) {
-            userProfilesMap = data.UsersMap;
-            hasLoadedLeaderboard = true;
-            if (currentUser && userProfilesMap[currentUser.id]) {
-              const localScore = currentUser.score;
-              const localDp = currentUser.dp;
-              currentUser = {
-                ...currentUser,
-                ...userProfilesMap[currentUser.id],
-                score: Math.max(localScore || 0, userProfilesMap[currentUser.id].score || 0),
-                dp: userProfilesMap[currentUser.id].dp || localDp
-              };
-            }
-            updateTeacherTagUI();
-            updateGlobalRankMap();
-            renderRankings();
-          }
-          if (data.homePosts || data.posts) {
-            let posts1 = data.homePosts ? (Array.isArray(data.homePosts) ? data.homePosts : Object.values(data.homePosts)) : [];
-            let posts2 = data.posts ? (Array.isArray(data.posts) ? data.posts : Object.values(data.posts)) : [];
-            homePosts = [...posts1, ...posts2];
-            hasLoadedVideos = true;
-            renderVideosList();
-          } else {
-            hasLoadedVideos = true;
-            renderVideosList();
-          }
           if (data.Quizzes) {
             quizzesList = (Array.isArray(data.Quizzes) ? data.Quizzes : Object.values(data.Quizzes)).filter(Boolean);
-            renderQuizzesList();
-            renderTeacherPostedQuizzes();
           } else {
             quizzesList = [];
-            renderQuizzesList();
-            renderTeacherPostedQuizzes();
           }
+
           if (data.Papers) {
             let newPapers = Array.isArray(data.Papers) ? data.Papers : Object.values(data.Papers);
             checkPaperRollback(newPapers);
@@ -2326,33 +2680,71 @@
                 }
               });
             }
-            renderPapersList();
-
-            if (activePaperExamId && !isSubmittingPaperLock) {
-              const currentPaper = papersList.find(p => p.id === activePaperExamId);
-              const alreadyDone = currentUser && (isPaperBlockedLocally(currentUser.id, currentPaper?.id) || (currentPaper?.paperSubmissions && currentPaper.paperSubmissions[currentUser.id]));
-              if (currentPaper && !alreadyDone && (currentPaper.isAnswersDisabled || (currentPaper.expiresAt && Date.now() >= currentPaper.expiresAt))) {
-                submitFullPaperSet(true);
-              } else if (currentPaper && currentPaper.isAnswersDisabled && !alreadyDone) {
-                lockOpenExamModalUI();
-              }
-            }
           } else {
             checkPaperRollback([]);
             papersList = [];
-            renderPapersList();
           }
+
+          if (data.UsersMap) {
+            userProfilesMap = data.UsersMap;
+            hasLoadedLeaderboard = true;
+            if (currentUser && userProfilesMap[currentUser.id]) {
+              const localDp = currentUser.dp;
+              currentUser = {
+                ...currentUser,
+                ...userProfilesMap[currentUser.id],
+                dp: userProfilesMap[currentUser.id].dp || localDp
+              };
+            }
+            updateTeacherTagUI();
+            updateGlobalRankMap();
+            renderRankings();
+            maybeShowTop3WelcomePopupOnce();
+          }
+
+          renderQuizzesList();
+          renderTeacherPostedQuizzes();
+          renderPapersList();
+
+          if (activePaperExamId && !isSubmittingPaperLock) {
+            const currentPaper = papersList.find(p => p.id === activePaperExamId);
+            const alreadyDone = currentUser && (isPaperBlockedLocally(currentUser.id, currentPaper?.id) || (currentPaper?.paperSubmissions && currentPaper.paperSubmissions[currentUser.id]));
+            if (currentPaper && !alreadyDone && (currentPaper.isAnswersDisabled || (currentPaper.expiresAt && Date.now() >= currentPaper.expiresAt))) {
+              submitFullPaperSet(true);
+            } else if (currentPaper && currentPaper.isAnswersDisabled && !alreadyDone) {
+              lockOpenExamModalUI();
+            }
+          }
+
+          if (data.homePosts || data.posts) {
+            let posts1 = data.homePosts ? (Array.isArray(data.homePosts) ? data.homePosts : Object.values(data.homePosts)) : [];
+            let posts2 = data.posts ? (Array.isArray(data.posts) ? data.posts : Object.values(data.posts)) : [];
+            homePosts = [...posts1, ...posts2];
+            hasLoadedVideos = true;
+            renderVideosList();
+          } else {
+            hasLoadedVideos = true;
+            renderVideosList();
+          }
+
           if (data.Polls) {
             pollsList = Array.isArray(data.Polls) ? data.Polls : Object.values(data.Polls);
             renderPollsList();
           }
-          if (data.liveVideoData) {
+
+          if (data.liveVideoData && data.liveVideoData.videoId) {
+            hasActiveLiveStream = true;
+            activeLiveDataObj = data.liveVideoData;
+            updateLiveNavDotUI();
             renderLiveStream(data.liveVideoData);
           } else {
+            hasActiveLiveStream = false;
+            activeLiveDataObj = null;
+            updateLiveNavDotUI();
             document.getElementById('no-live-card').style.display = 'block';
             document.getElementById('live-player-card').style.display = 'none';
           }
-          
+
           if (currentUser && data.BlockedUsers) {
             blockedUsersMap = data.BlockedUsers[currentUser.id] || {};
             remoteBlockedByList = {};
@@ -2363,6 +2755,12 @@
             });
           }
 
+          if (data.GlobalChat) {
+            globalChatRawMessages = Array.isArray(data.GlobalChat) ? data.GlobalChat : Object.values(data.GlobalChat);
+          } else {
+            globalChatRawMessages = [];
+          }
+
           if (data.DirectChats) {
             allDirectChatsData = data.DirectChats;
           }
@@ -2370,27 +2768,31 @@
           detectNewItemsAndNotify(data);
 
           if (currentChatMode === 'home') {
+            updateGroupUnseenDotUI();
             renderChatUserList();
           } else if (currentChatMode === 'group') {
             updateGroupBlockStatusUI();
-            if (data.GlobalChat) {
-              let gList = Array.isArray(data.GlobalChat) ? data.GlobalChat : Object.values(data.GlobalChat);
-              renderChatMessages(mergeWithOwnLocalPending(gList, 'group'));
-            } else {
-              renderChatMessages(mergeWithOwnLocalPending([], 'group'));
-            }
+            const mergedGroup = mergeWithOwnLocalPending(globalChatRawMessages, 'group');
+            chatCacheMap['group'] = mergedGroup;
+            chatRoomLoadedOnceMap['group'] = true;
+            markMessagesAsSeen(mergedGroup);
+            renderChatMessages(mergedGroup, 'group');
           } else if (currentChatMode === 'dm' && activeTargetUserId) {
             const chatId = getDirectChatId(currentUser.id, activeTargetUserId);
             const chatObj = allDirectChatsData[chatId];
-            
             updateDmBlockStatusUI();
+            updateActiveDmHeaderOnlineStatus();
 
+            let msgArr = [];
             if (chatObj && chatObj.messages) {
-              let msgArr = Array.isArray(chatObj.messages) ? chatObj.messages : Object.values(chatObj.messages);
-              renderChatMessages(mergeWithOwnLocalPending(msgArr, 'dm', activeTargetUserId));
-            } else {
-              renderChatMessages(mergeWithOwnLocalPending([], 'dm', activeTargetUserId));
+              msgArr = Array.isArray(chatObj.messages) ? chatObj.messages : Object.values(chatObj.messages);
             }
+            const mergedDm = mergeWithOwnLocalPending(msgArr, 'dm', activeTargetUserId);
+            chatCacheMap[chatId] = mergedDm;
+            chatRoomLoadedOnceMap[chatId] = true;
+            markMessagesAsSeen(mergedDm);
+            recordSeenTimestampForDirectChat(activeTargetUserId, mergedDm);
+            renderChatMessages(mergedDm, chatId);
           }
         }
       } catch (e) {}
@@ -2398,13 +2800,32 @@
 
     setInterval(fetchFirebaseData, 2000);
 
+    // STRICTLY QUIZ + PAPER SCORE (NO BONUS / OTHER; DELETED QUIZ NOT COUNTED)
+    function calculateStudentScores(uid) {
+      let paperScore = 0;
+      papersList.forEach(p => {
+        if (p && p.paperSubmissions && p.paperSubmissions[uid]) {
+          paperScore += (p.paperSubmissions[uid].score || 0);
+        }
+      });
+
+      let quizScore = 0;
+      quizzesList.forEach(q => {
+        if (q && typeof q.correctIndex === 'number' && q.responses && q.responses[uid] !== undefined && q.responses[uid] === q.correctIndex) {
+          quizScore += 1;
+        }
+      });
+
+      const totalScore = quizScore + paperScore;
+      return { quizScore, paperScore, totalScore };
+    }
+
     function updateGlobalRankMap() {
-      // EXCLUDE SIR-TAGGED USERS FROM LEADERBOARD
       const usersArr = Object.keys(userProfilesMap)
         .filter(uid => !isTeacherUser(uid, userProfilesMap[uid]))
         .map(uid => ({
           id: uid,
-          score: userProfilesMap[uid].score || 0
+          score: calculateStudentScores(uid).totalScore
         })).sort((a, b) => b.score - a.score);
 
       globalRankMap = {};
@@ -2413,40 +2834,67 @@
       });
     }
 
+    function maybeShowTop3WelcomePopupOnce() {
+      if (hasShownTop3Popup || !currentUser || !hasLoadedLeaderboard) return;
+      const usersArr = Object.keys(userProfilesMap)
+        .filter(uid => !isTeacherUser(uid, userProfilesMap[uid]))
+        .map(uid => ({
+          id: uid,
+          score: calculateStudentScores(uid).totalScore,
+          ...userProfilesMap[uid]
+        })).sort((a, b) => b.score - a.score);
+
+      if (usersArr.length === 0) return;
+      hasShownTop3Popup = true;
+
+      const podiumEl = document.getElementById('top3-popup-podium');
+      podiumEl.innerHTML = '';
+
+      usersArr.slice(0, 3).forEach((u, idx) => {
+        const badgeClass = idx === 0 ? 'badge-gold' : (idx === 1 ? 'badge-silver' : 'badge-bronze');
+        const podiumClass = idx === 0 ? 'podium-rank-1' : (idx === 1 ? 'podium-rank-2' : 'podium-rank-3');
+        const rankLabel = idx === 0 ? '1st' : (idx === 1 ? '2nd' : '3rd');
+        const userDp = (u.id === 'admin_ranjan_sir')
+          ? 'https://res.cloudinary.com/vijvpsmy/image/upload/v1793725017/c8w7dvm0gwstvsjcibxh.jpg'
+          : (u.dp || 'https://api.dicebear.com/7.x/micah/svg?seed=User');
+
+        podiumEl.innerHTML += `
+          <div class="podium-card ${podiumClass}" onclick="closeTop3WelcomeModal(); openStudentScoreModal('${u.id}')">
+            <div class="podium-badge ${badgeClass}">${rankLabel}</div>
+            <div class="dp-wrapper" style="margin: 0 auto 4px auto;">
+              <img src="${userDp}" class="podium-avatar">
+              ${getRankBadgeHtml(u.id)}
+            </div>
+            <div style="font-size:0.74rem; font-weight:800; overflow:hidden; text-overflow:ellipsis;">${u.name}</div>
+            <div style="font-size:0.74rem; font-weight:800; color:#15803d;">${u.score} Score</div>
+          </div>
+        `;
+      });
+
+      const myRank = globalRankMap[currentUser.id];
+      document.getElementById('top3-you-rank-label').innerText = myRank ? `Rank #${myRank}` : 'Unranked';
+
+      const modal = document.getElementById('top3-welcome-modal');
+      const card = document.getElementById('top3-celebration-card');
+      card.classList.remove('celebration-pop-card');
+      void card.offsetWidth;
+      card.classList.add('celebration-pop-card');
+      modal.style.display = 'flex';
+    }
+
+    function closeTop3WelcomeModal() {
+      document.getElementById('top3-welcome-modal').style.display = 'none';
+    }
+
     function checkPaperRollback(newPapers) {
       if (!currentUser) return;
       papersList.forEach(oldP => {
         const matchingNew = newPapers.find(p => p.id === oldP.id);
         if (!matchingNew && oldP.paperSubmissions && oldP.paperSubmissions[currentUser.id]) {
-          const scoreToDeduct = oldP.paperSubmissions[currentUser.id].score || 0;
-          currentUser.score = Math.max(0, (currentUser.score || 0) - scoreToDeduct);
           localStorage.removeItem(getPaperLocalBlockKey(currentUser.id, oldP.id));
-          fetch(`${FIREBASE_URL}/UsersMap/${currentUser.id}.json`, { method: 'PUT', body: JSON.stringify(currentUser) });
-          showToast('A deleted paper set score was rolled back.', true);
+          showToast('A deleted paper set was removed.', true);
         }
       });
-    }
-
-    function calculateStudentScores(uid) {
-      let paperScore = 0;
-      papersList.forEach(p => {
-        if (p.paperSubmissions && p.paperSubmissions[uid]) {
-          paperScore += (p.paperSubmissions[uid].score || 0);
-        }
-      });
-
-      let totalScore = userProfilesMap[uid] ? (userProfilesMap[uid].score || 0) : 0;
-      let quizScore = 0;
-      quizzesList.forEach(q => {
-        if (q.responses && q.responses[uid] !== undefined && q.responses[uid] === q.correctIndex) {
-          quizScore += 1;
-        }
-      });
-
-      let otherScore = totalScore - (quizScore + paperScore);
-      if (otherScore < 0) otherScore = 0;
-
-      return { quizScore, paperScore, otherScore, totalScore };
     }
 
     function openStudentScoreModal(uid) {
@@ -2463,7 +2911,6 @@
       const scoreBox = document.getElementById('modal-score-box');
 
       if (isSir) {
-        // SIR TAG: SHOW ONLY AVATAR + NAME (NO SCORE)
         normalHeader.style.display = 'none';
         scoreBox.style.display = 'none';
         sirHeader.style.display = 'flex';
@@ -2479,10 +2926,9 @@
         document.getElementById('modal-student-roll').innerText = `Roll: ${u.roll || 'N/A'} | Class: ${u.classVal || '10th Class'}`;
         document.getElementById('modal-student-dp').src = userDp;
         document.getElementById('modal-rank-overlay').innerHTML = getRankBadgeHtml(uid);
-        
+
         document.getElementById('modal-score-quiz').innerText = `${scores.quizScore} Score`;
         document.getElementById('modal-score-paper').innerText = `${scores.paperScore} Score`;
-        document.getElementById('modal-score-other').innerText = `${scores.otherScore} Score`;
         document.getElementById('modal-score-total').innerText = `${scores.totalScore} Score`;
       }
 
@@ -2501,12 +2947,11 @@
       podiumContainer.innerHTML = '';
       listContainer.innerHTML = '';
 
-      // EXCLUDE SIR-TAGGED USERS FROM LEADERBOARD
       const usersArr = Object.keys(userProfilesMap)
         .filter(uid => !isTeacherUser(uid, userProfilesMap[uid]))
         .map(uid => ({
           id: uid,
-          score: userProfilesMap[uid].score || 0,
+          score: calculateStudentScores(uid).totalScore,
           ...userProfilesMap[uid]
         })).sort((a, b) => b.score - a.score);
 
@@ -2562,7 +3007,6 @@
       if (targetView) targetView.classList.add('active');
     }
 
-    // --- SIR QUIZ POSTING, VERTICAL BUILDING GRAPH & DELETE ---
     async function postTeacherQuiz() {
       if (!currentUser || !isTeacherUser(currentUser.id, currentUser)) {
         showToast('Only users with SIR Tag can post quizzes.', true);
@@ -2689,6 +3133,8 @@
 
         await fetch(`${FIREBASE_URL}/Quizzes.json`, { method: 'PUT', body: JSON.stringify(updated) });
         quizzesList = updated;
+        updateGlobalRankMap();
+        renderRankings();
         renderQuizzesList();
         renderTeacherPostedQuizzes();
         showToast('Quiz deleted successfully!');
@@ -2747,9 +3193,9 @@
 
           optsHtml += `
             <div style="margin-bottom: 8px;">
-              <button class="btn-submit ${lockAllOptions ? 'btn-disabled' : ''}" 
-                      style="${btnStyle} text-align: left; display: flex; justify-content: space-between; align-items: center;" 
-                      onclick="answerQuiz('${q.id}', ${optIdx})" 
+              <button class="btn-submit ${lockAllOptions ? 'btn-disabled' : ''}"
+                      style="${btnStyle} text-align: left; display: flex; justify-content: space-between; align-items: center;"
+                      onclick="answerQuiz('${q.id}', ${optIdx})"
                       ${lockAllOptions ? 'disabled' : ''}>
                 <span>${optText} ${hasAnswered && !isSyncingThisQuiz && optIdx === q.correctIndex ? '✅' : ''}</span>
                 ${hasAnswered && !isSyncingThisQuiz ? `<span style="font-size: 0.72rem; font-weight: 800;">${optVotes} votes (${pct}%)</span>` : ''}
@@ -2772,7 +3218,7 @@
         const loaderAboveQuestionHtml = isSyncingThisQuiz ? `
           <div class="quiz-sync-loader">
             <div class="quiz-spinner-ring"></div>
-            <span>Saving locally & fetching data...</span>
+            <span>Saving locally &amp; fetching data...</span>
           </div>
         ` : '';
 
@@ -2822,7 +3268,7 @@
           }
         }
 
-        let votersHtml = voters.length === 0 ? '<div style="font-size:0.75rem; color:var(--text-muted); margin-left:12px;">No votes</div>' : 
+        let votersHtml = voters.length === 0 ? '<div style="font-size:0.75rem; color:var(--text-muted); margin-left:12px;">No votes</div>' :
           voters.map(v => {
             let vDp = (v.id === 'admin_ranjan_sir') ? 'https://res.cloudinary.com/vijvpsmy/image/upload/v1793725017/c8w7dvm0gwstvsjcibxh.jpg' : (v.dp || 'https://api.dicebear.com/7.x/micah/svg?seed='+v.id);
             return `
@@ -2880,10 +3326,7 @@
         targetQuiz.responses[currentUser.id] = selectedOptIdx;
         quizzesList = latestList;
 
-        const isCorrect = (selectedOptIdx === targetQuiz.correctIndex);
-        if (isCorrect) {
-          currentUser.score = (currentUser.score || 0) + 1;
-        }
+        currentUser.score = calculateStudentScores(currentUser.id).totalScore;
 
         await fetch(`${FIREBASE_URL}/Quizzes.json`, { method: 'PUT', body: JSON.stringify(quizzesList) });
         await fetch(`${FIREBASE_URL}/UsersMap/${currentUser.id}.json`, { method: 'PUT', body: JSON.stringify(currentUser) });
@@ -2891,11 +3334,12 @@
         savePendingQuizzes(loadPendingQuizzes().filter(item => item.quizId !== quizId));
 
         delete syncingQuizMap[quizId];
+        updateGlobalRankMap();
         renderQuizzesList();
         renderTeacherPostedQuizzes();
         renderRankings();
 
-        if (isCorrect) {
+        if (selectedOptIdx === targetQuiz.correctIndex) {
           showToast('Correct Answer! +1 Score');
         } else {
           showToast('Wrong Answer!', true);
@@ -2907,7 +3351,7 @@
       }
     }
 
-    // --- YOUTUBE VIDEO LIST & FLOATING CLEAN PLAYER (150% - 200% ZOOM) ---
+    // --- YOUTUBE & CLOUDINARY FLOATING PLAYER + EXPAND TO NORMAL VIEW ---
     function buildEmbeddableYouTubeUrl(rawLink) {
       if (!rawLink) return '';
       const trimmed = String(rawLink).trim();
@@ -2971,25 +3415,18 @@
     }
 
     function handleVideoClick(url, isCloudinary, title) {
-      if (isCloudinary) {
-        activeVideoUrl = url;
-        const displayTitle = title || "Playing Media";
-        document.getElementById('cloud-v-title').innerText = displayTitle;
-        document.getElementById('fullscreen-v-title').innerText = displayTitle;
-        const vEl = document.getElementById('cloud-video-element');
-        vEl.src = url;
-        document.getElementById('cloud-video-modal').style.display = 'flex';
-        vEl.play();
-        document.getElementById('custom-play-pause-icon').className = "fa-solid fa-pause";
-      } else {
-        openYtMiniPlayer(url);
-      }
+      activeVideoUrl = url;
+      activeVideoIsCloud = !!isCloudinary;
+      activeVideoTitle = title || 'Playing Media';
+      openFloatingMediaPlayer(url, activeVideoIsCloud);
     }
 
-    function openYtMiniPlayer(rawLink) {
+    function openFloatingMediaPlayer(rawLink, isCloud) {
       const player = document.getElementById('floatingPlayer');
-      const iframe = document.getElementById('yt-mini-iframe');
-      if (!player || !iframe) return;
+      const ytIframe = document.getElementById('yt-mini-iframe');
+      const cloudVideo = document.getElementById('cloud-floating-video');
+      const videoInner = document.getElementById('videoInner');
+      if (!player || !ytIframe || !cloudVideo || !videoInner) return;
 
       player.classList.remove('mini');
       player.style.display = 'block';
@@ -2998,24 +3435,87 @@
       player.style.transform = 'translateX(-50%)';
       player.style.width = Math.min(window.innerWidth * 0.85, 720) + 'px';
 
-      iframe.src = buildEmbeddableYouTubeUrl(rawLink);
+      if (isCloud) {
+        ytIframe.src = '';
+        ytIframe.style.display = 'none';
+        cloudVideo.style.display = 'block';
+        cloudVideo.src = rawLink;
+        videoInner.classList.add('cloud-mode');
+        cloudVideo.play().catch(() => {});
+      } else {
+        cloudVideo.pause();
+        cloudVideo.src = '';
+        cloudVideo.style.display = 'none';
+        ytIframe.style.display = 'block';
+        ytIframe.src = buildEmbeddableYouTubeUrl(rawLink);
+        videoInner.classList.remove('cloud-mode');
+      }
 
-      // Lock rect to px coords after display
       const rect = player.getBoundingClientRect();
       player.style.left = rect.left + 'px';
       player.style.top = rect.top + 'px';
       player.style.transform = 'none';
-      updateFloatingSizeAndZoomByY(rect.top);
+      if (!isCloud) {
+        updateFloatingSizeAndZoomByY(rect.top);
+      } else {
+        videoInner.style.transform = 'none';
+      }
     }
 
-    function closeYtMiniPlayer() {
+    function closeFloatingPlayer() {
       const player = document.getElementById('floatingPlayer');
-      const iframe = document.getElementById('yt-mini-iframe');
-      if (iframe) iframe.src = '';
+      const ytIframe = document.getElementById('yt-mini-iframe');
+      const cloudVideo = document.getElementById('cloud-floating-video');
+      if (ytIframe) { ytIframe.src = ''; ytIframe.style.display = 'none'; }
+      if (cloudVideo) { cloudVideo.pause(); cloudVideo.src = ''; cloudVideo.style.display = 'none'; }
       if (player) {
         player.style.display = 'none';
         player.classList.remove('mini');
       }
+    }
+
+    // EXPAND FLOATING VIDEO (YOUTUBE OR CLOUDINARY) INTO NORMAL NON-FLOATING VIEW
+    function expandFloatingToNormalMode() {
+      const url = activeVideoUrl;
+      const isCloud = activeVideoIsCloud;
+      const title = activeVideoTitle || 'Video Player';
+      const cloudVideo = document.getElementById('cloud-floating-video');
+      const resumeTime = (isCloud && cloudVideo) ? cloudVideo.currentTime : 0;
+
+      closeFloatingPlayer();
+      openNormalNonFloatingPlayer(url, isCloud, title, resumeTime);
+    }
+
+    function openNormalNonFloatingPlayer(url, isCloud, title, resumeTime = 0) {
+      const fsPlayer = document.getElementById('dedicated-fullscreen-player');
+      const fsVideo = document.getElementById('fullscreen-video-element');
+      const expYt = document.getElementById('expanded-yt-iframe');
+      const cloudTransport = document.getElementById('fs-cloud-transport-row');
+      const cloudProgress = document.getElementById('fs-cloud-progress-track');
+
+      document.getElementById('fullscreen-v-title').innerText = title || 'Video Player';
+
+      if (isCloud) {
+        expYt.src = '';
+        expYt.style.display = 'none';
+        fsVideo.style.display = 'block';
+        fsVideo.src = url;
+        fsVideo.currentTime = resumeTime || 0;
+        cloudTransport.style.display = 'flex';
+        cloudProgress.style.display = 'block';
+        fsVideo.play().catch(() => {});
+        document.getElementById('fullscreen-play-pause-icon').className = "fa-solid fa-pause";
+      } else {
+        fsVideo.pause();
+        fsVideo.src = '';
+        fsVideo.style.display = 'none';
+        cloudTransport.style.display = 'none';
+        cloudProgress.style.display = 'none';
+        expYt.style.display = 'block';
+        expYt.src = buildEmbeddableYouTubeUrl(url);
+      }
+
+      fsPlayer.style.display = 'flex';
     }
 
     function updateFloatingSizeAndZoomByY(currentTop) {
@@ -3035,10 +3535,14 @@
       const newWidth = maxWidth - (maxWidth - minWidth) * progress;
       player.style.width = newWidth + 'px';
 
-      const minZoom = 1.5;
-      const maxZoom = 2.0;
-      const currentZoom = minZoom + (maxZoom - minZoom) * progress;
-      videoInner.style.transform = `scale(${currentZoom.toFixed(3)}) translateY(0%)`;
+      if (!activeVideoIsCloud) {
+        const minZoom = 1.5;
+        const maxZoom = 2.0;
+        const currentZoom = minZoom + (maxZoom - minZoom) * progress;
+        videoInner.style.transform = `scale(${currentZoom.toFixed(3)}) translateY(0%)`;
+      } else {
+        videoInner.style.transform = 'none';
+      }
 
       if (progress > 0.45) {
         player.classList.add('mini');
@@ -3123,7 +3627,7 @@
     }
 
     function toggleVideoControlsOverlay(mode) {
-      const ctrl = document.getElementById(mode === 'fullscreen' ? 'fullscreen-floating-controls' : 'video-floating-controls');
+      const ctrl = document.getElementById('fullscreen-floating-controls');
       if (!ctrl) return;
 
       if (ctrl.style.opacity === '0' || ctrl.style.opacity === '') {
@@ -3140,7 +3644,7 @@
     function startControlsHideTimer(mode) {
       if (controlsHideTimeout) clearTimeout(controlsHideTimeout);
       controlsHideTimeout = setTimeout(() => {
-        const ctrl = document.getElementById(mode === 'fullscreen' ? 'fullscreen-floating-controls' : 'video-floating-controls');
+        const ctrl = document.getElementById('fullscreen-floating-controls');
         if (ctrl) {
           ctrl.style.opacity = '0';
           ctrl.style.pointerEvents = 'none';
@@ -3149,8 +3653,9 @@
     }
 
     function toggleCustomPlayPause(mode) {
-      const vEl = document.getElementById(mode === 'fullscreen' ? 'fullscreen-video-element' : 'cloud-video-element');
-      const icon = document.getElementById(mode === 'fullscreen' ? 'fullscreen-play-pause-icon' : 'custom-play-pause-icon');
+      const vEl = document.getElementById('fullscreen-video-element');
+      const icon = document.getElementById('fullscreen-play-pause-icon');
+      if (!vEl) return;
       if (vEl.paused) {
         vEl.play();
         icon.className = "fa-solid fa-pause";
@@ -3162,58 +3667,23 @@
     }
 
     function skipVideoTime(sec, mode) {
-      const vEl = document.getElementById(mode === 'fullscreen' ? 'fullscreen-video-element' : 'cloud-video-element');
+      const vEl = document.getElementById('fullscreen-video-element');
+      if (!vEl) return;
       vEl.currentTime += sec;
       startControlsHideTimer(mode);
-    }
-
-    function launchDedicatedFullscreenVideo() {
-      const popupV = document.getElementById('cloud-video-element');
-      const currentTime = popupV ? popupV.currentTime : 0;
-      
-      closeCloudPlayer();
-
-      const fsPlayer = document.getElementById('dedicated-fullscreen-player');
-      const fsVideo = document.getElementById('fullscreen-video-element');
-      
-      fsVideo.src = activeVideoUrl;
-      fsVideo.currentTime = currentTime;
-      fsPlayer.style.display = 'flex';
-      fsVideo.play();
-      document.getElementById('fullscreen-play-pause-icon').className = "fa-solid fa-pause";
-      
-      if (fsPlayer.requestFullscreen) fsPlayer.requestFullscreen();
-      else if (fsPlayer.webkitRequestFullscreen) fsPlayer.webkitRequestFullscreen();
     }
 
     function closeDedicatedFullscreenVideo() {
       const fsPlayer = document.getElementById('dedicated-fullscreen-player');
       const fsVideo = document.getElementById('fullscreen-video-element');
-      fsVideo.pause();
-      fsVideo.src = '';
-      if (document.fullscreenElement) document.exitFullscreen();
+      const expYt = document.getElementById('expanded-yt-iframe');
+      if (fsVideo) { fsVideo.pause(); fsVideo.src = ''; }
+      if (expYt) { expYt.src = ''; }
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       fsPlayer.style.display = 'none';
     }
 
-    function closeCloudPlayer() {
-      const vEl = document.getElementById('cloud-video-element');
-      vEl.pause();
-      vEl.src = '';
-      document.getElementById('cloud-video-modal').style.display = 'none';
-    }
-
     document.addEventListener('DOMContentLoaded', () => {
-      const vEl = document.getElementById('cloud-video-element');
-      if (vEl) {
-        vEl.addEventListener('timeupdate', () => {
-          if (vEl.duration) {
-            let pct = (vEl.currentTime / vEl.duration) * 100;
-            const bar = document.getElementById('video-progress-bar');
-            if (bar) bar.style.width = pct + '%';
-          }
-        });
-      }
-
       const fsVideo = document.getElementById('fullscreen-video-element');
       if (fsVideo) {
         fsVideo.addEventListener('timeupdate', () => {
@@ -3274,9 +3744,9 @@
               Questions: ${p.questions.length} | Status: ${isSubmitted ? '✅ Submitted (Blocked)' : (isLocked || isExpired ? '🔒 Locked' : '🟢 Open')}
             </div>
             <div style="font-size:0.75rem; font-weight:800; color:#b91c1c; margin-bottom:10px;">${timeStatusDisplay}</div>
-            
+
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn-submit ${(isLocked || isExpired) && !isSubmitted ? 'btn-disabled':''}" 
+              <button class="btn-submit ${(isLocked || isExpired) && !isSubmitted ? 'btn-disabled':''}"
                       style="flex:1; min-width:130px;" onclick="openPaperExam('${p.id}')">
                 ${isSubmitted ? (isResultPublished ? 'Read Only' : 'Submitted (Locked)') : (isLocked || isExpired ? 'Paper Locked' : 'Start Paper')}
               </button>
@@ -3353,7 +3823,7 @@
 
       paper.questions.forEach((q, qIdx) => {
         const studentResp = (q.responses && q.responses[uid] !== undefined) ? q.responses[uid] : storedResponses[qIdx];
-        
+
         let qScoreVal = 0;
         let isCorrectQ = false;
         if (q.type === 'mcq') {
@@ -3379,7 +3849,7 @@
         } else {
           optionsHtml = q.options.map((o, oIdx) => `
             <label style="display:block; margin-top:4px; font-size:0.8rem; font-weight:700; color:#000;">
-              <input type="radio" name="view-rad-${qIdx}" value="${oIdx}" ${studentResp === oIdx ? 'checked' : ''} disabled> ${o}
+              <input type="radio" name="view-rad-${qIdx}" value="${oIdx}" ${(studentResp !== null && studentResp !== undefined && studentResp === oIdx) ? 'checked' : ''} disabled> ${o}
             </label>
           `).join('');
         }
@@ -3433,7 +3903,7 @@
           if (isSubmittingPaperLock) return;
           let timeLeft = localEnd - Date.now();
           const badge = document.getElementById('exam-timer-badge');
-          
+
           if (timeLeft > 0) {
             let m = Math.floor(timeLeft / (1000 * 60));
             let s = Math.floor((timeLeft % (1000 * 60)) / 1000);
@@ -3482,7 +3952,7 @@
           let qEarned = 0;
           let isQCorrect = false;
           if (q.type === 'mcq') {
-            if (savedAnswer !== undefined && savedAnswer === q.correctIndex) { qEarned = 1; isQCorrect = true; }
+            if (savedAnswer !== null && savedAnswer !== undefined && savedAnswer === q.correctIndex) { qEarned = 1; isQCorrect = true; }
           } else if (q.type === 'text') {
             if (typeof savedAnswer === 'object' && savedAnswer.status === 'CORRECT_TEXT') {
               qEarned = savedAnswer.score !== undefined ? savedAnswer.score : 1;
@@ -3495,7 +3965,7 @@
         }
 
         if (q.type === 'text') {
-          let tVal = typeof savedAnswer === 'object' ? savedAnswer.text : (savedAnswer !== undefined ? savedAnswer : '');
+          let tVal = typeof savedAnswer === 'object' ? savedAnswer.text : (savedAnswer !== undefined && savedAnswer !== null ? savedAnswer : '');
           qBox.innerHTML += `
             <div style="margin-bottom:14px; background:rgba(255,255,255,0.6); padding:10px; border-radius:14px; position:relative;">
               <div style="display:flex; justify-content:space-between; align-items:flex-start;">
@@ -3507,11 +3977,15 @@
             </div>
           `;
         } else {
-          let opts = q.options.map((o, oIdx) => `
-            <label style="display:block; margin-bottom:4px; font-size:0.8rem; font-weight:700;">
-              <input type="radio" name="paper-rad-${idx}" value="${oIdx}" ${savedAnswer === oIdx ? 'checked' : ''} ${isLockedOrSubmitted ? 'disabled' : ''}> ${o}
-            </label>
-          `).join('');
+          // NEVER AUTO-SELECT FIRST OPTION IF UNANSWERED (savedAnswer === null || savedAnswer === undefined)
+          let opts = q.options.map((o, oIdx) => {
+            const isChecked = (savedAnswer !== null && savedAnswer !== undefined && Number(savedAnswer) === oIdx);
+            return `
+              <label style="display:block; margin-bottom:4px; font-size:0.8rem; font-weight:700;">
+                <input type="radio" name="paper-rad-${idx}" value="${oIdx}" ${isChecked ? 'checked' : ''} ${isLockedOrSubmitted ? 'disabled' : ''}> ${o}
+              </label>
+            `;
+          }).join('');
 
           qBox.innerHTML += `
             <div style="margin-bottom:14px; background:rgba(255,255,255,0.6); padding:10px; border-radius:14px; position:relative;">
@@ -3585,6 +4059,7 @@
       if (closeBtn) closeBtn.disabled = true;
 
       const overlay = document.getElementById('paper-submit-lock-overlay');
+      document.getElementById('submit-progress-main-title').innerText = 'Submitting Paper Set...';
       overlay.style.display = 'flex';
       setSubmitLockProgress(0, 'Starting submission...');
 
@@ -3604,14 +4079,15 @@
             q.responses[currentUser.id] = typedVal;
             studentResponsesMap[idx] = typedVal;
           } else {
-            let selectedOpt = 0;
+            // Keep null when no radio button is checked (never default to option 0)
+            let selectedOpt = null;
             document.getElementsByName(`paper-rad-${idx}`).forEach(r => {
-              if (r.checked) selectedOpt = parseInt(r.value);
+              if (r.checked) selectedOpt = parseInt(r.value, 10);
             });
             q.responses[currentUser.id] = selectedOpt;
             studentResponsesMap[idx] = selectedOpt;
 
-            if (selectedOpt === q.correctIndex) {
+            if (selectedOpt !== null && selectedOpt === q.correctIndex) {
               scoreEarned += 1;
             }
           }
@@ -3623,7 +4099,7 @@
 
         paper.paperSubmissions = paper.paperSubmissions || {};
         paper.paperSubmissions[currentUser.id] = subRecord;
-        currentUser.score = (currentUser.score || 0) + scoreEarned;
+        currentUser.score = calculateStudentScores(currentUser.id).totalScore;
 
         setSubmitLockProgress(80, 'Syncing with Firebase...');
         await fetch(`${FIREBASE_URL}/Papers.json`, { method: 'PUT', body: JSON.stringify(papersList) });
@@ -3646,6 +4122,7 @@
         if (closeBtn) closeBtn.disabled = false;
         document.getElementById('paper-exam-modal').style.display = 'none';
         activePaperExamId = null;
+        updateGlobalRankMap();
         renderPapersList();
         renderRankings();
       }
@@ -3663,12 +4140,10 @@
       pollsList.forEach(p => {
         let hasVoted = false;
         let totalVotes = 0;
-        let maxVotes = 1;
 
         p.options.forEach(opt => {
           const count = Object.keys(opt.voters || {}).length;
           totalVotes += count;
-          if (count > maxVotes) maxVotes = count;
           if (opt.voters && currentUser && opt.voters[currentUser.id]) hasVoted = true;
         });
 
@@ -3722,23 +4197,39 @@
       renderPollsList();
     }
 
+    // LIVE STREAM: NORMAL / LARGE NON-FLOATING VIEW WHEN TAPPED
     function renderLiveStream(liveData) {
       if (!liveData || !liveData.videoId) return;
       document.getElementById('no-live-card').style.display = 'none';
       const pCard = document.getElementById('live-player-card');
       pCard.style.display = 'block';
+      const title = liveData.title || 'Live Broadcast';
+      const thumb = buildYouTubeThumbUrl(liveData.videoId);
+      const encodedId = encodeURIComponent(liveData.videoId);
+      const encodedTitle = encodeURIComponent(title);
 
       pCard.innerHTML = `
-        <div class="card" style="padding:12px; text-align:center;">
-          <h3 style="font-size:0.95rem; font-weight:800; margin-bottom:10px;">${liveData.title || 'Live Broadcast'}</h3>
-          <iframe width="100%" height="220" src="https://www.youtube.com/embed/${liveData.videoId}?autoplay=1" 
-                  frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                  allowfullscreen style="border-radius:18px;"></iframe>
+        <div class="card" style="padding:14px; text-align:center;">
+          <h3 style="font-size:0.95rem; font-weight:800; margin-bottom:10px;">${title}</h3>
+          <div class="video-card" style="margin-bottom:0;" onclick="openNormalNonFloatingPlayer(decodeURIComponent('${encodedId}'), false, decodeURIComponent('${encodedTitle}'))">
+            <span class="video-type-badge badge-yt">LIVE • Tap to Watch</span>
+            <div class="video-thumb-wrap" style="height:210px;">
+              <img src="${thumb}" class="video-thumb" style="height:210px;" onerror="this.src='https://placehold.co/400x210?text=Live+Class'">
+            </div>
+          </div>
         </div>
       `;
     }
 
-    // GROUP CHAT BLOCK STATUS CHECK
+    // SKELETON HELPER FOR CHAT ROOMS
+    function getChatSkeletonHtml() {
+      return `
+        <div class="skeleton-shimmer" style="height:46px; width:68%; align-self:flex-start;"></div>
+        <div class="skeleton-shimmer" style="height:46px; width:60%; align-self:flex-end;"></div>
+        <div class="skeleton-shimmer" style="height:46px; width:74%; align-self:flex-start;"></div>
+      `;
+    }
+
     function updateGroupBlockStatusUI() {
       const isBlockedByAdmin = currentUser && userProfilesMap[currentUser.id] && (userProfilesMap[currentUser.id].isBlocked === true || userProfilesMap[currentUser.id].blocked === true);
       const inputRow = document.getElementById('chat-active-input-row');
@@ -3757,11 +4248,23 @@
       }
     }
 
+    function updateGroupUnseenDotUI() {
+      const dot = document.getElementById('group-chat-unseen-dot');
+      if (!dot) return;
+      const groupMsgs = chatCacheMap['group'] || globalChatRawMessages || [];
+      dot.style.display = hasUnseenMessagesInList(groupMsgs) ? 'block' : 'none';
+    }
+
+    function updateActiveDmHeaderOnlineStatus() {
+      const el = document.getElementById('active-dm-online-badge');
+      if (!el || !activeTargetUserId) return;
+      el.innerHTML = getOnlineStatusBadgeHtml(activeTargetUserId);
+    }
+
     function openGroupChat() {
       currentChatMode = 'group';
       activeTargetUserId = null;
-      lastRenderedChatSignature = '';
-      lastChatMsgCount = 0;
+      chatRoomSigMap['group'] = '';
       document.getElementById('new-msg-scroll-btn').style.display = 'none';
       document.getElementById('chat-home-view').style.display = 'none';
       document.getElementById('chat-active-view').style.display = 'block';
@@ -3782,15 +4285,23 @@
           </div>
         </div>
       `;
+
+      const container = document.getElementById('chat-messages-container');
+      if (chatRoomLoadedOnceMap['group'] && chatCacheMap['group']) {
+        markMessagesAsSeen(chatCacheMap['group']);
+        renderChatMessages(chatCacheMap['group'], 'group', true);
+      } else {
+        container.innerHTML = getChatSkeletonHtml();
+      }
       fetchFirebaseData();
     }
 
     function openDirectChat(targetUid) {
       if (!currentUser || currentUser.id === targetUid) return;
+      const chatId = getDirectChatId(currentUser.id, targetUid);
       currentChatMode = 'dm';
       activeTargetUserId = targetUid;
-      lastRenderedChatSignature = '';
-      lastChatMsgCount = 0;
+      chatRoomSigMap[chatId] = '';
       document.getElementById('new-msg-scroll-btn').style.display = 'none';
       document.getElementById('chat-home-view').style.display = 'none';
       document.getElementById('chat-active-view').style.display = 'block';
@@ -3816,10 +4327,19 @@
           </div>
           <div>
             <h2 style="font-size:0.95rem;">${targetUser.name} ${isTargetSir ? '<span class="sir-badge-tag">SIR</span>' : ''}</h2>
-            ${isTargetSir ? '' : `<span style="font-size:0.65rem; color:var(--text-muted);">Roll: ${targetUser.roll || 'N/A'}</span>`}
+            <div id="active-dm-online-badge">${getOnlineStatusBadgeHtml(targetUid)}</div>
           </div>
         </div>
       `;
+
+      const container = document.getElementById('chat-messages-container');
+      if (chatRoomLoadedOnceMap[chatId] && chatCacheMap[chatId]) {
+        markMessagesAsSeen(chatCacheMap[chatId]);
+        recordSeenTimestampForDirectChat(targetUid, chatCacheMap[chatId]);
+        renderChatMessages(chatCacheMap[chatId], chatId, true);
+      } else {
+        container.innerHTML = getChatSkeletonHtml();
+      }
       fetchFirebaseData();
     }
 
@@ -3861,6 +4381,7 @@
       document.getElementById('chat-input-bar-container').style.display = 'none';
 
       document.getElementById('chat-header-left').innerHTML = `<h2>Ranjan Sir Academy</h2>`;
+      updateGroupUnseenDotUI();
       renderChatUserList();
     }
 
@@ -3894,7 +4415,7 @@
       userKeys.sort((aUid, bUid) => {
         const chatAId = getDirectChatId(currentUser ? currentUser.id : '', aUid);
         const chatBId = getDirectChatId(currentUser ? currentUser.id : '', bUid);
-        
+
         let lastTimeA = 0;
         let lastTimeB = 0;
 
@@ -3931,16 +4452,30 @@
         const isSir = isTeacherUser(uid, u);
         let userDp = (uid === 'admin_ranjan_sir') ? 'https://res.cloudinary.com/vijvpsmy/image/upload/v1793725017/c8w7dvm0gwstvsjcibxh.jpg' : (u.dp || 'https://api.dicebear.com/7.x/micah/svg?seed=User');
 
+        const chatId = currentUser ? getDirectChatId(currentUser.id, uid) : '';
+        let dmMsgs = [];
+        if (chatCacheMap[chatId]) {
+          dmMsgs = chatCacheMap[chatId];
+        } else if (allDirectChatsData[chatId] && allDirectChatsData[chatId].messages) {
+          dmMsgs = Array.isArray(allDirectChatsData[chatId].messages)
+            ? allDirectChatsData[chatId].messages
+            : Object.values(allDirectChatsData[chatId].messages);
+        }
+        const showBlueDot = hasUnseenMessagesInList(dmMsgs);
+
         container.innerHTML += `
           <div class="rank-list-item" style="${isBlocked ? 'opacity:0.5;' : ''}" onclick="openDirectChat('${uid}')">
             <div class="dp-wrapper">
               <img src="${userDp}" style="width:45px; height:45px; border-radius:50%; object-fit:cover; ${isSir ? 'border:2px solid #FFA500;' : ''}">
               ${isSir ? `<div class="sir-avatar-pill">SIR</div>` : getRankBadgeHtml(uid)}
             </div>
-            <div style="flex:1;">
+            <div style="flex:1; min-width:0;">
               <div style="font-size:0.9rem; font-weight:800;">${u.name} ${isSir ? '<span class="sir-badge-tag">SIR</span>' : ''} ${isBlocked ? '(Blocked)' : ''}</div>
-              <div style="font-size:0.7rem; color:var(--text-muted);">${isSir ? 'Academy Faculty' : `Roll: ${u.roll || 'N/A'} | Class: ${u.classVal || '10th Class'}`}</div>
+              <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                ${getOnlineStatusBadgeHtml(uid)}
+              </div>
             </div>
+            ${showBlueDot ? `<div class="unseen-blue-dot"></div>` : ''}
             <i class="fa-solid fa-comment" style="color:#15803d; font-size:1.1rem;"></i>
           </div>
         `;
@@ -3979,9 +4514,10 @@
 
       const chatId = getDirectChatId(currentUser.id, activeTargetUserId);
       await fetch(`${FIREBASE_URL}/DirectChats/${chatId}.json`, { method: 'DELETE' });
+      delete chatCacheMap[chatId];
 
       showToast('Chat history deleted.');
-      renderChatMessages([], true);
+      renderChatMessages([], chatId, true);
       document.getElementById('chat-dropdown-menu').style.display = 'none';
     }
 
@@ -3991,7 +4527,8 @@
       document.getElementById('chat-multi-btn-text').innerText = isChatMultiSelect ? "Cancel Selection" : "Multi-Select Delete";
       showToast(isChatMultiSelect ? "Multi-select enabled. Tap your messages/photos to select." : "Multi-select disabled.");
       updateBatchDeleteBar();
-      renderChatMessages(currentChatList, true);
+      const roomKey = currentChatMode === 'group' ? 'group' : (activeTargetUserId ? getDirectChatId(currentUser.id, activeTargetUserId) : 'group');
+      renderChatMessages(currentChatList, roomKey, true);
     }
 
     function updateBatchDeleteBar() {
@@ -4025,17 +4562,20 @@
 
           if (currentChatMode === 'group') {
             currentChatList = currentChatList.filter(m => !selectedChatMsgIds.has(m.msgId));
+            chatCacheMap['group'] = currentChatList;
             await fetch(`${FIREBASE_URL}/GlobalChat.json`, { method: 'PUT', body: JSON.stringify(currentChatList) });
           } else if (currentChatMode === 'dm' && activeTargetUserId) {
             const chatId = getDirectChatId(currentUser.id, activeTargetUserId);
             currentChatList = currentChatList.filter(m => !selectedChatMsgIds.has(m.msgId));
+            chatCacheMap[chatId] = currentChatList;
             await fetch(`${FIREBASE_URL}/DirectChats/${chatId}/messages.json`, { method: 'PUT', body: JSON.stringify(currentChatList) });
           }
           selectedChatMsgIds.clear();
           isChatMultiSelect = false;
           document.getElementById('chat-multi-btn-text').innerText = "Multi-Select Delete";
           updateBatchDeleteBar();
-          renderChatMessages(currentChatList, true);
+          const roomKey = currentChatMode === 'group' ? 'group' : getDirectChatId(currentUser.id, activeTargetUserId);
+          renderChatMessages(currentChatList, roomKey, true);
           showToast('Selected items deleted!');
         } catch (e) {
           showToast('Error deleting messages.', true);
@@ -4079,24 +4619,52 @@
       });
     }
 
-    function renderChatMessages(messages, forceRender = false) {
+    function renderChatMessages(messages, roomKey = 'group', forceRender = false) {
       const container = document.getElementById('chat-messages-container');
       const scrollArea = document.getElementById('main-content-scroll');
       if (!container || !scrollArea) return;
 
       const uniqueMessages = deduplicateMessagesById(messages || []);
-      const signature = uniqueMessages.map(m => `${m.msgId}:${selectedChatMsgIds.has(m.msgId) ? 1 : 0}`).join('|');
 
-      // Avoid wiping DOM unnecessarily during polling (prevents breaking touch/scroll/hold)
-      if (!forceRender && signature === lastRenderedChatSignature) return;
+      // Determine latest message from other party in DM (used to clear Seen receipt when other sends a new message)
+      let latestOtherMsgTime = 0;
+      if (currentChatMode === 'dm' && activeTargetUserId) {
+        uniqueMessages.forEach(m => {
+          if (m.senderId === activeTargetUserId && (m.timestamp || 0) > latestOtherMsgTime) {
+            latestOtherMsgTime = m.timestamp || 0;
+          }
+        });
+      }
 
-      const hasNewMessages = uniqueMessages.length > lastChatMsgCount && lastChatMsgCount > 0;
+      // Find my latest sent message index
+      let myLatestIdx = -1;
+      for (let i = uniqueMessages.length - 1; i >= 0; i--) {
+        if (currentUser && uniqueMessages[i].senderId === currentUser.id) {
+          myLatestIdx = i;
+          break;
+        }
+      }
+
+      const signature = uniqueMessages.map((m, idx) => {
+        const isMyLatest = (idx === myLatestIdx);
+        const seenTag = (currentChatMode === 'dm' && isMyLatest && m.seenAt && (m.timestamp || 0) > latestOtherMsgTime)
+          ? `seen:${formatTimeAgo(m.seenAt)}`
+          : 'noseen';
+        return `${m.msgId}:${selectedChatMsgIds.has(m.msgId) ? 1 : 0}:${seenTag}`;
+      }).join('|');
+
+      const prevSig = chatRoomSigMap[roomKey] || '';
+      const prevCount = chatRoomCountMap[roomKey] || 0;
+
+      if (!forceRender && signature === prevSig) return;
+
+      const hasNewMessages = uniqueMessages.length > prevCount && prevCount > 0;
       const distFromBottom = scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight;
       const isReadingMode = distFromBottom > 220;
 
-      lastRenderedChatSignature = signature;
-      lastChatMsgCount = uniqueMessages.length;
-      
+      chatRoomSigMap[roomKey] = signature;
+      chatRoomCountMap[roomKey] = uniqueMessages.length;
+
       container.innerHTML = '';
       currentChatList = uniqueMessages;
 
@@ -4105,12 +4673,12 @@
         return;
       }
 
-      uniqueMessages.forEach(msg => {
+      uniqueMessages.forEach((msg, idx) => {
         if (!msg) return;
         const isMy = currentUser && (msg.senderId === currentUser.id);
         const uProf = userProfilesMap[msg.senderId] || {};
         const senderIsSir = isTeacherUser(msg.senderId, uProf);
-        
+
         const dpDisplay = (msg.senderId === 'admin_ranjan_sir' || msg.isAdmin)
           ? 'https://res.cloudinary.com/vijvpsmy/image/upload/v1793725017/c8w7dvm0gwstvsjcibxh.jpg'
           : (uProf.dp || 'https://api.dicebear.com/7.x/micah/svg?seed=User');
@@ -4118,7 +4686,7 @@
 
         const msgDiv = document.createElement('div');
         msgDiv.className = `chat-message ${isMy ? 'my-message' : (msg.isAdmin ? 'admin-message' : 'other-message')}`;
-        
+
         let replyHtml = '';
         if (msg.replyTo) {
           replyHtml = `
@@ -4142,6 +4710,12 @@
         const sirAvatarPill = senderIsSir ? `<div class="sir-avatar-pill">SIR</div>` : '';
         const bubbleClass = `chat-bubble ${senderIsSir && !msg.isAdmin ? 'sir-bubble' : ''} ${isSelected ? 'selected-for-del' : ''}`;
 
+        // SEEN RECEIPT ONLY ON MY LATEST SENT MESSAGE IN PERSONAL CHAT, UNTIL OTHER USER SENDS A NEW MESSAGE
+        let seenReceiptHtml = '';
+        if (currentChatMode === 'dm' && isMy && idx === myLatestIdx && msg.seenAt && (msg.timestamp || 0) > latestOtherMsgTime) {
+          seenReceiptHtml = `<div class="seen-receipt-text">Seen • ${formatTimeAgo(msg.seenAt)}</div>`;
+        }
+
         msgDiv.innerHTML = `
           <div class="dp-wrapper" onclick="openStudentScoreModal('${msg.senderId}')" style="cursor:pointer; flex-shrink:0;">
             <img src="${dpDisplay}" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid ${senderIsSir ? '#FFA500' : 'var(--card-border)'};">
@@ -4155,13 +4729,13 @@
               ${parsedContent ? `<div style="margin-top:${msg.imageUrl ? '6px' : '0'};">${parsedContent}</div>` : ''}
               ${isSelected ? ' <i class="fa-solid fa-check" style="color:#ef4444;"></i>' : ''}
             </div>
+            ${seenReceiptHtml}
           </div>
         `;
 
         const wrapper = msgDiv.querySelector('.chat-bubble-wrapper');
         const bubbleEl = msgDiv.querySelector('.chat-bubble');
-        
-        // 1. SWIPE-TO-REPLY (ONLY TRIGGER ON RELEASE) + 2. STATIONARY LONG-PRESS DELETE
+
         let touchStartX = 0;
         let touchStartY = 0;
         let currentSwipeX = 0;
@@ -4185,7 +4759,7 @@
               if (isMy) {
                 if (!isChatMultiSelect) toggleChatMultiSelect();
                 selectedChatMsgIds.add(msg.msgId);
-                renderChatMessages(currentChatList, true);
+                renderChatMessages(currentChatList, roomKey, true);
                 updateBatchDeleteBar();
               } else {
                 showToast("You can only delete your own messages.", true);
@@ -4200,7 +4774,6 @@
           const diffX = t.clientX - touchStartX;
           const diffY = t.clientY - touchStartY;
 
-          // Cancel long-press if user moves finger even slightly
           if (Math.abs(diffX) > MOVE_CANCEL_LIMIT || Math.abs(diffY) > MOVE_CANCEL_LIMIT) {
             movedDuringTouch = true;
             if (chatHoldTimer) {
@@ -4209,7 +4782,6 @@
             }
           }
 
-          // Allow smooth left-to-right drag and returning right-to-left without triggering reply yet
           if (diffX > 0 && Math.abs(diffX) > Math.abs(diffY)) {
             currentSwipeX = Math.min(diffX, SWIPE_THRESHOLD + 25);
             bubbleEl.style.transform = `translateX(${currentSwipeX}px)`;
@@ -4228,7 +4800,6 @@
           isSwiping = false;
           bubbleEl.style.transition = 'transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)';
 
-          // ONLY trigger reply when released past threshold (if user dragged back left, currentSwipeX < threshold -> ignored)
           if (currentSwipeX >= SWIPE_THRESHOLD) {
             if (navigator.vibrate) navigator.vibrate(40);
             setReplyMessage(msg.msgId, msg.senderName || uProf.name || 'Student', msg.text || (msg.imageUrl ? '[Photo]' : ''));
@@ -4248,7 +4819,6 @@
           bubbleEl.style.transform = 'translateX(0px)';
         });
 
-        // Desktop mouse long-press support
         bubbleEl.addEventListener('mousedown', (e) => {
           const mx = e.clientX;
           const my = e.clientY;
@@ -4271,7 +4841,7 @@
               if (isMy) {
                 if (!isChatMultiSelect) toggleChatMultiSelect();
                 selectedChatMsgIds.add(msg.msgId);
-                renderChatMessages(currentChatList, true);
+                renderChatMessages(currentChatList, roomKey, true);
                 updateBatchDeleteBar();
               } else {
                 showToast("You can only delete your own messages.", true);
@@ -4287,7 +4857,6 @@
         container.appendChild(msgDiv);
       });
 
-      // SMART AUTO-SCROLL & "NEW MESSAGE ↓" BUTTON
       if (!isReadingMode) {
         scrollArea.scrollTop = scrollArea.scrollHeight;
         document.getElementById('new-msg-scroll-btn').style.display = 'none';
@@ -4315,11 +4884,11 @@
         if (btnText) btnText.innerText = "Multi-Select Delete";
       }
 
-      renderChatMessages(currentChatList, true);
+      const roomKey = currentChatMode === 'group' ? 'group' : (activeTargetUserId ? getDirectChatId(currentUser.id, activeTargetUserId) : 'group');
+      renderChatMessages(currentChatList, roomKey, true);
       updateBatchDeleteBar();
     }
 
-    // GALLERY SELECTION & CLOUDINARY UPLOAD FOR CHAT IMAGES
     function triggerChatGallerySelection() {
       if (!currentUser) { showToast('Please login first!', true); return; }
       const isBlockedByAdmin = userProfilesMap[currentUser.id] && (userProfilesMap[currentUser.id].isBlocked === true || userProfilesMap[currentUser.id].blocked === true);
@@ -4385,10 +4954,10 @@
     async function sendChatMessageWithMedia(imageUrl) {
       if (!currentUser) return;
       const inputEl = document.getElementById('chat-message-input');
-      const text = inputEl.value.trim();
+      const text = inputEl ? inputEl.value.trim() : '';
 
       const newMsg = {
-        msgId: 'msg_' + Date.now(),
+        msgId: 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
         senderId: currentUser.id,
         senderName: currentUser.name,
         text: text,
@@ -4398,29 +4967,39 @@
         replyTo: replyingToMsg ? { ...replyingToMsg } : null
       };
 
+      if (inputEl) inputEl.value = '';
       cancelReplyMessage();
       clearMyTypingStatus();
-      inputEl.value = '';
 
-      if (currentChatMode === 'group') {
-        seenGroupMsgIds.add(newMsg.msgId);
-        saveOwnSentMsgLocally(newMsg, 'group');
-        renderChatMessages(mergeWithOwnLocalPending(currentChatList, 'group'), true);
-        flushOwnPendingMessages();
-      } else if (currentChatMode === 'dm' && activeTargetUserId) {
-        seenDmMsgIds.add(newMsg.msgId);
-        saveOwnSentMsgLocally(newMsg, 'dm', activeTargetUserId);
-        renderChatMessages(mergeWithOwnLocalPending(currentChatList, 'dm', activeTargetUserId), true);
-        flushOwnPendingMessages();
+      const ctxType = currentChatMode === 'group' ? 'group' : 'dm';
+      const targetId = currentChatMode === 'dm' ? activeTargetUserId : '';
+      saveOwnSentMsgLocally(newMsg, ctxType, targetId);
+
+      const roomKey = ctxType === 'group' ? 'group' : getDirectChatId(currentUser.id, targetId);
+      const nextArr = deduplicateMessagesById([...(chatCacheMap[roomKey] || []), newMsg]);
+      chatCacheMap[roomKey] = nextArr;
+      chatRoomLoadedOnceMap[roomKey] = true;
+      renderChatMessages(nextArr, roomKey, true);
+
+      try {
+        if (ctxType === 'group') {
+          await fetch(`${FIREBASE_URL}/GlobalChat.json`, { method: 'POST', body: JSON.stringify(newMsg) });
+          markOwnMsgSyncedLocally(newMsg.msgId);
+        } else if (ctxType === 'dm' && targetId) {
+          const chatId = getDirectChatId(currentUser.id, targetId);
+          await fetch(`${FIREBASE_URL}/DirectChats/${chatId}/messages.json`, { method: 'POST', body: JSON.stringify(newMsg) });
+          markOwnMsgSyncedLocally(newMsg.msgId);
+          await fetch(`${FIREBASE_URL}/DirectChats/${chatId}/participants/${currentUser.id}.json`, { method: 'PUT', body: JSON.stringify(true) });
+          await fetch(`${FIREBASE_URL}/DirectChats/${chatId}/participants/${targetId}.json`, { method: 'PUT', body: JSON.stringify(true) });
+        }
+      } catch (e) {
+        showToast('Saved locally. Will sync when connected.', true);
       }
     }
 
     async function sendChatMessage() {
-      if (!currentUser) {
-        showToast('Please login first!', true);
-        return;
-      }
       const inputEl = document.getElementById('chat-message-input');
+      if (!inputEl || !currentUser) return;
       const text = inputEl.value.trim();
       if (!text) return;
 
@@ -4436,7 +5015,7 @@
       }
 
       const newMsg = {
-        msgId: 'msg_' + Date.now(),
+        msgId: 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
         senderId: currentUser.id,
         senderName: currentUser.name,
         text: text,
@@ -4445,48 +5024,59 @@
         replyTo: replyingToMsg ? { ...replyingToMsg } : null
       };
 
+      inputEl.value = '';
       cancelReplyMessage();
       clearMyTypingStatus();
-      inputEl.value = '';
 
-      if (currentChatMode === 'group') {
-        seenGroupMsgIds.add(newMsg.msgId);
-        saveOwnSentMsgLocally(newMsg, 'group');
-        renderChatMessages(mergeWithOwnLocalPending(currentChatList, 'group'), true);
-        flushOwnPendingMessages();
-      } else if (currentChatMode === 'dm' && activeTargetUserId) {
-        seenDmMsgIds.add(newMsg.msgId);
-        saveOwnSentMsgLocally(newMsg, 'dm', activeTargetUserId);
-        renderChatMessages(mergeWithOwnLocalPending(currentChatList, 'dm', activeTargetUserId), true);
-        flushOwnPendingMessages();
+      const ctxType = currentChatMode === 'group' ? 'group' : 'dm';
+      const targetId = currentChatMode === 'dm' ? activeTargetUserId : '';
+      saveOwnSentMsgLocally(newMsg, ctxType, targetId);
+
+      const roomKey = ctxType === 'group' ? 'group' : getDirectChatId(currentUser.id, targetId);
+      const nextArr = deduplicateMessagesById([...(chatCacheMap[roomKey] || []), newMsg]);
+      chatCacheMap[roomKey] = nextArr;
+      chatRoomLoadedOnceMap[roomKey] = true;
+      renderChatMessages(nextArr, roomKey, true);
+
+      try {
+        if (ctxType === 'group') {
+          await fetch(`${FIREBASE_URL}/GlobalChat.json`, { method: 'POST', body: JSON.stringify(newMsg) });
+          markOwnMsgSyncedLocally(newMsg.msgId);
+        } else if (ctxType === 'dm' && targetId) {
+          const chatId = getDirectChatId(currentUser.id, targetId);
+          await fetch(`${FIREBASE_URL}/DirectChats/${chatId}/messages.json`, { method: 'POST', body: JSON.stringify(newMsg) });
+          markOwnMsgSyncedLocally(newMsg.msgId);
+          await fetch(`${FIREBASE_URL}/DirectChats/${chatId}/participants/${currentUser.id}.json`, { method: 'PUT', body: JSON.stringify(true) });
+          await fetch(`${FIREBASE_URL}/DirectChats/${chatId}/participants/${targetId}.json`, { method: 'PUT', body: JSON.stringify(true) });
+        }
+      } catch (e) {
+        showToast('Saved locally. Will sync when connected.', true);
       }
     }
 
-    function handleChatKeyPress(event) {
-      if (event.key === 'Enter') {
+    function handleChatKeyPress(e) {
+      if (e.key === 'Enter') {
         sendChatMessage();
       }
     }
 
-    // FULLSCREEN IMAGE LIGHTBOX & ZOOM CONTROLS
     function openImageLightbox(url) {
-      const modal = document.getElementById('image-lightbox-modal');
+      currentZoomScale = 1;
       const img = document.getElementById('lightbox-img');
       img.src = url;
-      currentZoomScale = 1;
-      img.style.transform = `scale(${currentZoomScale})`;
-      modal.style.display = 'flex';
+      img.style.transform = `scale(1)`;
+      document.getElementById('image-lightbox-modal').style.display = 'flex';
     }
 
     function closeImageLightbox() {
-      const modal = document.getElementById('image-lightbox-modal');
-      modal.style.display = 'none';
+      document.getElementById('image-lightbox-modal').style.display = 'none';
       document.getElementById('lightbox-img').src = '';
     }
 
     function setupLightboxZoomControls() {
       const container = document.getElementById('lightbox-image-container');
       const img = document.getElementById('lightbox-img');
+      if (!container || !img) return;
 
       container.addEventListener('touchstart', (e) => {
         if (e.touches.length === 2) {
@@ -4497,86 +5087,93 @@
           );
           zoomInitialScale = currentZoomScale;
         }
-      });
+      }, { passive: false });
 
       container.addEventListener('touchmove', (e) => {
         if (isPinching && e.touches.length === 2) {
+          e.preventDefault();
           const currentDist = Math.hypot(
             e.touches[0].clientX - e.touches[1].clientX,
             e.touches[0].clientY - e.touches[1].clientY
           );
-          if (zoomStartDist > 0) {
-            const scale = (currentDist / zoomStartDist) * zoomInitialScale;
-            currentZoomScale = Math.min(Math.max(1, scale), 4);
-            img.style.transform = `scale(${currentZoomScale})`;
-          }
+          const scaleFactor = currentDist / zoomStartDist;
+          currentZoomScale = Math.max(1, Math.min(4, zoomInitialScale * scaleFactor));
+          img.style.transform = `scale(${currentZoomScale.toFixed(3)})`;
         }
-      });
+      }, { passive: false });
 
       container.addEventListener('touchend', (e) => {
-        if (e.touches.length < 2) {
-          isPinching = false;
-        }
-      });
-
-      let lastTapTime = 0;
-      container.addEventListener('click', (e) => {
-        const currentTime = new Date().getTime();
-        const tapLength = currentTime - lastTapTime;
-        if (tapLength < 300 && tapLength > 0) {
-          if (currentZoomScale > 1) {
-            currentZoomScale = 1;
-          } else {
-            currentZoomScale = 2.5;
-          }
-          img.style.transform = `scale(${currentZoomScale})`;
-        }
-        lastTapTime = currentTime;
+        if (e.touches.length < 2) isPinching = false;
       });
     }
 
     function switchTab(tabName) {
-      if (tabName === 'teacher-quiz' && (!currentUser || !isTeacherUser(currentUser.id, currentUser))) {
-        showToast('SIR Tag required to open Quiz post tab.', true);
-        return;
-      }
-      if (tabName === 'game' && (!gameModeEnabled || !gameModeLink)) {
-        showToast('Game mode is currently off.', true);
-        return;
-      }
+      clearMyTypingStatus();
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      const activeNav = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+      if (activeNav) activeNav.classList.add('active');
 
-      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
-      const targetSec = document.getElementById('view-' + tabName);
-      if (targetSec) targetSec.classList.add('active');
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      const activeView = document.getElementById('view-' + tabName);
+      if (activeView) activeView.classList.add('active');
 
-      document.querySelectorAll('.nav-item').forEach(item => {
-        item.classList.toggle('active', item.getAttribute('data-tab') === tabName);
-      });
+      const gameView = document.getElementById('view-game');
+      const gameIframe = document.getElementById('game-iframe');
+      const gameSkel = document.getElementById('game-skeleton-overlay');
 
-      if (tabName === 'chat') {
-        closeActiveChat();
+      if (tabName === 'game') {
+        if (gameModeEnabled && gameModeLink) {
+          if (loadedGameUrl !== gameModeLink) {
+            gameSkel.style.display = 'flex';
+            gameIframe.src = gameModeLink;
+            loadedGameUrl = gameModeLink;
+          }
+        } else {
+          switchTab('home');
+          return;
+        }
       } else {
-        clearMyTypingStatus();
-        document.getElementById('new-msg-scroll-btn').style.display = 'none';
-        document.getElementById('chat-input-bar-container').style.display = 'none';
+        if (gameView) gameView.classList.remove('active');
       }
 
       if (tabName === 'teacher-quiz') {
+        if (!currentUser || !isTeacherUser(currentUser.id, currentUser)) {
+          switchTab('home');
+          return;
+        }
         renderTeacherPostedQuizzes();
       }
 
-      if (tabName === 'game') {
-        const iframe = document.getElementById('game-iframe');
-        const skel = document.getElementById('game-skeleton-overlay');
-        if (loadedGameUrl !== gameModeLink) {
-          skel.style.display = 'flex';
-          iframe.src = gameModeLink;
-          loadedGameUrl = gameModeLink;
+      if (tabName === 'profile') populateProfileForm();
+
+      if (tabName === 'chat') {
+        if (currentChatMode === 'home') {
+          document.getElementById('chat-home-view').style.display = 'block';
+          document.getElementById('chat-active-view').style.display = 'none';
+          document.getElementById('chat-header-right').style.display = 'none';
+          document.getElementById('chat-input-bar-container').style.display = 'none';
+          document.getElementById('new-msg-scroll-btn').style.display = 'none';
+          document.getElementById('typing-indicator-bar').style.display = 'none';
+          document.getElementById('chat-header-left').innerHTML = `<h2>Ranjan Sir Academy</h2>`;
+          updateGroupUnseenDotUI();
+          renderChatUserList();
+        } else {
+          document.getElementById('chat-home-view').style.display = 'none';
+          document.getElementById('chat-active-view').style.display = 'block';
+          document.getElementById('chat-input-bar-container').style.display = 'flex';
+          updateTypingIndicatorUI();
         }
+      } else {
+        document.getElementById('chat-input-bar-container').style.display = 'none';
+        document.getElementById('new-msg-scroll-btn').style.display = 'none';
+        document.getElementById('typing-indicator-bar').style.display = 'none';
       }
 
-      if (tabName === 'profile') {
-        populateProfileForm();
+      if (tabName === 'live') {
+        updateLiveNavDotUI();
+        if (activeLiveDataObj && activeLiveDataObj.videoId) {
+          renderLiveStream(activeLiveDataObj);
+        }
       }
     }
   </script>
