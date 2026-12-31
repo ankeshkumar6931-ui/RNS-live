@@ -1,0 +1,3652 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator Strategy Studio — Stage 6 (Complete)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #dc2626;
+      --accent-soft: #fef2f2;
+      --accent-border: #fecaca;
+      --accent-text: #b91c1c;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+      --blue-text: #1d4ed8;
+      --blue-solid: #2563eb;
+      --track-bg: #f5f3ff;
+      --track-border: #ddd6fe;
+      --track-text: #5b21b6;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --ok-text: #15803d;
+      --ok-solid: #16a34a;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --input-bg: #f8fafc;
+      --badge-bg: #eef2ff;
+      --badge-text: #3730a3;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --overlay: rgba(15, 23, 42, 0.55);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-soft: #3b1d22;
+      --accent-border: rgba(248, 113, 113, 0.45);
+      --accent-text: #fca5a5;
+      --blue-bg: rgba(59, 130, 246, 0.16);
+      --blue-border: rgba(96, 165, 250, 0.4);
+      --blue-text: #93c5fd;
+      --blue-solid: #3b82f6;
+      --track-bg: rgba(139, 92, 246, 0.14);
+      --track-border: rgba(167, 139, 250, 0.35);
+      --track-text: #c4b5fd;
+      --ok-bg: rgba(34, 197, 94, 0.12);
+      --ok-border: rgba(34, 197, 94, 0.35);
+      --ok-text: #86efac;
+      --ok-solid: #22c55e;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(251, 191, 36, 0.35);
+      --warn-text: #fcd34d;
+      --input-bg: #0f172a;
+      --badge-bg: #334155;
+      --badge-text: #e2e8f0;
+      --shadow: none;
+      --overlay: rgba(2, 6, 23, 0.72);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+      padding: 18px 14px 72px; transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container { max-width: 840px; margin: 0 auto; }
+
+    /* Header */
+    header { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--card-border); }
+    .header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    h1 { margin: 0; font-size: 1.32rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .stage-pill {
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      background: var(--accent-soft); color: var(--accent-text); border: 1px solid rgba(220, 38, 38, 0.28);
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .tool-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--card-border);
+      border-radius: 999px; padding: 6px 11px; font-size: 0.79rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .pill-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .pill-btn.blue-active { background: var(--blue-bg); color: var(--blue-text); border-color: var(--blue-border); }
+
+    .save-status {
+      font-size: 0.76rem; color: var(--muted); background: var(--card);
+      border: 1px solid var(--card-border); padding: 5px 11px; border-radius: 999px; font-weight: 500;
+    }
+    .save-status.saved { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+
+    /* =========================================
+       TOP-LEVEL MODE SWITCHER (Videos | Seekh)
+       ========================================= */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .mode-btn.active {
+      background: var(--blue-solid);
+      color: #ffffff;
+    }
+    .mode-btn.active.seekh-tab {
+      background: #7c3aed;
+      color: #ffffff;
+    }
+    .mode-count {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.15);
+      color: inherit;
+    }
+    .mode-btn.active .mode-count {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* =========================================
+       MULTI-VIDEO PROJECTS TABS BAR
+       ========================================= */
+    .projects-bar {
+      display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 4px 2px 10px;
+      margin-bottom: 10px; scrollbar-width: thin;
+    }
+    .project-tab {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px;
+      background: var(--card); border: 1px solid var(--card-border); color: var(--text);
+      border-radius: 12px; padding: 7px 11px; font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; box-shadow: var(--shadow); max-width: 230px;
+    }
+    .project-tab.active {
+      background: var(--blue-bg); border-color: var(--blue-solid); color: var(--blue-text);
+    }
+    .tab-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 22px; height: 22px; border-radius: 6px; font-size: 0.74rem; font-weight: 800;
+      background: var(--badge-bg); color: var(--badge-text);
+    }
+    .project-tab.active .tab-num { background: var(--blue-solid); color: #fff; }
+    .tab-pub-dot {
+      width: 8px; height: 8px; border-radius: 999px; background: var(--ok-solid); flex-shrink: 0;
+    }
+    .tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tab-del {
+      border: none; background: transparent; color: var(--muted); font-size: 0.95rem;
+      line-height: 1; padding: 0 2px; cursor: pointer; border-radius: 4px;
+    }
+    .tab-del:hover { color: var(--accent-text); background: var(--accent-soft); }
+
+    .new-tab-btn {
+      flex-shrink: 0; background: transparent; color: var(--accent-text);
+      border: 1px dashed rgba(220, 38, 38, 0.5); border-radius: 12px;
+      padding: 7px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .new-tab-btn:hover { background: var(--accent-soft); }
+
+    /* Flow Banner */
+    .flow-banner {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--card); border: 1px dashed var(--card-border); border-radius: 12px;
+      padding: 8px 12px; margin-bottom: 16px; font-size: 0.78rem; color: var(--muted);
+      flex-wrap: wrap; box-shadow: var(--shadow);
+    }
+    .flow-banner strong { color: var(--text); }
+
+    /* Cards */
+    .card {
+      background: var(--card); border: 1px solid var(--card-border); border-radius: 16px;
+      padding: 18px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--card-border); flex-wrap: wrap;
+    }
+    .card h2 { margin: 0; font-size: 1.05rem; }
+
+    .step-label { font-size: 0.72rem; color: var(--accent-text); background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+    .step-label.blue { color: var(--blue-text); background: var(--blue-bg); }
+    .step-label.green { color: var(--ok-text); background: var(--ok-bg); }
+    .step-label.warn { color: var(--warn-text); background: var(--warn-bg); }
+    .step-label.purple { color: var(--track-text); background: var(--track-bg); }
+
+    .sub-section-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 16px 0 9px; }
+    .sub-section-title:first-of-type { margin-top: 2px; }
+
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    label.top-label { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 0.87rem; margin-bottom: 5px; gap: 8px; }
+    .meta { font-weight: 500; font-size: 0.75rem; color: var(--muted); }
+    .required-tag { font-size: 0.66rem; font-weight: 700; background: var(--accent-soft); color: var(--accent-text); padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
+
+    .kv-row { display: grid; grid-template-columns: 195px 1fr; gap: 10px; align-items: start; margin-bottom: 11px; }
+    .kv-row:last-child { margin-bottom: 0; }
+    .kv-label { padding-top: 8px; }
+    .kv-label strong { display: block; font-size: 0.86rem; color: var(--text); }
+    .kv-label small { display: block; font-size: 0.74rem; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+
+    input[type="text"], input[type="url"], input[type="number"], input[type="date"], textarea, select {
+      width: 100%; background: var(--input-bg); color: var(--text);
+      border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px;
+      font-family: inherit; font-size: 0.91rem; transition: border-color 0.15s ease, background 0.2s ease;
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 66px; }
+    textarea.hook-box { min-height: 82px; }
+
+    .smart-tip {
+      margin-top: 6px; padding: 8px 11px; border-radius: 10px; font-size: 0.79rem;
+      background: var(--blue-bg); border: 1px solid var(--blue-border); color: var(--blue-text); line-height: 1.4;
+    }
+    .smart-tip.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .smart-tip.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+
+    /* Dynamic Lists */
+    .dynamic-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+    .list-row { display: flex; align-items: flex-start; gap: 8px; }
+    .row-num {
+      flex-shrink: 0; width: 28px; height: 36px; display: flex; align-items: center; justify-content: center;
+      background: var(--badge-bg); color: var(--badge-text); font-weight: 700; font-size: 0.84rem; border-radius: 8px; margin-top: 2px;
+    }
+    .list-row input, .list-row textarea { flex: 1; min-width: 0; }
+    .remove-btn {
+      flex-shrink: 0; width: 34px; height: 36px; margin-top: 2px; background: transparent;
+      color: var(--muted); border: 1px solid var(--card-border); border-radius: 8px; font-size: 1.05rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .remove-btn:hover { color: var(--accent-text); border-color: var(--accent); background: var(--accent-soft); }
+    .add-btn {
+      display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--accent-text);
+      border: 1px dashed rgba(220, 38, 38, 0.45); border-radius: 10px; padding: 7px 13px;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    .add-btn:hover { background: var(--accent-soft); }
+
+    /* =========================================
+       MULTI-THUMBNAIL OPTIONS + TITLE PAIRING + RATING
+       ========================================= */
+    .thumb-actions-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .file-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--blue-solid); color: #fff; border: none; border-radius: 10px;
+      padding: 8px 13px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .file-btn:hover { filter: brightness(0.93); }
+    .thumb-options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 12px;
+    }
+    .thumb-opt-card {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+    .thumb-opt-card.winner {
+      background: var(--ok-bg);
+      border: 2px solid var(--ok-solid);
+    }
+    .thumb-opt-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .thumb-opt-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .thumb-opt-card.winner .thumb-opt-label { color: var(--ok-text); }
+    .thumb-preview-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      border: 1px dashed var(--card-border);
+      background: var(--card);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+      padding: 6px;
+    }
+    .thumb-preview-box img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .thumb-opt-card select {
+      font-size: 0.8rem; padding: 7px 9px; background: var(--card);
+    }
+    .rate-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    }
+    .rate-btns { display: flex; gap: 3px; }
+    .rate-btn {
+      width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--card-border);
+      background: var(--card); color: var(--muted); font-size: 0.74rem; font-weight: 700;
+      cursor: pointer; padding: 0;
+    }
+    .rate-btn.active {
+      background: #f59e0b; border-color: #d97706; color: #fff;
+    }
+    .winner-btn {
+      width: 100%; border: 1px solid var(--card-border); background: var(--card); color: var(--text);
+      border-radius: 8px; padding: 6px 8px; font-size: 0.77rem; font-weight: 700; cursor: pointer;
+    }
+    .thumb-opt-card.winner .winner-btn {
+      background: var(--ok-solid); border-color: var(--ok-solid); color: #fff;
+    }
+
+    /* Checklist */
+    .score-bar-wrap { margin-bottom: 12px; }
+    .score-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.84rem; flex-wrap: wrap; }
+    .score-bar { width: 100%; height: 10px; background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 999px; overflow: hidden; }
+    .score-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease, background 0.25s ease; }
+    .score-fill.mid { background: #d97706; }
+    .score-fill.high { background: #16a34a; }
+    .check-grid { display: flex; flex-direction: column; gap: 8px; }
+    .check-card {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+      border: 1px solid var(--card-border); background: var(--input-bg); border-radius: 12px; cursor: pointer;
+    }
+    .check-card.checked { background: var(--ok-bg); border-color: var(--ok-border); }
+    .check-card input[type="checkbox"] { width: 19px; height: 19px; margin-top: 2px; accent-color: #16a34a; flex-shrink: 0; cursor: pointer; }
+    .check-card strong { display: block; font-size: 0.88rem; }
+    .check-card.checked strong { color: var(--ok-text); }
+    .check-card small { display: block; font-size: 0.76rem; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+
+    /* Tracker & Calendar */
+    .progress-wrap { margin-bottom: 14px; }
+    .progress-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; margin-bottom: 6px; flex-wrap: wrap; }
+    .progress-bar { width: 100%; height: 10px; background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: #16a34a; transition: width 0.25s ease; }
+    .problem-summary { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .mini-pill { font-size: 0.73rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--card-border); background: var(--input-bg); color: var(--muted); }
+    .mini-pill.math { background: var(--blue-bg); border-color: var(--blue-border); color: var(--blue-text); }
+    .mini-pill.drama { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .mini-pill.missed { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }
+    .mini-pill.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+
+    .calendar-panel { display: none; border: 1px solid var(--blue-border); background: var(--input-bg); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+    .calendar-panel.open { display: block; }
+    .cal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .cal-top strong { font-size: 0.95rem; }
+    .cal-nav-btn { background: var(--card); color: var(--text); border: 1px solid var(--card-border); border-radius: 8px; padding: 4px 10px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    .cal-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.74rem; color: var(--muted); margin-bottom: 10px; }
+    .legend-dot { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+    .tick-badge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 999px; font-size: 0.65rem; font-weight: 800; color: #fff; }
+    .tick-badge.blue { background: var(--blue-solid); }
+    .tick-badge.red { background: var(--accent); }
+    .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-weekdays div { text-align: center; font-size: 0.71rem; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+    .cal-day { min-height: 44px; background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--text); }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.today { box-shadow: inset 0 0 0 2px var(--blue-solid); }
+    .cal-day.has-blue { background: var(--blue-bg); border-color: var(--blue-border); }
+    .cal-day.has-red { background: var(--accent-soft); border-color: var(--accent-border); }
+    .cal-day.selected { outline: 2px solid var(--text); outline-offset: 1px; }
+    .cal-ticks { display: flex; gap: 3px; }
+    .day-detail { margin-top: 12px; background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; }
+    .day-detail h4 { margin: 0 0 8px; font-size: 0.87rem; }
+    .day-empty { margin: 0; font-size: 0.81rem; color: var(--muted); }
+    .day-event { border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; font-size: 0.81rem; border: 1px solid var(--card-border); background: var(--input-bg); }
+    .day-event:last-child { margin-bottom: 0; }
+    .day-event.blue { background: var(--blue-bg); border-color: var(--blue-border); }
+    .day-event.red { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }
+    .day-event-title { font-weight: 700; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .day-event-meta { margin-top: 3px; font-size: 0.77rem; line-height: 1.4; }
+
+    .tracker-list { display: flex; flex-direction: column; gap: 10px; }
+    .tracker-item { border: 1px solid var(--card-border); background: var(--input-bg); border-radius: 12px; padding: 12px; }
+    .tracker-item.done { background: var(--ok-bg); border-color: var(--ok-border); }
+    .tracker-item.overdue { background: var(--accent-soft); border-color: var(--accent-border); }
+    .tracker-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .tracker-check { display: flex; align-items: center; gap: 9px; cursor: pointer; font-weight: 600; font-size: 0.89rem; }
+    .tracker-check input[type="checkbox"] { width: 19px; height: 19px; accent-color: #16a34a; cursor: pointer; }
+    .tracker-item.done .tracker-title { text-decoration: line-through; color: var(--ok-text); }
+    .tracker-item.overdue .tracker-title { color: var(--accent-text); }
+    .overdue-pill { font-size: 0.67rem; font-weight: 700; background: var(--accent); color: #fff; padding: 2px 7px; border-radius: 999px; }
+    .tracker-date { width: 150px; padding: 6px 9px !important; font-size: 0.81rem !important; background: var(--card) !important; }
+    .tracker-details { display: grid; grid-template-columns: 185px 1fr; gap: 8px; margin-top: 9px; }
+    .tracker-details select, .tracker-details input[type="text"] { padding: 7px 10px; font-size: 0.81rem; background: var(--card); }
+    .reschedule-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--card-border); flex-wrap: wrap; font-size: 0.77rem; color: var(--muted); }
+    .reschedule-row input[type="date"] { width: 146px; padding: 5px 8px; font-size: 0.79rem; background: var(--card); }
+    .move-btn { background: var(--blue-solid); color: #fff; border: none; border-radius: 8px; padding: 6px 11px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .moved-note { font-size: 0.74rem; color: var(--accent-text); margin-top: 6px; font-weight: 500; }
+
+    /* =========================================
+       PUBLISH GATE BAR
+       ========================================= */
+    .publish-gate {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+    .publish-gate.published {
+      background: var(--ok-bg);
+      border-color: var(--ok-solid);
+    }
+    .publish-gate-info strong { display: block; font-size: 0.98rem; }
+    .publish-gate-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .publish-btn {
+      background: var(--ok-solid); color: #fff; border: none; border-radius: 12px;
+      padding: 11px 18px; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    }
+    .publish-btn:hover { filter: brightness(0.93); }
+    .unpublish-btn {
+      background: transparent; color: var(--muted); border: 1px solid var(--card-border);
+      border-radius: 10px; padding: 7px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+
+    .locked-banner {
+      background: var(--input-bg);
+      border: 1px dashed var(--card-border);
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .locked-banner strong { color: var(--text); display: block; margin-bottom: 4px; font-size: 0.95rem; }
+
+    /* =========================================
+       POST-UPLOAD PERFORMANCE & ENCOURAGEMENT
+       ========================================= */
+    .url-row { display: flex; gap: 8px; align-items: center; }
+    .url-row input { flex: 1; }
+    .open-link-btn {
+      flex-shrink: 0; text-decoration: none; background: var(--blue-bg); color: var(--blue-text);
+      border: 1px solid var(--blue-border); border-radius: 10px; padding: 9px 12px; font-size: 0.8rem; font-weight: 700;
+    }
+    .open-link-btn.disabled { opacity: 0.45; pointer-events: none; }
+
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .metric-box label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+
+    .star-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .star-btn {
+      background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px;
+      width: 40px; height: 40px; font-size: 1.25rem; cursor: pointer; color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .star-btn.active { background: #fef3c7; border-color: #f59e0b; color: #d97706; }
+
+    .upload-zone {
+      display: flex; flex-direction: column; gap: 8px;
+      background: var(--input-bg); border: 1px dashed var(--card-border);
+      border-radius: 12px; padding: 12px;
+    }
+    .upload-zone input[type="file"] { font-size: 0.82rem; color: var(--muted); }
+    .shot-preview {
+      max-width: 100%; border-radius: 10px; border: 1px solid var(--card-border);
+      display: block; max-height: 280px; object-fit: contain; background: var(--card);
+    }
+
+    .boost-card {
+      margin-top: 14px; padding: 14px 16px; border-radius: 14px;
+      border: 1px solid var(--blue-border); background: var(--blue-bg); color: var(--blue-text);
+    }
+    .boost-card.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .boost-card.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .boost-card h4 { margin: 0 0 4px; font-size: 0.92rem; }
+    .boost-card p { margin: 0; font-size: 0.84rem; line-height: 1.45; }
+
+    /* =========================================
+       STAGE 5: SEEKH / SWIPE FILE GALLERY
+       ========================================= */
+    .source-filter-bar {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .filter-chip {
+      border: 1px solid var(--card-border); background: var(--card); color: var(--muted);
+      border-radius: 999px; padding: 6px 11px; font-size: 0.77rem; font-weight: 600; cursor: pointer;
+    }
+    .filter-chip.active {
+      background: #7c3aed; border-color: #7c3aed; color: #fff;
+    }
+
+    .swipe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .swipe-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+    }
+    .swipe-img-wrap {
+      width: 100%; aspect-ratio: 16 / 9; background: var(--input-bg);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      border-bottom: 1px solid var(--card-border); color: var(--muted); font-size: 0.8rem;
+    }
+    .swipe-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .swipe-body { padding: 12px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+    .swipe-badges { display: flex; gap: 5px; flex-wrap: wrap; }
+    .swipe-title { margin: 0; font-size: 0.9rem; font-weight: 700; }
+    .swipe-block { font-size: 0.78rem; color: var(--text); background: var(--input-bg); border-radius: 8px; padding: 6px 8px; border: 1px solid var(--card-border); }
+    .swipe-block strong { color: var(--muted); font-size: 0.71rem; display: block; text-transform: uppercase; letter-spacing: 0.03em; }
+    .swipe-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; }
+    .swipe-actions button, .swipe-actions a {
+      font-size: 0.75rem; font-weight: 600; padding: 5px 9px; border-radius: 8px;
+      border: 1px solid var(--card-border); background: var(--input-bg); color: var(--text);
+      cursor: pointer; text-decoration: none;
+    }
+    .swipe-actions .del-sw { color: var(--accent-text); border-color: var(--accent-border); background: var(--accent-soft); }
+
+    .primary-save-btn {
+      background: #7c3aed; color: #fff; border: none; border-radius: 10px;
+      padding: 10px 16px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+    .primary-save-btn:hover { filter: brightness(0.93); }
+
+    /* Seekh Extra Screenshots & Notes */
+    .extra-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .extra-card {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .extra-card textarea {
+      min-height: 76px;
+      font-size: 0.83rem;
+      background: var(--card);
+    }
+    .seekh-tab.active {
+      background: var(--track-bg);
+      border-color: #7c3aed;
+      color: var(--track-text);
+    }
+    .seekh-tab.active .tab-num {
+      background: #7c3aed;
+      color: #fff;
+    }
+
+    /* Stage 6: Back-Catalog A/B Test Log */
+    .ab-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .ab-item {
+      background: var(--input-bg); border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .ab-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .ab-diff { font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--badge-bg); color: var(--badge-text); }
+    .ab-diff.up { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .ab-diff.down { background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--accent-border); }
+    @media (max-width: 600px) { .ab-grid { grid-template-columns: 1fr; } }
+
+    /* Bottom Create Next Video Banner */
+    .create-next-wrap {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--card-border); border-radius: 16px;
+      padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .create-next-btn {
+      background: var(--accent); color: #fff; border: none; border-radius: 12px;
+      padding: 11px 18px; font-size: 0.92rem; font-weight: 700; cursor: pointer;
+    }
+    .create-next-btn:hover { filter: brightness(0.93); }
+
+    /* Footer */
+    .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .stats { font-size: 0.83rem; color: var(--muted); }
+    .clear-btn { background: transparent; color: var(--accent-text); border: 1px solid rgba(220, 38, 38, 0.35); border-radius: 10px; padding: 8px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+
+    /* Global 0-100% Progress Bar */
+    .global-progress-wrap {
+      display: none;
+      margin-bottom: 12px;
+      background: var(--card);
+      border: 1px solid var(--blue-border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow);
+    }
+    .global-progress-wrap.show { display: block; }
+    .gp-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.78rem; font-weight: 700; color: var(--blue-text); margin-bottom: 5px;
+    }
+    .gp-track {
+      width: 100%; height: 8px; background: var(--input-bg);
+      border-radius: 999px; overflow: hidden; border: 1px solid var(--card-border);
+    }
+    .gp-fill {
+      height: 100%; width: 0%; background: var(--blue-solid);
+      transition: width 0.15s ease;
+    }
+    .gp-fill.done { background: var(--ok-solid); }
+
+    /* Skeleton Loading Overlay */
+    @keyframes shimmer {
+      0% { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+    .skeleton-screen { display: none; flex-direction: column; gap: 14px; margin-top: 8px; }
+    .skeleton-screen.show { display: flex; }
+    .skel-bar, .skel-card {
+      border-radius: 14px;
+      background: linear-gradient(90deg, var(--card-border) 25%, var(--input-bg) 50%, var(--card-border) 75%);
+      background-size: 800px 100%;
+      animation: shimmer 1.25s infinite linear;
+    }
+    .skel-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .skel-bar { height: 42px; }
+    .skel-card { height: 140px; }
+    .skel-card.tall { height: 210px; }
+
+    /* Undo / Redo Floating Toast */
+    .toast-box {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 10000;
+      max-width: 92vw;
+      text-align: center;
+    }
+    html[data-theme="dark"] .toast-box { background: #e2e8f0; color: #0f172a; }
+    .toast-box.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .video-preview {
+      width: 100%; max-height: 280px; border-radius: 10px;
+      border: 1px solid var(--card-border); background: #000; display: block;
+    }
+
+    /* Confirm Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: var(--overlay); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { width: 100%; max-width: 370px; background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 20px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25); }
+    .modal-box h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .modal-box p { margin: 0 0 16px; font-size: 0.88rem; color: var(--muted); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .btn-cancel { background: var(--input-bg); color: var(--text); border: 1px solid var(--card-border); border-radius: 10px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn-danger { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn-ok { background: var(--ok-solid); color: #fff; border: none; border-radius: 10px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+
+    @media (max-width: 600px) {
+      .kv-row { grid-template-columns: 1fr; gap: 4px; }
+      .kv-label { padding-top: 2px; }
+      .tracker-details { grid-template-columns: 1fr; }
+      .tracker-date { width: 100%; }
+      .metrics-grid { grid-template-columns: 1fr; }
+      .cal-day { min-height: 38px; padding: 3px; font-size: 0.76rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>
+            <span data-i18n="appTitle">Creator Strategy Studio</span>
+            <span class="stage-pill" data-i18n="stagePill">Stage 6</span>
+          </h1>
+          <p class="subtitle" data-i18n="subtitle">
+            Videos tab mein plan &amp; publish karo — Seekh tab mein thumbnail swipe file &amp; 3 learnings save karo.
+          </p>
+        </div>
+        <div id="saveStatus" class="save-status">Auto-save ON</div>
+      </div>
+
+      <div class="toolbar">
+        <div class="tool-group">
+          <button type="button" id="undoBtn" class="pill-btn" disabled>↩ <span data-i18n="undo">Undo</span></button>
+          <button type="button" id="redoBtn" class="pill-btn" disabled>↪ <span data-i18n="redo">Redo</span></button>
+          <button type="button" id="exportBackupBtn" class="pill-btn" title="Download full JSON backup">⬇ <span data-i18n="backupBtn">Backup</span></button>
+          <label class="pill-btn" style="cursor:pointer;" title="Restore from JSON backup">
+            <span>⬆ <span data-i18n="restoreBtn">Restore</span></span>
+            <input type="file" id="importBackupInput" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+        <div class="tool-group">
+          <button type="button" id="cloudSyncBtn" class="pill-btn blue-active" title="Sync data with Firebase">🔄 Sync</button>
+          <button type="button" id="cloudSettingsBtn" class="pill-btn" title="Firebase & Cloudinary Settings">☁️ Cloud</button>
+          <button type="button" id="langToggle" class="pill-btn">🇮🇳 हिंदी</button>
+          <button type="button" id="themeToggle" class="pill-btn">🌙 Dark</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- GLOBAL 0-100% UPLOAD / SYNC PROGRESS BAR -->
+    <div id="globalProgressWrap" class="global-progress-wrap" aria-live="polite">
+      <div class="gp-meta">
+        <span id="gpLabel">Syncing with Firebase...</span>
+        <span id="gpPct">0%</span>
+      </div>
+      <div class="gp-track"><div id="gpFill" class="gp-fill"></div></div>
+    </div>
+
+    <!-- SKELETON LOADING SCREEN (shown while initial Firebase pull runs) -->
+    <div id="skeletonScreen" class="skeleton-screen">
+      <div class="skel-row"><div class="skel-bar"></div><div class="skel-bar"></div></div>
+      <div class="skel-bar" style="height:36px;"></div>
+      <div class="skel-card tall"></div>
+      <div class="skel-card"></div>
+      <div class="skel-card"></div>
+    </div>
+
+    <div id="appMainBody">
+    <!-- TOP-LEVEL MODE SWITCHER: VIDEOS vs SEEKH -->
+    <nav class="mode-switcher" aria-label="Main Tabs">
+      <button type="button" id="modeVideosBtn" class="mode-btn active">
+        <span>🎬</span>
+        <span data-i18n="tabVideos">Videos</span>
+        <span id="videosCountBadge" class="mode-count">1</span>
+      </button>
+      <button type="button" id="modeSeekhBtn" class="mode-btn seekh-tab">
+        <span>📚</span>
+        <span data-i18n="tabSeekh">Seekh (Knowledge)</span>
+        <span id="seekhCountBadge" class="mode-count">0</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================
+         VIEW 1: VIDEOS (MULTI-VIDEO PROJECTS + PUBLISH GATE)
+         =================================================== -->
+    <div id="videosView" class="view-panel active">
+      <div id="projectsBar" class="projects-bar"></div>
+
+      <div class="flow-banner">
+        <span><strong data-i18n="flow1">1. Demand</strong></span><span>→</span>
+        <span><strong data-i18n="flow2">2. Packaging</strong></span><span>→</span>
+        <span><strong data-i18n="flow3">3. Quality</strong></span><span>→</span>
+        <span><strong data-i18n="flow4">4. Script</strong></span><span>→</span>
+        <span><strong data-i18n="flow5">5. Thumbnails</strong></span><span>→</span>
+        <span><strong data-i18n="flow6">6. Calendar</strong></span><span>→</span>
+        <span><strong data-i18n="flow7">7. Publish &amp; Result</strong></span>
+      </div>
+
+      <!-- VIDEO PAGE NAME -->
+      <section class="card" style="padding: 13px 16px;">
+        <div class="kv-row" style="margin-bottom:0;">
+          <div class="kv-label" style="padding-top:6px;">
+            <strong data-i18n="pageNameLabel">Is Video Page ka Naam</strong>
+            <small data-i18n="pageNameHint">Upar tab par yahi naam dikhega</small>
+          </div>
+          <input type="text" id="projectName" data-ph="pageNamePh" placeholder="Example: 6-Foot Paper Plane" />
+        </div>
+      </section>
+
+      <!-- CARD 1: DEMAND & STRATEGY -->
+      <section class="card">
+        <div class="card-header">
+          <h2 data-i18n="c1Title">1. Audience Demand &amp; Strategy Filter</h2>
+          <span class="step-label blue" data-i18n="c1Badge">Strategy</span>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="demandLabel">Abhi Audience ko Kya Chahiye?</strong><small data-i18n="demandHint">Trending topic, real query, ya logon ki current problem</small></div>
+          <textarea id="audienceDemand" data-ph="demandPh"></textarea>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="gapLabel">First-Mover / Competition Gap</strong><small data-i18n="gapHint">Is topic par bade creators pehle se hain ya jagah khaali hai?</small></div>
+          <div>
+            <select id="competitionGap">
+              <option value="first_mover" data-i18n="gapOpt1">Koi nahi banaya (First-Mover Chance)</option>
+              <option value="low" data-i18n="gapOpt2">Kam videos hain (Winnable Gap)</option>
+              <option value="high" data-i18n="gapOpt3">Bade creators already hain (Fresh Angle chahiye)</option>
+            </select>
+            <div id="gapTip" class="smart-tip ok"></div>
+          </div>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="trafficLabel">Traffic Type</strong><small data-i18n="trafficHint">Viewer search karke aayega ya homepage scroll karte hue?</small></div>
+          <select id="trafficType">
+            <option value="search" data-i18n="trafficOpt1">Searchable Content (How-to / Exact Query)</option>
+            <option value="browse" data-i18n="trafficOpt2">Browse &amp; Suggested (Curiosity / Entertainment)</option>
+            <option value="both" data-i18n="trafficOpt3">Both (Search + Browse Combo)</option>
+          </select>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="rule80Label">80% Audience Rule</strong><small data-i18n="rule80Hint">Kya aapke 80% viewers ko aapka agla video bhi pasand aayega?</small></div>
+          <div>
+            <select id="rule80">
+              <option value="yes" data-i18n="rule80Opt1">Yes — mere audience se match karta hai</option>
+              <option value="maybe" data-i18n="rule80Opt2">Maybe — experiment / test video hai</option>
+              <option value="no" data-i18n="rule80Opt3">No — alag audience (segment ho sakti hai)</option>
+            </select>
+            <div id="rule80Tip" class="smart-tip ok"></div>
+          </div>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="triggerLabel">Primary Click Trigger</strong><small data-i18n="triggerHint">Title aur Thumbnail kis feeling par click karwayega?</small></div>
+          <select id="clickTrigger">
+            <option value="curiosity" data-i18n="triggerOpt1">Curiosity (Sawaal — aage kya hoga?)</option>
+            <option value="desire" data-i18n="triggerOpt2">Desire (Result — mujhe bhi ye chahiye)</option>
+            <option value="fear" data-i18n="triggerOpt3">Fear (Galti / Loss se bachna)</option>
+          </select>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="proofLabel">Validation / Proof</strong><small data-i18n="proofHint">Kya aisa format ya topic kahin pehle overperform hua hai?</small></div>
+          <input type="text" id="validationProof" data-ph="proofPh" />
+        </div>
+      </section>
+
+      <!-- CARD 2: PACKAGING -->
+      <section class="card">
+        <div class="card-header">
+          <h2 data-i18n="c2Title">2. Video Packaging (Title + Thumbnail Concept)</h2>
+          <span class="step-label" data-i18n="c2Badge">Script Se Pehle</span>
+        </div>
+        <div class="sub-section-title" data-i18n="titlesSub">Titles</div>
+        <div class="field">
+          <label class="top-label" for="mainTitle"><span data-i18n="mainTitleLabel">Main Video Title</span><span class="meta" id="titleCount">0 / 70 chars</span></label>
+          <input type="text" id="mainTitle" data-ph="mainTitlePh" />
+        </div>
+        <div class="field">
+          <label class="top-label"><span data-i18n="altTitlesLabel">Alternative Title Variations</span><span class="meta" data-i18n="autoNumHint">Numbers automatic aate hain</span></label>
+          <div id="altTitlesList" class="dynamic-list"></div>
+          <button type="button" id="addTitleBtn" class="add-btn">+ <span data-i18n="addTitleBtn">Add Title Variation</span></button>
+        </div>
+        <div class="sub-section-title" data-i18n="thumbSub">Thumbnail Breakdown (Alag-Alag Khanche)</div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="thumbTextLabel">Thumbnail Text</strong><small id="thumbWordCount">0 / 5 words ideal</small></div>
+          <input type="text" id="thumbText" data-ph="thumbTextPh" />
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="mainCharLabel">Main Character</strong><small data-i18n="mainCharHint">Sabse pehle viewer ki aankh kahan jayegi?</small></div>
+          <input type="text" id="mainCharacter" data-ph="mainCharPh" />
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="suppCharLabel">Supporting Character</strong><small data-i18n="suppCharHint">Context ya size comparison dikhane ke liye</small></div>
+          <input type="text" id="supportingCharacter" data-ph="suppCharPh" />
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="emotionLabel">Emotion / Question</strong><small data-i18n="emotionHint">Viewer kya feel karega ya kya sawaal puchega?</small></div>
+          <textarea id="thumbEmotion" data-ph="emotionPh"></textarea>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="varLabel">2nd Concept Variation</strong><small data-i18n="varHint">Sirf color change nahi — ek alag concept idea</small></div>
+          <textarea id="thumbVariation" data-ph="varPh"></textarea>
+        </div>
+      </section>
+
+      <!-- CARD 3: PACKAGING QUALITY CHECKLIST -->
+      <section class="card">
+        <div class="card-header">
+          <h2 data-i18n="cQTitle">3. Packaging Quality Checklist</h2>
+          <span id="pkgBadge" class="step-label">Weak — Fix First</span>
+        </div>
+        <div class="score-bar-wrap">
+          <div class="score-meta">
+            <strong id="pkgScoreText">Packaging Score: 0 / 7 (0%)</strong>
+            <span class="meta" data-i18n="pkgHint">Script &amp; shoot se pehle ye 7 pro rules tick karo</span>
+          </div>
+          <div class="score-bar"><div id="pkgScoreFill" class="score-fill"></div></div>
+        </div>
+        <div id="pkgCheckList" class="check-grid"></div>
+      </section>
+
+      <!-- CARD 4: SCRIPT -->
+      <section class="card">
+        <div class="card-header">
+          <h2 data-i18n="c3Title">4. Video Script</h2>
+          <span class="step-label" data-i18n="c3Badge">Quality Check Ke Baad</span>
+        </div>
+        <div class="sub-section-title" data-i18n="openingSub">Opening (First 15–30 Seconds)</div>
+        <div class="kv-row">
+          <div class="kv-label"><strong><span data-i18n="hookLabel">Hook — Promise Validation</span> <span class="required-tag" data-i18n="reqTag">Zaroori</span></strong><small data-i18n="hookHint">Thumbnail ne jo promise kiya, turant confirm karo</small></div>
+          <textarea id="hookValidation" class="hook-box" data-ph="hookPh"></textarea>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="stakesLabel">Stakes / Curiosity Loop</strong><small data-i18n="stakesHint">Viewer end tak kyun ruke?</small></div>
+          <input type="text" id="hookStakes" data-ph="stakesPh" />
+        </div>
+        <div class="sub-section-title" data-i18n="bodySub">Main Content / Points</div>
+        <div class="field">
+          <div id="scriptPointsList" class="dynamic-list"></div>
+          <button type="button" id="addPointBtn" class="add-btn">+ <span data-i18n="addPointBtn">Add Script Point</span></button>
+        </div>
+        <div class="sub-section-title" data-i18n="endingSub">Ending</div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="outroLabel">Outro / CTA / Next Video</strong><small data-i18n="outroHint">Ending line + agla relevant video ya free resource</small></div>
+          <textarea id="scriptOutro" data-ph="outroPh"></textarea>
+        </div>
+      </section>
+
+      <!-- CARD 5 (NEW): MULTIPLE THUMBNAIL + TITLE PAIRING & RATING -->
+      <section class="card">
+        <div class="card-header">
+          <h2 data-i18n="cThumbTitle">5. Thumbnail Options, Title Pairing &amp; Rating</h2>
+          <span id="thumbCountBadge" class="step-label blue">0 / 5+ options</span>
+        </div>
+        <p class="meta" style="margin-top:0; margin-bottom:10px;" data-i18n="cThumbSub">
+          Kam se kam 5 thumbnail options upload karo, har thumbnail ke saath Card 2 wala Title pair karo, 1–5 rating do, aur sabse best ko Final Winner chuno.
+        </p>
+        <div class="thumb-actions-bar">
+          <label class="file-btn">
+            <span>📤 <span data-i18n="uploadMultiThumb">Upload Thumbnails (1 ya 5 ek saath)</span></span>
+            <input type="file" id="multiThumbInput" accept="image/*" multiple style="display:none;" />
+          </label>
+          <button type="button" id="addEmptyThumbBtn" class="add-btn">+ <span data-i18n="addEmptyThumb">Add Empty Slot</span></button>
+        </div>
+        <div id="thumbOptionsGrid" class="thumb-options-grid"></div>
+
+        <div class="sub-section-title" style="margin-top:16px;">🎬 Video Clip Upload (Optional — Cloudinary)</div>
+        <div class="upload-zone">
+          <input type="file" id="vidClipInput" accept="video/*" />
+          <video id="vidClipPreview" class="video-preview" controls style="display:none;"></video>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span id="vidClipMeta" class="meta">Rough clip, hook test ya final short video upload karo (0–100% progress dikhega).</span>
+            <button type="button" id="removeVidClipBtn" class="clear-btn" style="display:none;">Remove Video</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 6: SCHEDULE & CALENDAR -->
+      <section class="card">
+        <div class="card-header">
+          <h2 data-i18n="c4Title">6. Schedule &amp; Calendar Tracker</h2>
+          <button type="button" id="toggleCalBtn" class="pill-btn blue-active">📅 <span data-i18n="openCalBtn">Hide Calendar</span></button>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <strong id="progressText">0 / 7 steps done (0%)</strong>
+            <span class="meta" data-i18n="trackerHint">Date set karo, tick karo — aaj nahi hua to nayi date par bhej do</span>
+          </div>
+          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+          <div class="problem-summary">
+            <span class="mini-pill math" id="mathCountPill">Math Problems: 0</span>
+            <span class="mini-pill drama" id="dramaCountPill">Drama Problems: 0</span>
+            <span class="mini-pill missed" id="missedCountPill">Missed / Moved: 0</span>
+          </div>
+        </div>
+
+        <div id="calendarPanel" class="calendar-panel open">
+          <div class="cal-top">
+            <button type="button" id="prevMonthBtn" class="cal-nav-btn">‹</button>
+            <strong id="calMonthTitle">Month Year</strong>
+            <button type="button" id="nextMonthBtn" class="cal-nav-btn">›</button>
+          </div>
+          <div class="cal-legend">
+            <span class="legend-dot"><span class="tick-badge blue">✓</span> <span data-i18n="legBlue">Scheduled / Done (Blue tick)</span></span>
+            <span class="legend-dot"><span class="tick-badge red">!</span> <span data-i18n="legRed">Missed / Moved (Red)</span></span>
+          </div>
+          <div class="cal-weekdays" id="calWeekdays"></div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div id="dayDetail" class="day-detail">
+            <h4 id="dayDetailTitle">Select a date</h4>
+            <div id="dayDetailBody"></div>
+          </div>
+        </div>
+
+        <div id="trackerList" class="tracker-list"></div>
+      </section>
+
+      <!-- PUBLISH GATE -->
+      <div id="publishGate" class="publish-gate">
+        <div class="publish-gate-info">
+          <strong id="publishGateTitle">Ready to Publish?</strong>
+          <div id="publishGatePills" class="publish-gate-pills"></div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button type="button" id="markPublishedBtn" class="publish-btn">🚀 <span data-i18n="markPubBtn">Mark as Published</span></button>
+          <button type="button" id="unpublishBtn" class="unpublish-btn" style="display:none;" data-i18n="unpubBtn">Lock Back</button>
+        </div>
+      </div>
+
+      <!-- CARD 7: POST-UPLOAD PERFORMANCE (LOCKED UNTIL PUBLISHED) -->
+      <section class="card" id="perfCard">
+        <div class="card-header">
+          <h2 data-i18n="c6Title">7. Video Performance &amp; Reflection</h2>
+          <span id="perfCardBadge" class="step-label warn" data-i18n="c6LockedBadge">Locked</span>
+        </div>
+
+        <div id="perfLockedMsg" class="locked-banner">
+          <strong data-i18n="perfLockedTitle">🔒 Publish karne ke baad khulega</strong>
+          <span data-i18n="perfLockedSub">Pehle upar final Thumbnail select karo, saare steps tick karo, aur "Mark as Published" dabao — uske baad yahan Video Link, Views, CTR, Retention, Mood aur Analytics Screenshot bhar paoge.</span>
+        </div>
+
+        <div id="perfUnlockedBody" style="display:none;">
+          <div class="kv-row">
+            <div class="kv-label"><strong data-i18n="vidLinkLabel">Published Video Link</strong><small data-i18n="vidLinkHint">YouTube video URL taaki is plan ki pehchan bane</small></div>
+            <div class="url-row">
+              <input type="url" id="publishedUrl" placeholder="https://youtube.com/watch?v=..." />
+              <a id="openVidLink" class="open-link-btn disabled" href="#" target="_blank" rel="noopener">Open ↗</a>
+            </div>
+          </div>
+
+          <div class="metrics-grid" style="margin-top:12px;">
+            <div class="metric-box">
+              <label for="perfViews" data-i18n="viewsLabel">Views</label>
+              <input type="number" id="perfViews" min="0" placeholder="e.g. 1200" />
+            </div>
+            <div class="metric-box">
+              <label for="perfCtr" data-i18n="ctrLabel">CTR (%)</label>
+              <input type="number" id="perfCtr" min="0" max="100" step="0.1" placeholder="e.g. 5.8" />
+            </div>
+            <div class="metric-box">
+              <label for="perfRetention" data-i18n="retLabel">Audience Retention (%)</label>
+              <input type="number" id="perfRetention" min="0" max="100" step="0.1" placeholder="e.g. 42" />
+            </div>
+          </div>
+
+          <div class="kv-row">
+            <div class="kv-label"><strong data-i18n="skipLabel">Kahan Skip / Drop Kiya?</strong><small data-i18n="skipHint">Timestamp ya part jahan audience ne chhoda</small></div>
+            <input type="text" id="perfSkipPoint" data-ph="skipPh" placeholder="Example: 0:35 par lamba intro tha, wahan graph gira" />
+          </div>
+
+          <div class="kv-row">
+            <div class="kv-label"><strong data-i18n="opinionLabel">Mera Opinion / Seekh</strong><small data-i18n="opinionHint">Kya achha raha aur agle video mein kya badlunga?</small></div>
+            <textarea id="perfOpinion" data-ph="opinionPh" placeholder="Example: Thumbnail strong tha, bas intro thoda chhota karna hai..."></textarea>
+          </div>
+
+          <div class="kv-row">
+            <div class="kv-label"><strong data-i18n="moodLabel">Mera Mood (1–5 Stars)</strong><small data-i18n="moodHint">Is video ke result se aap kaisa feel kar rahe ho?</small></div>
+            <div id="starRow" class="star-row"></div>
+          </div>
+
+          <div class="kv-row">
+            <div class="kv-label"><strong data-i18n="shotLabel">Analytics Screenshot</strong><small data-i18n="shotHint">Graph / retention screenshot browser (IndexedDB) mein save rahega</small></div>
+            <div class="upload-zone">
+              <input type="file" id="perfShotInput" accept="image/*" />
+              <img id="perfShotPreview" class="shot-preview" alt="Analytics Screenshot" style="display:none;" />
+              <button type="button" id="removeShotBtn" class="clear-btn" style="display:none; align-self:flex-start;" data-i18n="removeShotBtn">Remove Screenshot</button>
+            </div>
+          </div>
+
+          <div id="boostCard" class="boost-card">
+            <h4 id="boostTitle">Keep Going!</h4>
+            <p id="boostText">Retention, CTR, ya Mood stars bharo — pichhle video se compare karke yahan sahi feedback milega.</p>
+          </div>
+
+          <!-- STAGE 6: BACK-CATALOG A/B TEST & REPACKAGE LOG -->
+          <div class="sub-section-title" style="margin-top:20px;" data-i18n="abTitle">🔁 Back-Catalog A/B Test &amp; Repackage Log</div>
+          <p class="meta" style="margin-top:0; margin-bottom:8px;" data-i18n="abSub">
+            Agar purane video ke views ruk jayein to naya Title ya Thumbnail try karke before/after CTR yahan track karo.
+          </p>
+          <div id="abTestList" class="ab-list"></div>
+          <button type="button" id="addAbTestBtn" class="add-btn" style="margin-top:8px;">+ <span data-i18n="addAbBtn">Add A/B Test / Repackage</span></button>
+        </div>
+      </section>
+
+      <!-- CREATE NEXT VIDEO PAGE BUTTON -->
+      <div class="create-next-wrap">
+        <div>
+          <strong data-i18n="nextVidTitle">Agle video ki planning shuru karni hai?</strong>
+          <div class="meta" data-i18n="nextVidSub">Naya video page banega (#2, #3...) — purana sab safe rahega.</div>
+        </div>
+        <button type="button" id="createNextVideoBtn" class="create-next-btn">+ <span data-i18n="createNextBtn">Create Next Video</span></button>
+      </div>
+
+      <div class="actions">
+        <div class="stats" id="scriptStats">Script total: 0 words</div>
+        <button type="button" id="clearBtn" class="clear-btn" data-i18n="clearBtn">Clear This Video</button>
+      </div>
+    </div>
+
+    <!-- ===================================================
+         VIEW 2: SEEKH (MULTI-TAB KNOWLEDGE NOTEBOOK — IndexedDB)
+         =================================================== -->
+    <div id="seekhView" class="view-panel">
+      <!-- TOP MULTI-SEEKH TABS BAR -->
+      <div id="seekhTabsBar" class="projects-bar"></div>
+
+      <!-- SEEKH TAB NAME -->
+      <section class="card" style="padding: 13px 16px;">
+        <div class="kv-row" style="margin-bottom:0;">
+          <div class="kv-label" style="padding-top:6px;">
+            <strong data-i18n="swTabNameLabel">Is Seekh Tab ka Naam</strong>
+            <small data-i18n="swTabNameHint">Upar tab par yahi naam dikhega</small>
+          </div>
+          <input type="text" id="swTabName" placeholder="Example: MrBeast Size Contrast Study" />
+        </div>
+      </section>
+
+      <!-- CARD 1: REFERENCE THUMBNAIL & LINK -->
+      <section class="card">
+        <div class="card-header">
+          <h2 data-i18n="swFormTitle">📚 1. Thumbnail Reference &amp; Visual Analysis</h2>
+          <span class="step-label purple">Auto-save (IndexedDB)</span>
+        </div>
+
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="swImgLabel">Main Thumbnail Screenshot</strong><small data-i18n="swImgHint">Browser (IndexedDB) mein locally save hoga</small></div>
+          <div class="upload-zone">
+            <input type="file" id="swImgInput" accept="image/*" />
+            <img id="swImgPreview" class="shot-preview" alt="Reference Thumbnail" style="display:none;" />
+            <button type="button" id="swRemoveMainImgBtn" class="clear-btn" style="display:none; align-self:flex-start;">Remove Screenshot</button>
+          </div>
+        </div>
+
+        <div class="kv-row">
+          <div class="kv-label"><strong>Reference Video Clip</strong><small>Optional short clip — Cloudinary par save hoga</small></div>
+          <div class="upload-zone">
+            <input type="file" id="swVidInput" accept="video/*" />
+            <video id="swVidPreview" class="video-preview" controls style="display:none;"></video>
+            <button type="button" id="swRemoveVidBtn" class="clear-btn" style="display:none; align-self:flex-start;">Remove Video</button>
+          </div>
+        </div>
+
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="swTitleLabel">Video Title / Creator</strong><small data-i18n="swTitleHint">Kis video se seekh rahe ho?</small></div>
+          <input type="text" id="swTitle" placeholder="Example: MrBeast — Giant Paper Plane" />
+        </div>
+
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="swUrlLabel">Reference Video Link</strong><small data-i18n="swUrlHint">Save karte hi Watch button active ho jayega</small></div>
+          <div class="url-row">
+            <input type="url" id="swUrl" placeholder="https://youtube.com/watch?v=..." />
+            <a id="swWatchBtn" class="open-link-btn disabled" href="#" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+          </div>
+        </div>
+
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="swSourceLabel">Inspiration Source (5 Types)</strong><small data-i18n="swSourceHint">Ye idea kahan se mila?</small></div>
+          <select id="swSource">
+            <option value="competitors">Direct Competitors (Apne Niche Ke)</option>
+            <option value="adjacent">Adjacent Niches (Milte-julte Topic)</option>
+            <option value="outliers">Viral Outliers (1of10 / Unexpected Hit)</option>
+            <option value="non_yt">Non-YT / Different Formats (Posters, Ads)</option>
+            <option value="past_winners">My Own Past Winners (Apne Best Videos)</option>
+          </select>
+        </div>
+
+        <div class="sub-section-title" data-i18n="swAnalysisSub">Visual Analysis (Ye Thumbnail Kaam Kyun Kiya?)</div>
+
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="swQLabel">Question</strong><small data-i18n="swQHint">Viewer ke dimaag mein kya sawaal utha?</small></div>
+          <input type="text" id="swQuestion" placeholder="Example: Ye itna bada plane sach mein udega?" />
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="swELabel">Emotion</strong><small data-i18n="swEHint">Kaunsi feeling trigger hui?</small></div>
+          <input type="text" id="swEmotion" placeholder="Example: Shock + Curiosity" />
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="swMLabel">Mechanism (Asli Raaz)</strong><small data-i18n="swMHint">Aakhir ye thumbnail click kyun karwa raha hai?</small></div>
+          <textarea id="swMechanism" placeholder="Example: Size contrast — insaan ke paas giant object rakhne se instant curiosity banti hai..."></textarea>
+        </div>
+      </section>
+
+      <!-- CARD 2: 3 LEARNINGS -->
+      <section class="card">
+        <div class="card-header">
+          <h2>💡 2. 3 Learnings (Khud / AI / Pro)</h2>
+          <span class="step-label blue">Seekh</span>
+        </div>
+
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="swSelfLabel">1. Khud Se Kya Seekha?</strong><small data-i18n="swSelfHint">Mera khud ka observation</small></div>
+          <textarea id="swLearnSelf" placeholder="Example: Sirf 3 elements hain, koi faltu text nahi..."></textarea>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="swAiLabel">2. AI Se Kya Seekha?</strong><small data-i18n="swAiHint">AI ka advice verify karke likho</small></div>
+          <textarea id="swLearnAi" placeholder="Example: AI ne brightness contrast aur clean background suggest kiya..."></textarea>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="swProLabel">3. Pro / Creator Se Kya Seekha?</strong><small data-i18n="swProHint">Expert video ya breakdown se mili seekh</small></div>
+          <textarea id="swLearnPro" placeholder="Example: 50% TV test pass hona zaroori hai..."></textarea>
+        </div>
+
+        <div class="kv-row">
+          <div class="kv-label"><strong data-i18n="swUsedLabel">Use Kiya Kisi Video Mein?</strong><small data-i18n="swUsedHint">Optional — apne video plan se link karo</small></div>
+          <select id="swLinkedVideo"></select>
+        </div>
+      </section>
+
+      <!-- CARD 3 (SABSE LAST MEIN): EXTRA SCREENSHOTS & FREE NOTES -->
+      <section class="card">
+        <div class="card-header">
+          <h2>🖼️ 3. Extra Screenshots &amp; Notes</h2>
+          <span id="swExtraCountBadge" class="step-label green">0 screenshots</span>
+        </div>
+        <p class="meta" style="margin-top:0; margin-bottom:10px;">
+          Title ya thumbnail ke alawa bhi jo kuch seekha ho (editing style, hook, pacing, comment, graph), uske 2–4 screenshot yahan lagao aur apna note likho.
+        </p>
+        <div class="thumb-actions-bar">
+          <label class="file-btn" style="background:#7c3aed;">
+            <span>📤 Upload Extra Screenshots (1 ya 4 ek saath)</span>
+            <input type="file" id="swExtraMultiInput" accept="image/*" multiple style="display:none;" />
+          </label>
+          <button type="button" id="swAddExtraBtn" class="add-btn">+ Add Note / Screenshot Card</button>
+        </div>
+        <div id="swExtraGrid" class="extra-grid"></div>
+      </section>
+
+      <!-- BOTTOM CREATE NEXT SEEKH TAB BUTTON -->
+      <div class="create-next-wrap">
+        <div>
+          <strong>Naya alag design ya topic seekhna hai?</strong>
+          <div class="meta">Ek naya Seekh tab (#2, #3...) banega — purane sab safe rahenge.</div>
+        </div>
+        <button type="button" id="createNextSeekhBtn" class="create-next-btn" style="background:#7c3aed;">+ Create Next Seekh Tab</button>
+      </div>
+    </div>
+  </div>
+
+    </div>
+  <!-- FLOATING TOAST FOR UNDO / REDO -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
+
+  <!-- CUSTOM CONFIRM MODAL -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h3 id="modalTitle">Are you sure?</h3>
+      <p id="modalMessage">This item will be removed.</p>
+      <div class="modal-actions">
+        <button type="button" id="modalCancelBtn" class="btn-cancel">Cancel</button>
+        <button type="button" id="modalConfirmBtn" class="btn-danger">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLOUD SETTINGS MODAL (Firebase + Cloudinary Unsigned Preset) -->
+  <div id="cloudModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+    <div class="modal-box" style="max-width:440px;">
+      <h3 id="cloudModalTitle">☁️ Cloud Sync Settings</h3>
+      <p style="margin-bottom:12px;">Firebase URL pehle se connected hai. Images cloud par save karne ke liye Cloudinary ka <strong>Unsigned Upload Preset</strong> naam daalo (API Secret yahan kabhi mat daalna).</p>
+      <div class="field">
+        <label class="top-label">Firebase Realtime DB URL</label>
+        <input type="url" id="cfgFirebaseUrl" placeholder="https://your-project-default-rtdb.firebaseio.com/" />
+      </div>
+      <div class="field">
+        <label class="top-label">Cloudinary Cloud Name</label>
+        <input type="text" id="cfgCloudName" placeholder="e.g. xumwnqc3" />
+      </div>
+      <div class="field">
+        <label class="top-label">Cloudinary Unsigned Upload Preset</label>
+        <input type="text" id="cfgUploadPreset" placeholder="e.g. youtube_unsigned" />
+        <small class="meta" style="display:block; margin-top:4px;">Cloudinary → Settings → Upload → Add upload preset → Signing Mode: <strong>Unsigned</strong></small>
+      </div>
+      <div id="cloudModalStatus" class="smart-tip" style="margin-bottom:12px;">Status: Checking...</div>
+      <div class="modal-actions">
+        <button type="button" id="cloudCloseBtn" class="btn-cancel">Close</button>
+        <button type="button" id="cloudSaveBtn" class="btn-ok">Save &amp; Sync Now</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       CLOUD SYNC: FIREBASE RTDB (REST) + CLOUDINARY (UNSIGNED)
+       Note: Never embed Cloudinary API Secret in client-side HTML!
+       ============================================================ */
+    const CLOUD_CFG_KEY = "creator_strategy_cloud_cfg";
+    const DEFAULT_CLOUD_CFG = {
+      firebaseUrl: "https://fir-42462-default-rtdb.firebaseio.com",
+      cloudName: "xumwnqc3",
+      uploadPreset: "YouTube"
+    };
+
+    /* --- Global 0-100% Progress Bar & Undo/Redo Toast --- */
+    let gpHideTimer = null;
+    function setGlobalProgress(pct, label, isDone = false) {
+      const wrap = document.getElementById("globalProgressWrap");
+      const fill = document.getElementById("gpFill");
+      const lbl = document.getElementById("gpLabel");
+      const pEl = document.getElementById("gpPct");
+      if (!wrap) return;
+      clearTimeout(gpHideTimer);
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      wrap.classList.add("show");
+      lbl.textContent = label || "Working...";
+      pEl.textContent = `${clamped}%`;
+      fill.style.width = `${clamped}%`;
+      fill.classList.toggle("done", isDone || clamped >= 100);
+      if (isDone || clamped >= 100) {
+        gpHideTimer = setTimeout(() => { wrap.classList.remove("show"); }, 1400);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      clearTimeout(toastTimer);
+      box.textContent = msg;
+      box.classList.add("show");
+      toastTimer = setTimeout(() => { box.classList.remove("show"); }, 2500);
+    }
+
+    function showSkeleton(show) {
+      const sk = document.getElementById("skeletonScreen");
+      const body = document.getElementById("appMainBody");
+      if (sk) sk.classList.toggle("show", show);
+      if (body) body.style.display = show ? "none" : "block";
+    }
+
+        function getCloudCfg() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || "{}");
+        return {
+          firebaseUrl: (saved.firebaseUrl || DEFAULT_CLOUD_CFG.firebaseUrl).replace(/\/+$/, ""),
+          cloudName: (saved.cloudName || DEFAULT_CLOUD_CFG.cloudName).trim(),
+          uploadPreset: (saved.uploadPreset || DEFAULT_CLOUD_CFG.uploadPreset).trim()
+        };
+      } catch (e) {
+        return { ...DEFAULT_CLOUD_CFG };
+      }
+    }
+
+    function setCloudCfg(cfg) {
+      const clean = {
+        firebaseUrl: (cfg.firebaseUrl || "").trim().replace(/\/+$/, ""),
+        cloudName: (cfg.cloudName || "").trim(),
+        uploadPreset: (cfg.uploadPreset || "").trim()
+      };
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(clean));
+      return clean;
+    }
+
+    let fbPushTimer = null;
+    async function firebasePushAll(immediate = false) {
+      const cfg = getCloudCfg();
+      if (!cfg.firebaseUrl) return;
+      const run = async () => {
+        try {
+          setGlobalProgress(25, "☁️ Saving to Firebase...");
+          const payload = {
+            videosStore: store,
+            seekhItems: swipeItems,
+            activeSeekhId,
+            updatedAt: new Date().toISOString()
+          };
+          const cleanPayload = JSON.parse(JSON.stringify(payload));
+          if (cleanPayload.videosStore && Array.isArray(cleanPayload.videosStore.videos)) {
+            cleanPayload.videosStore.videos.forEach((v) => {
+              if (v.perfScreenshot && v.perfScreenshot.startsWith("data:")) v.perfScreenshot = "";
+            });
+          }
+          setGlobalProgress(65, "☁️ Syncing to Firebase...");
+          const res = await fetch(`${cfg.firebaseUrl}/creator_studio.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cleanPayload)
+          });
+          if (res.ok) {
+            const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            saveStatus.textContent = `☁️ Synced (${t})`;
+            saveStatus.classList.add("saved");
+            setGlobalProgress(100, "✓ Synced to Firebase", true);
+          } else {
+            saveStatus.textContent = "Cloud err (local saved)";
+            saveStatus.classList.remove("saved");
+            setGlobalProgress(100, "Local saved (cloud error)", true);
+          }
+        } catch (err) {
+          saveStatus.textContent = "Offline (local saved)";
+          saveStatus.classList.remove("saved");
+          setGlobalProgress(100, "Offline — saved locally", true);
+        }
+      };
+      if (immediate) { clearTimeout(fbPushTimer); await run(); }
+      else { clearTimeout(fbPushTimer); fbPushTimer = setTimeout(run, 900); }
+    }
+
+    async function firebasePullAll(useSkeleton = false) {
+      const cfg = getCloudCfg();
+      if (!cfg.firebaseUrl) return false;
+      if (useSkeleton) showSkeleton(true);
+      try {
+        setGlobalProgress(15, "☁️ Loading from Firebase...");
+        const res = await fetch(`${cfg.firebaseUrl}/creator_studio.json`);
+        if (!res.ok) {
+          if (useSkeleton) showSkeleton(false);
+          setGlobalProgress(100, "Loaded local backup", true);
+          return false;
+        }
+        setGlobalProgress(60, "☁️ Preparing your videos & Seekh tabs...");
+        const data = await res.json();
+        if (!data || typeof data !== "object") {
+          setGlobalProgress(85, "☁️ Uploading initial data...");
+          await firebasePushAll(true);
+          if (useSkeleton) showSkeleton(false);
+          return true;
+        }
+        if (data.videosStore && Array.isArray(data.videosStore.videos) && data.videosStore.videos.length > 0) {
+          store.videos = data.videosStore.videos.map((v, i) => normalizeVideo(v, i + 1));
+          store.activeId = store.videos.some((v) => v.id === data.videosStore.activeId) ? data.videosStore.activeId : store.videos[0].id;
+          localStorage.setItem(STORE_KEY, JSON.stringify(store));
+        }
+        if (Array.isArray(data.seekhItems) && data.seekhItems.length > 0) {
+          swipeItems = data.seekhItems.map((x, i) => normalizeSeekhItem(x, i + 1));
+          activeSeekhId = data.activeSeekhId || swipeItems[0].id;
+          if (idb) {
+            const oldItems = await idbGetAll("swipe_items");
+            for (const oi of oldItems) { await idbDel("swipe_items", oi.id); }
+            for (const it of swipeItems) { await idbPut("swipe_items", it); }
+          }
+          localStorage.setItem(SEEKH_ACTIVE_KEY, activeSeekhId);
+        }
+        const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        saveStatus.textContent = `☁️ Loaded (${t})`;
+        saveStatus.classList.add("saved");
+        setGlobalProgress(100, "✓ All data loaded from Firebase", true);
+        if (useSkeleton) showSkeleton(false);
+        return true;
+      } catch (e) {
+        if (useSkeleton) showSkeleton(false);
+        setGlobalProgress(100, "Offline — using local data", true);
+        return false;
+      }
+    }
+
+    function uploadMediaToCloudinary(fileOrDataUrl, resourceType = "image", labelPrefix = "Uploading") {
+      return new Promise((resolve) => {
+        const cfg = getCloudCfg();
+        if (!cfg.cloudName || !cfg.uploadPreset) { resolve(null); return; }
+        const xhr = new XMLHttpRequest();
+        const endpoint = `https://api.cloudinary.com/v1_1/${cfg.cloudName}/${resourceType}/upload`;
+        xhr.open("POST", endpoint, true);
+
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable) {
+            const pct = Math.round((ev.loaded / ev.total) * 100);
+            setGlobalProgress(Math.max(5, Math.min(99, pct)), `☁️ ${labelPrefix}...`);
+          }
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              const json = JSON.parse(xhr.responseText);
+              setGlobalProgress(100, `✓ ${labelPrefix} complete`, true);
+              resolve(json.secure_url || null);
+            } catch (e) { resolve(null); }
+          } else {
+            setGlobalProgress(100, "Upload failed (local kept)", true);
+            resolve(null);
+          }
+        };
+        xhr.onerror = () => {
+          setGlobalProgress(100, "Network error (local kept)", true);
+          resolve(null);
+        };
+
+        const fd = new FormData();
+        fd.append("file", fileOrDataUrl);
+        fd.append("upload_preset", cfg.uploadPreset);
+        setGlobalProgress(5, `☁️ ${labelPrefix}...`);
+        xhr.send(fd);
+      });
+    }
+
+    function uploadToCloudinary(dataUrl) {
+      return uploadMediaToCloudinary(dataUrl, "image", "Uploading image");
+    }
+
+    /* ============================================================
+       CONSTANTS & STORAGE KEYS
+       ============================================================ */
+    const STORE_KEY = "creator_strategy_studio_stage5";
+    const LEGACY_MULTI_KEY = "creator_strategy_studio_stage4_multi";
+    const LEGACY_KEYS = [
+      "creator_strategy_studio_stage4",
+      "creator_strategy_studio_stage3",
+      "creator_strategy_studio_stage2",
+      "creator_strategy_studio_stage1_v2",
+      "creator_strategy_studio_stage1"
+    ];
+    const THEME_KEY = "creator_strategy_theme";
+    const LANG_KEY = "creator_strategy_lang";
+    const MAX_HISTORY = 10;
+    const VID_HIST_KEY = "creator_strategy_vid_history_v6";
+    const SW_HIST_KEY = "creator_strategy_sw_history_v6";
+
+    const fieldIds = [
+      "projectName",
+      "audienceDemand", "competitionGap", "trafficType", "rule80", "clickTrigger",
+      "validationProof", "mainTitle", "thumbText", "mainCharacter", "supportingCharacter",
+      "thumbEmotion", "thumbVariation", "hookValidation", "hookStakes", "scriptOutro",
+      "publishedUrl", "perfViews", "perfCtr", "perfRetention", "perfSkipPoint", "perfOpinion"
+    ];
+
+    const SOURCE_DEFS = [
+      { id: "competitors", en: "Direct Competitors", hi: "सीधे कॉम्पिटिटर" },
+      { id: "adjacent", en: "Adjacent Niches", hi: "मिलते-जुलते निश" },
+      { id: "outliers", en: "Viral Outliers (1of10)", hi: "वायरल आउटलायर (1of10)" },
+      { id: "non_yt", en: "Non-YT / Posters & Ads", hi: "नॉन-यूट्यूब / पोस्टर" },
+      { id: "past_winners", en: "My Past Winners", hi: "मेरे पुराने बेस्ट" }
+    ];
+
+    const PKG_CHECK_DEFS = [
+      { id: "tv50", enTitle: "50% TV Test Passed", enSub: "Neeche ka aadha chhupa do — phir bhi upar se topic & interest clear hai?", hiTitle: "50% टीवी टेस्ट पास", hiSub: "नीचे का आधा छुपा दो — फिर भी ऊपर से टॉपिक और इंटरेस्ट साफ है?" },
+      { id: "alone", enTitle: "Thumbnail-Alone Test", enSub: "Bina Title padhe viewer samajh sakta hai ki video kis baare mein hai?", hiTitle: "थंबनेल-अलोन टेस्ट", hiSub: "बिना टाइटल पढ़े दर्शक समझ सकता है कि वीडियो किस बारे में है?" },
+      { id: "clutter", enTitle: "3-Element / No Clutter", enSub: "Faltu cheezein hata di? Aankh 2 second mein poora thumbnail samajh leti hai?", hiTitle: "3-एलिमेंट / कोई भीड़ नहीं", hiSub: "फालतू चीज़ें हटा दीं? आँख 2 सेकंड में पूरा थंबनेल समझ लेती है?" },
+      { id: "mainChar", enTitle: "Main Character Obvious", enSub: "Main object/face sabse bada aur contrast mein stand out kar raha hai?", hiTitle: "मेन कैरेक्टर साफ दिख रहा है", hiSub: "मुख्य चीज़/चेहरा सबसे बड़ा और अलग साफ नज़र आ रहा है?" },
+      { id: "textRule", enTitle: "Text ≤ 5 Words & No Title Repeat", enSub: "Thumbnail text 5 words / 2 lines se kam hai aur Title se duplicate nahi hai?", hiTitle: "टेक्स्ट ≤ 5 शब्द और दोहराव नहीं", hiSub: "थंबनेल टेक्स्ट 5 शब्द / 2 लाइन से कम है और टाइटल वाले शब्द नहीं दोहराए?" },
+      { id: "concept2", enTitle: "At Least 2 Concept Variations", enSub: "Sirf background color change nahi — ek bilkul alag concept socha hai?", hiTitle: "कम से कम 2 अलग कॉन्सेप्ट", hiSub: "सिर्फ रंग बदलना नहीं — एक बिल्कुल अलग कॉन्सेप्ट सोचा है?" },
+      { id: "introMatch", enTitle: "Intro Validates Promise", enSub: "Shuru ke 15–30 second thumbnail ke promise ko turant confirm karte hain?", hiTitle: "इंट्रो वादे की पुष्टि करता है", hiSub: "शुरुआत के 15–30 सेकंड थंबनेल के वादे को तुरंत कन्फर्म करते हैं?" }
+    ];
+
+    const TASK_DEFS = [
+      { id: "demand", en: "Audience Demand & Research", hi: "ऑडियंस डिमांड और रिसर्च" },
+      { id: "title", en: "Title & Variations Final", hi: "टाइटल और वेरिएशन फाइनल" },
+      { id: "thumb", en: "Thumbnail Concept & Draft", hi: "थंबनेल कॉन्सेप्ट और ड्राफ्ट" },
+      { id: "script", en: "Hook & Script Final", hi: "हुक और स्क्रिप्ट फाइनल" },
+      { id: "shoot", en: "Shoot / Recording", hi: "शूट / रिकॉर्डिंग" },
+      { id: "edit", en: "Editing & Quality Check", hi: "एडिटिंग और क्वालिटी चेक" },
+      { id: "upload", en: "Upload & Publish", hi: "अपलोड और पब्लिश" }
+    ];
+
+    const I18N = {
+      en: {
+        appTitle: "Creator Strategy Studio", stagePill: "Stage 6",
+        subtitle: "Videos tab mein plan & publish karo — Seekh tab mein thumbnail swipe file & 3 learnings save karo.",
+        undo: "Undo", redo: "Redo", backupBtn: "Backup", restoreBtn: "Restore", abTitle: "🔁 Back-Catalog A/B Test & Repackage Log", abSub: "Agar purane video ke views ruk jayein to naya Title ya Thumbnail try karke before/after CTR yahan track karo.", addAbBtn: "Add A/B Test / Repackage", langBtn: "🇮🇳 हिंदी",
+        tabVideos: "Videos", tabSeekh: "Seekh (Knowledge)",
+        flow1: "1. Demand", flow2: "2. Packaging", flow3: "3. Quality", flow4: "4. Script", flow5: "5. Thumbnails", flow6: "6. Calendar", flow7: "7. Publish & Result",
+        pageNameLabel: "Is Video Page ka Naam", pageNameHint: "Upar tab par yahi naam dikhega", pageNamePh: "Example: 6-Foot Paper Plane",
+        c1Title: "1. Audience Demand & Strategy Filter", c1Badge: "Strategy",
+        demandLabel: "Abhi Audience ko Kya Chahiye?", demandHint: "Trending topic, real query, ya logon ki current problem",
+        demandPh: "Example: Log content creation start karne ka simple blueprint search kar rahe hain...",
+        gapLabel: "First-Mover / Competition Gap", gapHint: "Is topic par bade creators pehle se hain ya jagah khaali hai?",
+        gapOpt1: "Koi nahi banaya (First-Mover Chance)", gapOpt2: "Kam videos hain (Winnable Gap)", gapOpt3: "Bade creators already hain (Fresh Angle chahiye)",
+        gapTipFirst: "Strong opportunity — bas check karo ki is topic mein sach mein audience demand ya search interest ho.",
+        gapTipLow: "Achha chance hai. Clear thumbnail + strong hook se aap top results mein aa sakte ho.",
+        gapTipHigh: "Bade creators se seedha compete mat karo — naya angle, specific timeline, ya unique test add karo.",
+        trafficLabel: "Traffic Type", trafficHint: "Viewer search karke aayega ya homepage scroll karte hue?",
+        trafficOpt1: "Searchable Content (How-to / Exact Query)", trafficOpt2: "Browse & Suggested (Curiosity / Entertainment)", trafficOpt3: "Both (Search + Browse Combo)",
+        rule80Label: "80% Audience Rule", rule80Hint: "Kya aapke 80% viewers ko aapka agla video bhi pasand aayega?",
+        rule80Opt1: "Yes — mere audience se match karta hai", rule80Opt2: "Maybe — experiment / test video hai", rule80Opt3: "No — alag audience (segment ho sakti hai)",
+        rule80TipYes: "Badhiya! Isse aapke channel ka momentum aur returning viewers badhenge.",
+        rule80TipMaybe: "Experiment theek hai — upload ke baad result dekh kar decision lena.",
+        rule80TipNo: "Dhyan rakho: bilkul alag topic se audience confuse/segment ho sakti hai.",
+        triggerLabel: "Primary Click Trigger", triggerHint: "Title aur Thumbnail kis feeling par click karwayega?",
+        triggerOpt1: "Curiosity (Sawaal — aage kya hoga?)", triggerOpt2: "Desire (Result — mujhe bhi ye chahiye)", triggerOpt3: "Fear (Galti / Loss se bachna)",
+        proofLabel: "Validation / Proof", proofHint: "Kya aisa format ya topic kahin pehle overperform hua hai?", proofPh: "Example: 1of10 outlier video / viral comment demand...",
+        c2Title: "2. Video Packaging (Title + Thumbnail Concept)", c2Badge: "Script Se Pehle",
+        titlesSub: "Titles", mainTitleLabel: "Main Video Title", altTitlesLabel: "Alternative Title Variations", autoNumHint: "Numbers automatic aate hain",
+        mainTitlePh: "Example: 20 Paper Planes & A 6-Foot Giant!", addTitleBtn: "Add Title Variation", titleItemPh: "Title variation",
+        thumbSub: "Thumbnail Breakdown (Alag-Alag Khanche)", thumbTextLabel: "Thumbnail Text", thumbMetaTail: "words ideal",
+        thumbTextPh: "Example: 6 FEET ↑", mainCharLabel: "Main Character", mainCharHint: "Sabse pehle viewer ki aankh kahan jayegi?",
+        mainCharPh: "Example: 6-Foot giant paper aeroplane", suppCharLabel: "Supporting Character", suppCharHint: "Context ya size comparison dikhane ke liye",
+        suppCharPh: "Example: Me standing beside it for height comparison", emotionLabel: "Emotion / Question", emotionHint: "Viewer kya feel karega ya kya sawaal puchega?",
+        emotionPh: "Example: Kya itna bada paper plane sach mein udega?", varLabel: "2nd Concept Variation", varHint: "Sirf color change nahi — ek alag concept idea",
+        varPh: "Example: Side-by-side tiny plane vs giant plane over water",
+        cQTitle: "3. Packaging Quality Checklist", pkgHint: "Script & shoot se pehle ye 7 pro rules tick karo",
+        pkgScoreLabel: "Packaging Score", pkgHigh: "Strong — Ready to Shoot!", pkgMid: "Almost Ready", pkgWeak: "Weak — Fix First",
+        c3Title: "4. Video Script", c3Badge: "Quality Check Ke Baad",
+        openingSub: "Opening (First 15–30 Seconds)", hookLabel: "Hook — Promise Validation", reqTag: "Zaroori",
+        hookHint: "Thumbnail ne jo promise kiya, turant confirm karo", hookPh: "Shuru ke 15 sec mein thumbnail dikha ke promise confirm karo...",
+        stakesLabel: "Stakes / Curiosity Loop", stakesHint: "Viewer end tak kyun ruke?", stakesPh: "Example: End mein sabse bada plane pool ke upar udayenge...",
+        bodySub: "Main Content / Points", addPointBtn: "Add Script Point", pointItemPh: "Script point",
+        endingSub: "Ending", outroLabel: "Outro / CTA / Next Video", outroHint: "Ending line + agla relevant video ya free resource",
+        outroPh: "Example: Next video bridge ya free checklist...",
+        cThumbTitle: "5. Thumbnail Options, Title Pairing & Rating",
+        cThumbSub: "Kam se kam 5 thumbnail options upload karo, har thumbnail ke saath Card 2 wala Title pair karo, 1–5 rating do, aur sabse best ko Final Winner chuno.",
+        uploadMultiThumb: "Upload Thumbnails (1 ya 5 ek saath)", addEmptyThumb: "Add Empty Slot",
+        c4Title: "6. Schedule & Calendar Tracker", openCalBtn: "Hide Calendar", closedCalBtn: "Show Calendar",
+        trackerHint: "Date set karo, tick karo — aaj nahi hua to nayi date par bhej do",
+        stepsDone: "steps done", mathLabel: "Math Problems", dramaLabel: "Drama Problems", missedLabel: "Missed / Moved",
+        legBlue: "Scheduled / Done (Blue tick)", legRed: "Missed / Moved (Red)",
+        noEvents: "Is date par koi event nahi hai.", statusDone: "✓ Done", statusUpcoming: "Scheduled", statusMoved: "Missed → Moved", statusMissed: "Overdue!",
+        reasonWord: "Reason:", noReason: "No reason", movedToWord: "Moved to:", notMovedYet: "Abhi nayi date par shift nahi hua.",
+        overdueBadge: "Overdue", probNone: "Problem Type (optional)", probMath: "Math Problem (Skill / Tool)", probDrama: "Drama Problem (Lazy / Distraction)",
+        reasonPh: "Nahi hua to reason likho...", moveLabel: "Nayi date par bhejo:", moveBtn: "Send to Date",
+        markPubBtn: "Mark as Published", unpubBtn: "Lock Back",
+        c6Title: "7. Video Performance & Reflection", c6LockedBadge: "Locked", c6OpenBadge: "Published ✓",
+        perfLockedTitle: "🔒 Publish karne ke baad khulega",
+        perfLockedSub: "Pehle upar final Thumbnail select karo, saare steps tick karo, aur \"Mark as Published\" dabao — uske baad yahan Video Link, Views, CTR, Retention, Mood aur Analytics Screenshot bhar paoge.",
+        vidLinkLabel: "Published Video Link", vidLinkHint: "YouTube video URL taaki is plan ki pehchan bane",
+        viewsLabel: "Views", ctrLabel: "CTR (%)", retLabel: "Audience Retention (%)",
+        skipLabel: "Kahan Skip / Drop Kiya?", skipHint: "Timestamp ya part jahan audience ne chhoda", skipPh: "Example: 0:35 par lamba intro tha, wahan graph gira",
+        opinionLabel: "Mera Opinion / Seekh", opinionHint: "Kya achha raha aur agle video mein kya badlunga?", opinionPh: "Example: Thumbnail strong tha, bas intro thoda chhota karna hai...",
+        moodLabel: "Mera Mood (1–5 Stars)", moodHint: "Is video ke result se aap kaisa feel kar rahe ho?",
+        shotLabel: "Analytics Screenshot", shotHint: "Graph / retention screenshot browser (IndexedDB) mein save rahega", removeShotBtn: "Remove Screenshot",
+        nextVidTitle: "Agle video ki planning shuru karni hai?", nextVidSub: "Naya video page banega (#2, #3...) — purana sab safe rahega.", createNextBtn: "Create Next Video",
+        clearBtn: "Clear This Video",
+        swFormTitle: "📚 Naya Thumbnail Reference & 3 Learnings Add Karo",
+        swImgLabel: "Thumbnail Screenshot", swImgHint: "Apne browser (IndexedDB) mein locally save hoga",
+        swTitleLabel: "Video Title / Creator", swTitleHint: "Yaad rakhne ke liye chhota naam",
+        swUrlLabel: "Reference Video Link", swUrlHint: "Optional YouTube link",
+        swSourceLabel: "Inspiration Source (5 Types)", swSourceHint: "Ye idea kahan se mila?",
+        swAnalysisSub: "Visual Analysis (Connection, Sirf Collection Nahi)",
+        swQLabel: "Question", swQHint: "Viewer ke dimaag mein kya sawaal utha?",
+        swELabel: "Emotion", swEHint: "Kaunsi feeling trigger hui?",
+        swMLabel: "Underlying Mechanism", swMHint: "Aakhir ye thumbnail kaam kyun kar raha hai?",
+        swLearnSub: "3 Learnings (Khud / AI / Pro)",
+        swSelfLabel: "1. Khud Se Kya Seekha?", swSelfHint: "Mera khud ka observation",
+        swAiLabel: "2. AI Se Kya Seekha?", swAiHint: "AI ka advice blind follow mat karo — verify karke likho",
+        swProLabel: "3. Pro / Creator Se Kya Seekha?", swProHint: "Expert video ya breakdown se mili seekh",
+        swUsedLabel: "Use Kiya Kisi Video Mein?", swUsedHint: "Optional — apne video plan se link karo",
+        swSaveBtn: "Save to Swipe File", swGalleryTitle: "🗂️ Mera Thumbnail Swipe File",
+        confirmCutTitle: "Are you sure for cutting this title variation?", confirmCutPoint: "Are you sure for cutting this script point?",
+        confirmCutThumb: "Are you sure you want to remove this thumbnail option?",
+        confirmDelProject: "Are you sure you want to delete this video page?",
+        confirmDelSwipe: "Are you sure you want to delete this saved reference thumbnail?",
+        confirmClear: "Is video ka saara draft clear karna hai?",
+        modalYesCut: "Yes, Cut", modalYesClear: "Yes, Clear", modalYesPub: "Yes, Publish!"
+      },
+      hi: {
+        appTitle: "क्रिएटर स्ट्रैटेजी स्टूडियो", stagePill: "स्टेज 6",
+        subtitle: "Videos टैब में प्लान और पब्लिश करो — Seekh टैब में थंबनेल स्वाइप फाइल और 3 सीख सेव करो।",
+        undo: "अंडू", redo: "रीडू", backupBtn: "बैकअप", restoreBtn: "रिस्टोर", abTitle: "🔁 पुराने वीडियो A/B टेस्ट और रिपैकेज लॉग", abSub: "अगर किसी वीडियो के व्यूज़ रुक जाएँ तो नया टाइटल या थंबनेल टेस्ट करके पहले/बाद का CTR यहाँ ट्रैक करें।", addAbBtn: "नया A/B टेस्ट जोड़ें", langBtn: "🇬🇧 Hinglish",
+        tabVideos: "वीडियो", tabSeekh: "सीख (नॉलेज)",
+        flow1: "1. डिमांड", flow2: "2. पैकेजिंग", flow3: "3. क्वालिटी", flow4: "4. स्क्रिप्ट", flow5: "5. थंबनेल", flow6: "6. कैलेंडर", flow7: "7. पब्लिश और रिजल्ट",
+        pageNameLabel: "इस वीडियो पेज का नाम", pageNameHint: "ऊपर टैब पर यही नाम दिखेगा", pageNamePh: "उदाहरण: 6-फीट पेपर प्लेन",
+        c1Title: "1. ऑडियंस डिमांड और स्ट्रैटेजी फिल्टर", c1Badge: "स्ट्रैटेजी",
+        demandLabel: "अभी ऑडियंस को क्या चाहिए?", demandHint: "ट्रेंडिंग टॉपिक, असली सवाल, या लोगों की समस्या",
+        demandPh: "उदाहरण: लोग कंटेंट क्रिएशन शुरू करने का आसान तरीका ढूंढ रहे हैं...",
+        gapLabel: "फर्स्ट-मूवर / कॉम्पिटिशन गैप", gapHint: "क्या इस टॉपिक पर बड़े क्रिएटर पहले से हैं?",
+        gapOpt1: "किसी ने नहीं बनाया (फर्स्ट-मूवर मौका)", gapOpt2: "कम वीडियो हैं (अच्छा गैप)", gapOpt3: "बड़े क्रिएटर मौजूद हैं (नया एंगल चाहिए)",
+        gapTipFirst: "बढ़िया मौका — बस जाँच लें कि इस टॉपिक में सच में डिमांड हो।",
+        gapTipLow: "अच्छा चांस है। साफ थंबनेल और मजबूत हुक से ऊपर आ सकते हैं।",
+        gapTipHigh: "बड़े क्रिएटर्स से सीधा मुकाबला न करें — नया एंगल या अनोखा टेस्ट जोड़ें।",
+        trafficLabel: "ट्रैफिक का तरीका", trafficHint: "दर्शक सर्च से आएंगे या होमपेज स्क्रॉल से?",
+        trafficOpt1: "सर्च कंटेंट (How-to / सीधा सवाल)", trafficOpt2: "ब्राउज़ और सजेस्टेड (कौतूहल / एंटरटेनमेंट)", trafficOpt3: "दोनों (सर्च + ब्राउज़)",
+        rule80Label: "80% ऑडियंस नियम", rule80Hint: "क्या आपके 80% दर्शकों को अगला वीडियो भी पसंद आएगा?",
+        rule80Opt1: "हाँ — मेरी ऑडियंस से मैच करता है", rule80Opt2: "शायद — प्रयोग / टेस्ट वीडियो है", rule80Opt3: "नहीं — बिल्कुल अलग ऑडियंस",
+        rule80TipYes: "बहुत अच्छा! इससे चैनल की रफ्तार और वापसी वाले दर्शक बढ़ेंगे।",
+        rule80TipMaybe: "टेस्ट करना ठीक है — अपलोड के बाद रिजल्ट देखकर तय करें।",
+        rule80TipNo: "सावधानी: बिल्कुल अलग टॉपिक से दर्शक कन्फ्यूज़ हो सकते हैं।",
+        triggerLabel: "मुख्य क्लिक ट्रिगर", triggerHint: "टाइटल और थंबनेल किस भावना से क्लिक करवाएगा?",
+        triggerOpt1: "कौतूहल (आगे क्या होगा?)", triggerOpt2: "चाहत (मुझे भी यही चाहिए)", triggerOpt3: "डर (गलती या नुकसान से बचना)",
+        proofLabel: "वैलिडेशन / सबूत", proofHint: "क्या ऐसा टॉपिक पहले कहीं वायरल हुआ है?", proofPh: "उदाहरण: 1of10 आउटलायर / वायरल कमेंट...",
+        c2Title: "2. वीडियो पैकेजिंग (टाइटल + थंबनेल कॉन्सेप्ट)", c2Badge: "स्क्रिप्ट से पहले",
+        titlesSub: "टाइटल", mainTitleLabel: "मुख्य वीडियो टाइटल", altTitlesLabel: "अन्य टाइटल ऑप्शन", autoNumHint: "नंबर अपने-आप आएंगे",
+        mainTitlePh: "उदाहरण: 20 पेपर प्लेन और 1 विशालकाय प्लेन!", addTitleBtn: "नया टाइटल जोड़ें", titleItemPh: "टाइटल ऑप्शन",
+        thumbSub: "थंबनेल ब्रेकडाउन (अलग-अलग खाने)", thumbTextLabel: "थंबनेल टेक्स्ट", thumbMetaTail: "शब्द आदर्श",
+        thumbTextPh: "उदाहरण: 6 फीट ↑", mainCharLabel: "मेन कैरेक्टर", mainCharHint: "सबसे पहले दर्शक की नज़र कहाँ जाएगी?",
+        mainCharPh: "उदाहरण: 6-फीट का विशाल पेपर प्लेन", suppCharLabel: "सपोर्टिंग कैरेक्टर", suppCharHint: "तुलना या कॉन्टेक्स्ट दिखाने के लिए",
+        suppCharPh: "उदाहरण: साइज़ दिखाने के लिए मैं पास खड़ा हूँ", emotionLabel: "इमोशन / सवाल", emotionHint: "दर्शक क्या महसूस करेगा या पूछेगा?",
+        emotionPh: "उदाहरण: क्या इतना बड़ा प्लेन सच में उड़ेगा?", varLabel: "दूसरा अलग कॉन्सेप्ट", varHint: "सिर्फ रंग नहीं — बिल्कुल अलग आइडिया",
+        varPh: "उदाहरण: छोटा बनाम बड़ा प्लेन पानी के ऊपर",
+        cQTitle: "3. पैकेजिंग क्वालिटी चेकलिस्ट", pkgHint: "स्क्रिप्ट और शूट से पहले ये 7 नियम टिक करें",
+        pkgScoreLabel: "पैकेजिंग स्कोर", pkgHigh: "मजबूत — शूट के लिए तैयार!", pkgMid: "लगभग तैयार", pkgWeak: "कमज़ोर — पहले सुधारें",
+        c3Title: "4. वीडियो स्क्रिप्ट", c3Badge: "क्वालिटी चेक के बाद",
+        openingSub: "शुरुआत (पहले 15–30 सेकंड)", hookLabel: "हुक — वादे की पुष्टि", reqTag: "ज़रूरी",
+        hookHint: "थंबनेल के वादे को तुरंत कन्फर्म करें", hookPh: "शुरुआत में ही थंबनेल वाला वादा दिखाएँ...",
+        stakesLabel: "दिलचस्पी / क्यूरियोसिटी लूप", stakesHint: "दर्शक अंत तक क्यों रुकेगा?", stakesPh: "उदाहरण: आखिर में सबसे बड़ा प्लेन उड़ेगा...",
+        bodySub: "मुख्य बातें / पॉइंट्स", addPointBtn: "नया पॉइंट जोड़ें", pointItemPh: "स्क्रिप्ट पॉइंट",
+        endingSub: "अंत", outroLabel: "आउट्रो / CTA / अगला वीडियो", outroHint: "अंतिम लाइन + अगला वीडियो या फ्री रिसोर्स",
+        outroPh: "उदाहरण: अगला वीडियो लिंक या फ्री चेकलिस्ट...",
+        cThumbTitle: "5. थंबनेल ऑप्शन, टाइटल जोड़ी और रेटिंग",
+        cThumbSub: "कम से कम 5 थंबनेल अपलोड करें, हर थंबनेल के साथ कार्ड 2 का टाइटल चुनें, 1–5 रेटिंग दें, और सबसे बेहतर को फाइनल विनर चुनें।",
+        uploadMultiThumb: "थंबनेल अपलोड करें (1 या 5 एक साथ)", addEmptyThumb: "खाली स्लॉट जोड़ें",
+        c4Title: "6. शेड्यूल और कैलेंडर ट्रैकर", openCalBtn: "कैलेंडर छिपाएँ", closedCalBtn: "कैलेंडर दिखाएँ",
+        trackerHint: "तारीख चुनें, टिक करें — न हो तो अगली तारीख पर भेजें",
+        stepsDone: "स्टेप्स पूरे", mathLabel: "मैथ प्रॉब्लम", dramaLabel: "ड्रामा प्रॉब्लम", missedLabel: "मिस / आगे बढ़े",
+        legBlue: "तय / पूरा (नीला टिक)", legRed: "मिस / आगे बढ़ा (लाल)",
+        noEvents: "इस तारीख पर कोई काम नहीं है।", statusDone: "✓ पूरा", statusUpcoming: "तय है", statusMoved: "मिस → आगे बढ़ा", statusMissed: "तारीख निकल गई!",
+        reasonWord: "कारण:", noReason: "कोई कारण नहीं", movedToWord: "नई तारीख:", notMovedYet: "अभी आगे नहीं बढ़ाया गया।",
+        overdueBadge: "लेट", probNone: "प्रॉब्लम टाइप (ऐच्छिक)", probMath: "मैथ प्रॉब्लम (कौशल / टूल)", probDrama: "ड्रामा प्रॉब्लम (आलस / ध्यान भटकना)",
+        reasonPh: "न हुआ तो कारण लिखें...", moveLabel: "नई तारीख पर भेजें:", moveBtn: "तारीख बदलें",
+        markPubBtn: "पब्लिश हो गया", unpubBtn: "वापस लॉक करें",
+        c6Title: "7. वीडियो परफॉर्मेंस और सीख", c6LockedBadge: "लॉक है", c6OpenBadge: "पब्लिश ✓",
+        perfLockedTitle: "🔒 पब्लिश करने के बाद खुलेगा",
+        perfLockedSub: "पहले ऊपर फाइनल थंबनेल चुनें, स्टेप्स टिक करें और \"पब्लिश हो गया\" दबाएँ — तब यहाँ वीडियो लिंक, व्यूज़, CTR, रिटेंशन, मूड और स्क्रीनशॉट भर पाएंगे।",
+        vidLinkLabel: "पब्लिश वीडियो लिंक", vidLinkHint: "यूट्यूब वीडियो का लिंक ताकि इसकी पहचान रहे",
+        viewsLabel: "व्यूज़", ctrLabel: "CTR (%)", retLabel: "ऑडियंस रिटेंशन (%)",
+        skipLabel: "कहाँ स्किप / ड्रॉप हुआ?", skipHint: "टाइमस्टैम्प जहाँ दर्शकों ने वीडियो छोड़ा", skipPh: "उदाहरण: 0:35 पर लंबा इंट्रो था...",
+        opinionLabel: "मेरा अनुभव / सीख", opinionHint: "क्या अच्छा रहा और अगले वीडियो में क्या बदलेंगे?", opinionPh: "उदाहरण: थंबनेल अच्छा था, इंट्रो छोटा करना है...",
+        moodLabel: "मेरा मूड (1–5 स्टार)", moodHint: "रिजल्ट देखकर आप कैसा महसूस कर रहे हैं?",
+        shotLabel: "एनालिटिक्स स्क्रीनशॉट", shotHint: "ब्राउज़र (IndexedDB) में सुरक्षित रहेगा", removeShotBtn: "स्क्रीनशॉट हटाएँ",
+        nextVidTitle: "अगले वीडियो की तैयारी शुरू करें?", nextVidSub: "नया पेज (#2, #3...) बनेगा — पुराना सुरक्षित रहेगा।", createNextBtn: "नया वीडियो बनाएँ",
+        clearBtn: "इस वीडियो को साफ़ करें",
+        swFormTitle: "📚 नया थंबनेल रेफरेंस और 3 सीख जोड़ें",
+        swImgLabel: "थंबनेल स्क्रीनशॉट", swImgHint: "ब्राउज़र (IndexedDB) में सेव होगा",
+        swTitleLabel: "वीडियो टाइटल / क्रिएटर", swTitleHint: "याद रखने के लिए नाम",
+        swUrlLabel: "रेफरेंस वीडियो लिंक", swUrlHint: "ऐच्छिक यूट्यूब लिंक",
+        swSourceLabel: "इंस्पिरेशन सोर्स (5 प्रकार)", swSourceHint: "यह आइडिया कहाँ से मिला?",
+        swAnalysisSub: "विजुअल विश्लेषण",
+        swQLabel: "सवाल (Question)", swQHint: "दर्शक के मन में क्या सवाल आया?",
+        swELabel: "इमोशन (Emotion)", swEHint: "कौनसी भावना जागी?",
+        swMLabel: "मैकेनिज़्म (Mechanism)", swMHint: "यह थंबनेल काम क्यों कर रहा है?",
+        swLearnSub: "3 सीख (खुद / AI / प्रो)",
+        swSelfLabel: "1. खुद से क्या सीखा?", swSelfHint: "मेरा खुद का अनुभव",
+        swAiLabel: "2. AI से क्या सीखा?", swAiHint: "AI की सलाह आँख बंद कर न मानें — जाँच कर लिखें",
+        swProLabel: "3. प्रो / क्रिएटर से क्या सीखा?", swProHint: "विशेषज्ञ वीडियो से मिली सीख",
+        swUsedLabel: "किसी वीडियो में इस्तेमाल किया?", swUsedHint: "ऐच्छिक — अपने वीडियो प्लान से जोड़ें",
+        swSaveBtn: "स्वाइप फाइल में सेव करें", swGalleryTitle: "🗂️ मेरी थंबनेल स्वाइप फाइल",
+        confirmCutTitle: "क्या आप सच में यह टाइटल हटाना चाहते हैं?", confirmCutPoint: "क्या आप सच में यह पॉइंट हटाना चाहते हैं?",
+        confirmCutThumb: "क्या आप सच में यह थंबनेल ऑप्शन हटाना चाहते हैं?",
+        confirmDelProject: "क्या आप सच में यह वीडियो पेज हटाना चाहते हैं?",
+        confirmDelSwipe: "क्या आप सच में यह रेफरेंस थंबनेल हटाना चाहते हैं?",
+        confirmClear: "इस वीडियो का पूरा ड्राफ्ट साफ करना है?",
+        modalYesCut: "हाँ, हटाएँ", modalYesClear: "हाँ, साफ़ करें", modalYesPub: "हाँ, पब्लिश करें!"
+      }
+    };
+
+    /* ============================================================
+       INDEXEDDB HELPER (Stores high-res screenshots + Swipe File)
+       ============================================================ */
+    const DB_NAME = "CreatorStrategyStudioDB";
+    const DB_VER = 1;
+    let idb = null;
+    const imgCache = new Map();
+
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("images")) db.createObjectStore("images");
+          if (!db.objectStoreNames.contains("swipe_items")) db.createObjectStore("swipe_items", { keyPath: "id" });
+        };
+        req.onsuccess = (e) => { idb = e.target.result; resolve(idb); };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function idbPut(storeName, val, key) {
+      return new Promise((resolve) => {
+        if (!idb) { resolve(false); return; }
+        try {
+          const tx = idb.transaction(storeName, "readwrite");
+          const st = tx.objectStore(storeName);
+          if (key !== undefined) st.put(val, key); else st.put(val);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) { resolve(false); }
+      });
+    }
+
+    function idbGet(storeName, key) {
+      return new Promise((resolve) => {
+        if (!idb) { resolve(null); return; }
+        try {
+          const tx = idb.transaction(storeName, "readonly");
+          const req = tx.objectStore(storeName).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    function idbDel(storeName, key) {
+      return new Promise((resolve) => {
+        if (!idb) { resolve(false); return; }
+        try {
+          const tx = idb.transaction(storeName, "readwrite");
+          tx.objectStore(storeName).delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) { resolve(false); }
+      });
+    }
+
+    function idbGetAll(storeName) {
+      return new Promise((resolve) => {
+        if (!idb) { resolve([]); return; }
+        try {
+          const tx = idb.transaction(storeName, "readonly");
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        } catch (e) { resolve([]); }
+      });
+    }
+
+    async function saveImage(imgId, dataUrl) {
+      // Save locally right away for instant preview
+      imgCache.set(imgId, dataUrl);
+      await idbPut("images", dataUrl, imgId);
+      // If Cloudinary Unsigned Preset is set, upload to Cloudinary and return cloud URL
+      const cloudUrl = await uploadToCloudinary(dataUrl);
+      if (cloudUrl) {
+        imgCache.set(cloudUrl, cloudUrl);
+        return cloudUrl;
+      }
+      return imgId;
+    }
+
+    async function loadImage(imgId) {
+      if (!imgId) return null;
+      if (/^https?:\/\//i.test(imgId)) return imgId;
+      if (imgCache.has(imgId)) return imgCache.get(imgId);
+      const data = await idbGet("images", imgId);
+      if (data) imgCache.set(imgId, data);
+      return data;
+    }
+
+    async function deleteImage(imgId) {
+      if (!imgId) return;
+      imgCache.delete(imgId);
+      await idbDel("images", imgId);
+    }
+
+    function compressImageFile(file, maxW = 900, quality = 0.74) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = () => resolve(null);
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* ============================================================
+       STATE & HELPERS
+       ============================================================ */
+    function uid(prefix = "id") {
+      return prefix + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    }
+    function getTodayStr() {
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+    }
+    function defaultPkgChecks() { const o = {}; PKG_CHECK_DEFS.forEach((c) => o[c.id] = false); return o; }
+    function defaultTasks() { return TASK_DEFS.map((t) => ({ id: t.id, done: false, date: "", problemType: "none", reason: "", missedHistory: [] })); }
+
+    function createEmptyVideo(num = 1) {
+      return {
+        id: uid("vid"),
+        projectName: `Video ${num}`,
+        audienceDemand: "", competitionGap: "first_mover", trafficType: "search", rule80: "yes",
+        clickTrigger: "curiosity", validationProof: "",
+        mainTitle: "", altTitles: ["", ""],
+        thumbText: "", mainCharacter: "", supportingCharacter: "", thumbEmotion: "", thumbVariation: "",
+        pkgChecks: defaultPkgChecks(),
+        hookValidation: "", hookStakes: "", scriptPoints: ["", "", ""], scriptOutro: "",
+        thumbOptions: [], // { id, imgId, titleIndex, rating, label }
+        selectedThumbId: null,
+        tasks: defaultTasks(),
+        isPublished: false,
+        publishedAt: "",
+        publishedUrl: "",
+        perfViews: "", perfCtr: "", perfRetention: "", perfSkipPoint: "", perfOpinion: "",
+        perfMood: 0, perfShotId: "", perfScreenshot: "", abTests: [], videoClipUrl: ""
+      };
+    }
+
+    let currentLang = localStorage.getItem(LANG_KEY) || "en";
+    let currentMode = "videos"; // "videos" | "seekh"
+    let store = { activeId: "", videos: [createEmptyVideo(1)] };
+    store.activeId = store.videos[0].id;
+
+    let swipeItems = [];
+    let swFilter = "all";
+    let swPendingImgData = "";
+    let swEditingId = null;
+
+    let historyStack = [];
+    let historyIndex = -1;
+    let typingTimer = null;
+    let isRestoring = false;
+
+    let calOpen = true;
+    const nowDt = new Date();
+    let calYear = nowDt.getFullYear();
+    let calMonth = nowDt.getMonth();
+    let selectedDateStr = getTodayStr();
+
+    const saveStatus = document.getElementById("saveStatus");
+    const undoBtn = document.getElementById("undoBtn");
+    const redoBtn = document.getElementById("redoBtn");
+
+    function getActiveVideo() {
+      return store.videos.find((v) => v.id === store.activeId) || store.videos[0];
+    }
+    function getPreviousVideo() {
+      const idx = store.videos.findIndex((v) => v.id === store.activeId);
+      return idx > 0 ? store.videos[idx - 1] : null;
+    }
+
+    /* --- Modal --- */
+    const confirmModal = document.getElementById("confirmModal");
+    const modalMessage = document.getElementById("modalMessage");
+    const modalConfirmBtn = document.getElementById("modalConfirmBtn");
+    let modalCallback = null;
+
+    function openConfirmModal(msg, okText, onConfirm, isOkGreen = false) {
+      modalMessage.textContent = msg;
+      modalConfirmBtn.textContent = okText;
+      modalConfirmBtn.className = isOkGreen ? "btn-ok" : "btn-danger";
+      modalCallback = onConfirm;
+      confirmModal.classList.add("open");
+    }
+    function closeConfirmModal() { confirmModal.classList.remove("open"); modalCallback = null; }
+    document.getElementById("modalCancelBtn").addEventListener("click", closeConfirmModal);
+    modalConfirmBtn.addEventListener("click", () => { const cb = modalCallback; closeConfirmModal(); if (cb) cb(); });
+    confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) closeConfirmModal(); });
+
+    /* --- Persistence & Migration --- */
+    function snapshotStore() {
+      const clone = JSON.parse(JSON.stringify(store));
+      clone.videos.forEach((v) => { if (v.perfScreenshot) v.perfScreenshot = "__KEEP__"; });
+      return JSON.stringify(clone);
+    }
+
+    let swHistoryStack = [];
+    let swHistoryIndex = -1;
+    let swTypingTimer = null;
+    let swIsRestoring = false;
+
+    function snapshotSeekh() {
+      return JSON.stringify({ activeSeekhId, items: swipeItems });
+    }
+
+    function persistSeekhHistory() {
+      try { localStorage.setItem(SW_HIST_KEY, JSON.stringify({ idx: swHistoryIndex, stack: swHistoryStack })); } catch (e) {}
+    }
+    function loadSeekhHistory() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SW_HIST_KEY) || "null");
+        if (saved && Array.isArray(saved.stack) && saved.stack.length > 0) {
+          swHistoryStack = saved.stack;
+          swHistoryIndex = Math.min(Math.max(0, saved.idx || 0), swHistoryStack.length - 1);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function recordSeekhHistory(immediate = false, label = "Seekh edit") {
+      if (swIsRestoring) return;
+      const push = () => {
+        const snap = snapshotSeekh();
+        if (swHistoryIndex >= 0 && getSnapData(swHistoryStack[swHistoryIndex]) === snap) return;
+        swHistoryStack = swHistoryStack.slice(0, swHistoryIndex + 1);
+        swHistoryStack.push({ snap, label });
+        if (swHistoryStack.length > MAX_HISTORY + 1) swHistoryStack.shift();
+        swHistoryIndex = swHistoryStack.length - 1;
+        persistSeekhHistory();
+        updateHistoryButtons();
+      };
+      if (immediate) { clearTimeout(swTypingTimer); push(); }
+      else { clearTimeout(swTypingTimer); swTypingTimer = setTimeout(push, 350); }
+    }
+
+    async function restoreSeekhHistory(targetSnap) {
+      swIsRestoring = true;
+      const parsed = JSON.parse(targetSnap);
+      swipeItems = (parsed.items || []).map((x, i) => normalizeSeekhItem(x, i + 1));
+      activeSeekhId = parsed.activeSeekhId || (swipeItems[0] ? swipeItems[0].id : "");
+      // Persist restored state to IndexedDB
+      if (idb) {
+        const existing = await idbGetAll("swipe_items");
+        const keepIds = new Set(swipeItems.map((x) => x.id));
+        for (const old of existing) { if (!keepIds.has(old.id)) await idbDel("swipe_items", old.id); }
+        for (const it of swipeItems) { await idbPut("swipe_items", it); }
+      }
+      localStorage.setItem(SEEKH_ACTIVE_KEY, activeSeekhId);
+      renderSeekhTabsBar();
+      await loadActiveSeekhToDOM();
+      swIsRestoring = false;
+      updateHistoryButtons();
+    }
+
+    function updateHistoryButtons() {
+      if (currentMode === "seekh") {
+        undoBtn.disabled = swHistoryIndex <= 0;
+        redoBtn.disabled = swHistoryIndex >= swHistoryStack.length - 1;
+      } else {
+        undoBtn.disabled = historyIndex <= 0;
+        redoBtn.disabled = historyIndex >= historyStack.length - 1;
+      }
+    }
+
+    function persistVideoHistory() {
+      try { localStorage.setItem(VID_HIST_KEY, JSON.stringify({ idx: historyIndex, stack: historyStack })); } catch (e) {}
+    }
+    function loadVideoHistory() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(VID_HIST_KEY) || "null");
+        if (saved && Array.isArray(saved.stack) && saved.stack.length > 0) {
+          historyStack = saved.stack;
+          historyIndex = Math.min(Math.max(0, saved.idx || 0), historyStack.length - 1);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+    function getSnapData(entry) { return typeof entry === "string" ? entry : entry.snap; }
+    function getSnapLabel(entry) { return (entry && typeof entry === "object" && entry.label) ? entry.label : "Edit"; }
+
+    function recordHistory(immediate = false, label = "Video edit") {
+      if (isRestoring) return;
+      const push = () => {
+        const snap = snapshotStore();
+        if (historyIndex >= 0 && getSnapData(historyStack[historyIndex]) === snap) return;
+        historyStack = historyStack.slice(0, historyIndex + 1);
+        historyStack.push({ snap, label });
+        if (historyStack.length > MAX_HISTORY + 1) historyStack.shift();
+        historyIndex = historyStack.length - 1;
+        persistVideoHistory();
+        updateHistoryButtons();
+      };
+      if (immediate) { clearTimeout(typingTimer); push(); }
+      else { clearTimeout(typingTimer); typingTimer = setTimeout(push, 350); }
+    }
+
+    function restoreHistory(targetSnap) {
+      isRestoring = true;
+      const shotMap = {};
+      store.videos.forEach((v) => { if (v.perfScreenshot) shotMap[v.id] = v.perfScreenshot; });
+      const parsed = JSON.parse(targetSnap);
+      parsed.videos.forEach((v) => {
+        if (v.perfScreenshot === "__KEEP__") v.perfScreenshot = shotMap[v.id] || "";
+      });
+      store = parsed;
+      loadActiveToDOM();
+      renderAll();
+      saveStore();
+      isRestoring = false;
+      updateHistoryButtons();
+    }
+
+    undoBtn.addEventListener("click", () => {
+      if (currentMode === "seekh") {
+        if (swHistoryIndex > 0) {
+          const undoneLabel = getSnapLabel(swHistoryStack[swHistoryIndex]);
+          swHistoryIndex--;
+          persistSeekhHistory();
+          restoreSeekhHistory(getSnapData(swHistoryStack[swHistoryIndex]));
+          showToast(`↩ Undo: ${undoneLabel}`);
+        }
+      } else {
+        if (historyIndex > 0) {
+          const undoneLabel = getSnapLabel(historyStack[historyIndex]);
+          historyIndex--;
+          persistVideoHistory();
+          restoreHistory(getSnapData(historyStack[historyIndex]));
+          showToast(`↩ Undo: ${undoneLabel}`);
+        }
+      }
+    });
+    redoBtn.addEventListener("click", () => {
+      if (currentMode === "seekh") {
+        if (swHistoryIndex < swHistoryStack.length - 1) {
+          swHistoryIndex++;
+          const redoneLabel = getSnapLabel(swHistoryStack[swHistoryIndex]);
+          persistSeekhHistory();
+          restoreSeekhHistory(getSnapData(swHistoryStack[swHistoryIndex]));
+          showToast(`↪ Redo: ${redoneLabel}`);
+        }
+      } else {
+        if (historyIndex < historyStack.length - 1) {
+          historyIndex++;
+          const redoneLabel = getSnapLabel(historyStack[historyIndex]);
+          persistVideoHistory();
+          restoreHistory(getSnapData(historyStack[historyIndex]));
+          showToast(`↪ Redo: ${redoneLabel}`);
+        }
+      }
+    });
+
+    function saveStore() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(store));
+        const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        saveStatus.textContent = `Saved (${t})`;
+        saveStatus.classList.add("saved");
+        firebasePushAll(false);
+      } catch (e) {
+        saveStatus.textContent = "Storage full!";
+        saveStatus.classList.remove("saved");
+      }
+    }
+
+    function normalizeVideo(raw, idx = 1) {
+      const base = createEmptyVideo(idx);
+      const v = { ...base, ...raw };
+      if (!v.id) v.id = uid("vid");
+      if (!Array.isArray(v.altTitles) || v.altTitles.length === 0) v.altTitles = ["", ""];
+      if (!Array.isArray(v.scriptPoints) || v.scriptPoints.length === 0) v.scriptPoints = ["", "", ""];
+      if (!Array.isArray(v.thumbOptions)) v.thumbOptions = [];
+      if (!Array.isArray(v.abTests)) v.abTests = [];
+      v.pkgChecks = { ...defaultPkgChecks(), ...(raw.pkgChecks || {}) };
+      if (Array.isArray(raw.tasks)) {
+        v.tasks = TASK_DEFS.map((def) => {
+          const f = raw.tasks.find((t) => t.id === def.id);
+          return f ? { id: def.id, done: Boolean(f.done), date: f.date || "", problemType: f.problemType || "none", reason: f.reason || "", missedHistory: Array.isArray(f.missedHistory) ? f.missedHistory : [] }
+            : { id: def.id, done: false, date: "", problemType: "none", reason: "", missedHistory: [] };
+        });
+      }
+      if (!v.projectName && v.mainTitle) v.projectName = v.mainTitle.slice(0, 28);
+      if (typeof v.isPublished !== "boolean") v.isPublished = false;
+      if (typeof v.publishedUrl !== "string") v.publishedUrl = "";
+      return v;
+    }
+
+    function loadStore() {
+      const cur = localStorage.getItem(STORE_KEY);
+      if (cur) {
+        try {
+          const parsed = JSON.parse(cur);
+          if (Array.isArray(parsed.videos) && parsed.videos.length > 0) {
+            store.videos = parsed.videos.map((v, i) => normalizeVideo(v, i + 1));
+            store.activeId = store.videos.some((v) => v.id === parsed.activeId) ? parsed.activeId : store.videos[0].id;
+            return;
+          }
+        } catch (e) { console.warn(e); }
+      }
+
+      // Migrate from Stage 4 Multi
+      const s4m = localStorage.getItem(LEGACY_MULTI_KEY);
+      if (s4m) {
+        try {
+          const parsed = JSON.parse(s4m);
+          if (Array.isArray(parsed.videos) && parsed.videos.length > 0) {
+            store.videos = parsed.videos.map((v, i) => normalizeVideo(v, i + 1));
+            store.activeId = store.videos.some((v) => v.id === parsed.activeId) ? parsed.activeId : store.videos[0].id;
+            localStorage.setItem(STORE_KEY, JSON.stringify(store));
+            return;
+          }
+        } catch (e) { console.warn(e); }
+      }
+
+      // Migrate from single-video legacy keys
+      for (const key of LEGACY_KEYS) {
+        const prev = localStorage.getItem(key);
+        if (prev) {
+          try {
+            const v = normalizeVideo(JSON.parse(prev), 1);
+            store = { activeId: v.id, videos: [v] };
+            localStorage.setItem(STORE_KEY, JSON.stringify(store));
+            return;
+          } catch (e) { console.warn(e); }
+        }
+      }
+    }
+
+    function syncActiveFromDOM() {
+      const v = getActiveVideo();
+      fieldIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) v[id] = el.value;
+      });
+    }
+
+    async function loadActiveToDOM() {
+      const v = getActiveVideo();
+      fieldIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = v[id] !== undefined && v[id] !== null ? v[id] : "";
+      });
+      updateVideoLinkBtn();
+      const vcPrev = document.getElementById("vidClipPreview");
+      const vcRm = document.getElementById("removeVidClipBtn");
+      if (vcPrev && vcRm) {
+        if (v.videoClipUrl) { vcPrev.src = v.videoClipUrl; vcPrev.style.display = "block"; vcRm.style.display = "inline-flex"; }
+        else { vcPrev.removeAttribute("src"); vcPrev.style.display = "none"; vcRm.style.display = "none"; }
+      }
+
+      const preview = document.getElementById("perfShotPreview");
+      const rmBtn = document.getElementById("removeShotBtn");
+      let imgSrc = v.perfScreenshot || "";
+      if (!imgSrc && v.perfShotId) imgSrc = (await loadImage(v.perfShotId)) || "";
+      if (imgSrc) {
+        preview.src = imgSrc;
+        preview.style.display = "block";
+        rmBtn.style.display = "inline-flex";
+      } else {
+        preview.style.display = "none";
+        rmBtn.style.display = "none";
+      }
+    }
+
+    function updateVideoLinkBtn() {
+      const url = (document.getElementById("publishedUrl").value || "").trim();
+      const a = document.getElementById("openVidLink");
+      if (/^https?:\/\//i.test(url)) {
+        a.href = url;
+        a.classList.remove("disabled");
+      } else {
+        a.href = "#";
+        a.classList.add("disabled");
+      }
+    }
+
+    /* ============================================================
+       TOP-LEVEL MODE SWITCHER (VIDEOS | SEEKH)
+       ============================================================ */
+    const modeVideosBtn = document.getElementById("modeVideosBtn");
+    const modeSeekhBtn = document.getElementById("modeSeekhBtn");
+    const videosView = document.getElementById("videosView");
+    const seekhView = document.getElementById("seekhView");
+
+    function setMode(mode) {
+      currentMode = mode;
+      const isVid = mode === "videos";
+      modeVideosBtn.classList.toggle("active", isVid);
+      modeSeekhBtn.classList.toggle("active", !isVid);
+      videosView.classList.toggle("active", isVid);
+      seekhView.classList.toggle("active", !isVid);
+      undoBtn.style.visibility = "visible";
+      redoBtn.style.visibility = "visible";
+      updateHistoryButtons();
+      if (!isVid) {
+        renderSeekhTabsBar();
+        loadActiveSeekhToDOM();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    modeVideosBtn.addEventListener("click", () => setMode("videos"));
+    modeSeekhBtn.addEventListener("click", () => setMode("seekh"));
+
+    /* --- Projects Tabs Bar --- */
+    const projectsBar = document.getElementById("projectsBar");
+    function renderProjectsBar() {
+      document.getElementById("videosCountBadge").textContent = store.videos.length;
+      projectsBar.innerHTML = "";
+      store.videos.forEach((v, idx) => {
+        const btn = document.createElement("div");
+        btn.className = "project-tab" + (v.id === store.activeId ? " active" : "");
+
+        const num = document.createElement("span");
+        num.className = "tab-num";
+        num.textContent = idx + 1;
+
+        const name = document.createElement("span");
+        name.className = "tab-name";
+        name.textContent = (v.projectName || v.mainTitle || `Video ${idx + 1}`).trim();
+
+        btn.appendChild(num);
+        if (v.isPublished) {
+          const dot = document.createElement("span");
+          dot.className = "tab-pub-dot";
+          dot.title = "Published";
+          btn.appendChild(dot);
+        }
+        btn.appendChild(name);
+
+        if (store.videos.length > 1) {
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "tab-del";
+          del.textContent = "×";
+          del.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openConfirmModal(I18N[currentLang].confirmDelProject, I18N[currentLang].modalYesCut, async () => {
+              // Clean up associated IndexedDB images
+              for (const opt of (v.thumbOptions || [])) { if (opt.imgId) await deleteImage(opt.imgId); }
+              if (v.perfShotId) await deleteImage(v.perfShotId);
+              store.videos.splice(idx, 1);
+              if (store.activeId === v.id) store.activeId = store.videos[Math.max(0, idx - 1)].id;
+              await loadActiveToDOM();
+              renderAll();
+              saveStore();
+              recordHistory(true);
+            });
+          });
+          btn.appendChild(del);
+        }
+
+        btn.addEventListener("click", async () => {
+          if (v.id === store.activeId) return;
+          syncActiveFromDOM();
+          store.activeId = v.id;
+          await loadActiveToDOM();
+          renderAll();
+          saveStore();
+        });
+
+        projectsBar.appendChild(btn);
+      });
+
+      const addTop = document.createElement("button");
+      addTop.type = "button";
+      addTop.className = "new-tab-btn";
+      addTop.textContent = "+ New Video";
+      addTop.addEventListener("click", createNewVideoPage);
+      projectsBar.appendChild(addTop);
+    }
+
+    async function createNewVideoPage() {
+      syncActiveFromDOM();
+      const newVid = createEmptyVideo(store.videos.length + 1);
+      store.videos.push(newVid);
+      store.activeId = newVid.id;
+      await loadActiveToDOM();
+      renderAll();
+      saveStore();
+      recordHistory(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.getElementById("createNextVideoBtn").addEventListener("click", createNewVideoPage);
+
+    /* --- Theme & Language --- */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("themeToggle").textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+      localStorage.setItem(THEME_KEY, theme);
+    }
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    function updateCalToggleLabel() {
+      const d = I18N[currentLang];
+      const btn = document.getElementById("toggleCalBtn");
+      btn.innerHTML = `📅 <span>${calOpen ? d.openCalBtn : d.closedCalBtn}</span>`;
+      btn.classList.toggle("blue-active", calOpen);
+    }
+    document.getElementById("toggleCalBtn").addEventListener("click", () => {
+      calOpen = !calOpen;
+      document.getElementById("calendarPanel").classList.toggle("open", calOpen);
+      updateCalToggleLabel();
+      if (calOpen) renderCalendar();
+    });
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      const d = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.getAttribute("data-i18n"); if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll("[data-ph]").forEach((el) => { const k = el.getAttribute("data-ph"); if (d[k]) el.setAttribute("placeholder", d[k]); });
+      document.getElementById("langToggle").textContent = d.langBtn;
+      updateCalToggleLabel();
+      renderAll();
+      if (currentMode === "seekh") { renderSeekhTabsBar(); loadActiveSeekhToDOM(); }
+    }
+    document.getElementById("langToggle").addEventListener("click", () => applyLanguage(currentLang === "en" ? "hi" : "en"));
+
+    /* --- Strategy Tips, Counters & Checklist --- */
+    function updateStrategyTips() {
+      const d = I18N[currentLang];
+      const gap = document.getElementById("competitionGap").value;
+      const gapTip = document.getElementById("gapTip");
+      gapTip.className = "smart-tip";
+      if (gap === "first_mover") { gapTip.textContent = d.gapTipFirst; gapTip.classList.add("ok"); }
+      else if (gap === "low") gapTip.textContent = d.gapTipLow;
+      else { gapTip.textContent = d.gapTipHigh; gapTip.classList.add("warn"); }
+
+      const r80 = document.getElementById("rule80").value;
+      const r80Tip = document.getElementById("rule80Tip");
+      r80Tip.className = "smart-tip";
+      if (r80 === "yes") { r80Tip.textContent = d.rule80TipYes; r80Tip.classList.add("ok"); }
+      else if (r80 === "maybe") r80Tip.textContent = d.rule80TipMaybe;
+      else { r80Tip.textContent = d.rule80TipNo; r80Tip.classList.add("warn"); }
+    }
+
+    function countWords(t) { const c = (t || "").trim(); return c ? c.split(/\s+/).length : 0; }
+    function updateCounters() {
+      const v = getActiveVideo();
+      const d = I18N[currentLang];
+      document.getElementById("titleCount").textContent = `${document.getElementById("mainTitle").value.length} / 70 chars`;
+      document.getElementById("thumbWordCount").textContent = `${countWords(document.getElementById("thumbText").value)} / 5 ${d.thumbMetaTail}`;
+      const total = countWords(document.getElementById("hookValidation").value) + countWords(document.getElementById("hookStakes").value)
+        + v.scriptPoints.reduce((s, p) => s + countWords(p), 0) + countWords(document.getElementById("scriptOutro").value);
+      document.getElementById("scriptStats").textContent = `Script total: ${total} words`;
+      updatePkgScore();
+      updateTrackerSummary();
+      updatePublishGate();
+    }
+
+    function renderPkgChecklist() {
+      const v = getActiveVideo();
+      const wrap = document.getElementById("pkgCheckList");
+      wrap.innerHTML = "";
+      PKG_CHECK_DEFS.forEach((item) => {
+        const checked = Boolean(v.pkgChecks[item.id]);
+        const label = document.createElement("label");
+        label.className = "check-card" + (checked ? " checked" : "");
+        const cb = document.createElement("input");
+        cb.type = "checkbox"; cb.checked = checked;
+        cb.addEventListener("change", (e) => {
+          v.pkgChecks[item.id] = e.target.checked;
+          label.classList.toggle("checked", e.target.checked);
+          updatePkgScore(); updatePublishGate(); saveStore(); recordHistory(true);
+        });
+        const tw = document.createElement("div");
+        tw.innerHTML = `<strong>${currentLang === "hi" ? item.hiTitle : item.enTitle}</strong><small>${currentLang === "hi" ? item.hiSub : item.enSub}</small>`;
+        label.appendChild(cb); label.appendChild(tw); wrap.appendChild(label);
+      });
+      updatePkgScore();
+    }
+
+    function updatePkgScore() {
+      const v = getActiveVideo(); const d = I18N[currentLang];
+      const total = PKG_CHECK_DEFS.length;
+      const done = PKG_CHECK_DEFS.filter((c) => Boolean(v.pkgChecks[c.id])).length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("pkgScoreText").textContent = `${d.pkgScoreLabel}: ${done} / ${total} (${pct}%)`;
+      const fill = document.getElementById("pkgScoreFill");
+      const badge = document.getElementById("pkgBadge");
+      fill.style.width = `${pct}%`; fill.className = "score-fill"; badge.className = "step-label";
+      if (done === total) { fill.classList.add("high"); badge.classList.add("green"); badge.textContent = d.pkgHigh; }
+      else if (done >= 4) { fill.classList.add("mid"); badge.classList.add("warn"); badge.textContent = d.pkgMid; }
+      else badge.textContent = d.pkgWeak;
+    }
+
+    /* --- Dynamic Lists --- */
+    function renderAltTitles() {
+      const v = getActiveVideo(); const d = I18N[currentLang];
+      const list = document.getElementById("altTitlesList"); list.innerHTML = "";
+      v.altTitles.forEach((val, idx) => {
+        const row = document.createElement("div"); row.className = "list-row";
+        const num = document.createElement("div"); num.className = "row-num"; num.textContent = idx + 1;
+        const input = document.createElement("input"); input.type = "text"; input.value = val; input.placeholder = `${d.titleItemPh} ${idx + 1}...`;
+        input.addEventListener("input", (e) => {
+          v.altTitles[idx] = e.target.value;
+          refreshThumbTitleDropdowns();
+          saveStore(); recordHistory(false);
+        });
+        const del = document.createElement("button"); del.type = "button"; del.className = "remove-btn"; del.textContent = "×";
+        del.addEventListener("click", () => openConfirmModal(d.confirmCutTitle, d.modalYesCut, () => {
+          if (v.altTitles.length === 1) v.altTitles[0] = ""; else v.altTitles.splice(idx, 1);
+          renderAltTitles(); renderThumbOptions(); saveStore(); recordHistory(true);
+        }));
+        row.appendChild(num); row.appendChild(input); row.appendChild(del); list.appendChild(row);
+      });
+    }
+
+    function renderScriptPoints() {
+      const v = getActiveVideo(); const d = I18N[currentLang];
+      const list = document.getElementById("scriptPointsList"); list.innerHTML = "";
+      v.scriptPoints.forEach((val, idx) => {
+        const row = document.createElement("div"); row.className = "list-row";
+        const num = document.createElement("div"); num.className = "row-num"; num.textContent = idx + 1;
+        const area = document.createElement("textarea"); area.value = val; area.placeholder = `${d.pointItemPh} ${idx + 1}...`;
+        area.addEventListener("input", (e) => { v.scriptPoints[idx] = e.target.value; updateCounters(); saveStore(); recordHistory(false); });
+        const del = document.createElement("button"); del.type = "button"; del.className = "remove-btn"; del.textContent = "×";
+        del.addEventListener("click", () => openConfirmModal(d.confirmCutPoint, d.modalYesCut, () => {
+          if (v.scriptPoints.length === 1) v.scriptPoints[0] = ""; else v.scriptPoints.splice(idx, 1);
+          renderScriptPoints(); updateCounters(); saveStore(); recordHistory(true);
+        }));
+        row.appendChild(num); row.appendChild(area); row.appendChild(del); list.appendChild(row);
+      });
+    }
+
+    /* ============================================================
+       CARD 5: MULTI-THUMBNAIL UPLOAD + TITLE PAIRING + RATING
+       ============================================================ */
+    function getTitleChoicesForVideo(v) {
+      const choices = [{ key: "main", label: v.mainTitle ? `Main: ${v.mainTitle}` : "Main Title (khaali)" }];
+      (v.altTitles || []).forEach((t, idx) => {
+        const clean = (t || "").trim();
+        choices.push({ key: `alt_${idx}`, label: clean ? `Alt #${idx + 1}: ${clean}` : `Alt #${idx + 1} (khaali)` });
+      });
+      return choices;
+    }
+
+    function refreshThumbTitleDropdowns() {
+      const v = getActiveVideo();
+      const choices = getTitleChoicesForVideo(v);
+      document.querySelectorAll(".thumb-title-select").forEach((sel) => {
+        const curVal = sel.value;
+        sel.innerHTML = choices.map((c) => `<option value="${c.key}">${c.label.slice(0, 62)}</option>`).join("");
+        sel.value = choices.some((c) => c.key === curVal) ? curVal : "main";
+      });
+    }
+
+    async function renderThumbOptions() {
+      const v = getActiveVideo();
+      const d = I18N[currentLang];
+      const grid = document.getElementById("thumbOptionsGrid");
+      const badge = document.getElementById("thumbCountBadge");
+      const count = (v.thumbOptions || []).length;
+      badge.textContent = `${count} / 5+ options`;
+      badge.className = "step-label " + (count >= 5 ? "green" : count > 0 ? "blue" : "warn");
+
+      grid.innerHTML = "";
+      if (count === 0) {
+        grid.innerHTML = `<div class="locked-banner" style="grid-column:1/-1; padding:14px;">Abhi koi thumbnail option add nahi hua hai. Upar <strong>Upload Thumbnails</strong> button dabao (ek saath 5 images bhi chun sakte ho).</div>`;
+        updatePublishGate();
+        return;
+      }
+
+      const choices = getTitleChoicesForVideo(v);
+
+      for (let idx = 0; idx < v.thumbOptions.length; idx++) {
+        const opt = v.thumbOptions[idx];
+        const isWinner = v.selectedThumbId === opt.id;
+        const card = document.createElement("div");
+        card.className = "thumb-opt-card" + (isWinner ? " winner" : "");
+
+        const top = document.createElement("div");
+        top.className = "thumb-opt-top";
+        top.innerHTML = `<span class="thumb-opt-label">${isWinner ? "🏆 FINAL WINNER" : `Option #${idx + 1}`}</span>`;
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "tab-del";
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => openConfirmModal(d.confirmCutThumb, d.modalYesCut, async () => {
+          if (opt.imgId) await deleteImage(opt.imgId);
+          v.thumbOptions.splice(idx, 1);
+          if (v.selectedThumbId === opt.id) v.selectedThumbId = null;
+          renderThumbOptions(); saveStore(); recordHistory(true);
+        }));
+        top.appendChild(delBtn);
+        card.appendChild(top);
+
+        // Preview / Upload box
+        const previewBox = document.createElement("label");
+        previewBox.className = "thumb-preview-box";
+        const fileIn = document.createElement("input");
+        fileIn.type = "file";
+        fileIn.accept = "image/*";
+        fileIn.style.display = "none";
+        fileIn.addEventListener("change", async (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const dataUrl = await compressImageFile(f, 800, 0.72);
+          if (!dataUrl) return;
+          if (!opt.imgId || /^https?:\/\//i.test(opt.imgId)) opt.imgId = uid("vthumb");
+          opt.imgId = await saveImage(opt.imgId, dataUrl);
+          renderThumbOptions(); saveStore();
+        });
+        const imgData = opt.imgId ? await loadImage(opt.imgId) : null;
+        if (imgData) {
+          const im = document.createElement("img");
+          im.src = imgData;
+          im.alt = `Option ${idx + 1}`;
+          previewBox.appendChild(im);
+        } else {
+          previewBox.textContent = "Tap to upload Thumbnail";
+        }
+        previewBox.appendChild(fileIn);
+        card.appendChild(previewBox);
+
+        // Paired Title dropdown
+        const sel = document.createElement("select");
+        sel.className = "thumb-title-select";
+        sel.innerHTML = choices.map((c) => `<option value="${c.key}">${c.label.slice(0, 62)}</option>`).join("");
+        sel.value = opt.titleKey || "main";
+        sel.addEventListener("change", (e) => {
+          opt.titleKey = e.target.value;
+          saveStore(); recordHistory(true);
+        });
+        card.appendChild(sel);
+
+        // Rating 1..5
+        const rateRow = document.createElement("div");
+        rateRow.className = "rate-row";
+        const rl = document.createElement("span");
+        rl.className = "meta";
+        rl.textContent = "Rate:";
+        const btns = document.createElement("div");
+        btns.className = "rate-btns";
+        for (let r = 1; r <= 5; r++) {
+          const rb = document.createElement("button");
+          rb.type = "button";
+          rb.className = "rate-btn" + ((opt.rating || 0) >= r ? " active" : "");
+          rb.textContent = r;
+          rb.addEventListener("click", () => {
+            opt.rating = r;
+            renderThumbOptions(); saveStore(); recordHistory(true);
+          });
+          btns.appendChild(rb);
+        }
+        rateRow.appendChild(rl);
+        rateRow.appendChild(btns);
+        card.appendChild(rateRow);
+
+        // Set Winner Button
+        const winBtn = document.createElement("button");
+        winBtn.type = "button";
+        winBtn.className = "winner-btn";
+        winBtn.textContent = isWinner ? "✓ Selected as Final Winner" : "Set as Final Winner";
+        winBtn.addEventListener("click", () => {
+          v.selectedThumbId = isWinner ? null : opt.id;
+          renderThumbOptions(); updatePublishGate(); saveStore(); recordHistory(true);
+        });
+        card.appendChild(winBtn);
+
+        grid.appendChild(card);
+      }
+      updatePublishGate();
+    }
+
+    document.getElementById("multiThumbInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const v = getActiveVideo();
+      for (const f of files) {
+        const dataUrl = await compressImageFile(f, 800, 0.72);
+        if (!dataUrl) continue;
+        const savedId = await saveImage(uid("vthumb"), dataUrl);
+        v.thumbOptions.push({ id: uid("opt"), imgId: savedId, titleKey: "main", rating: 0 });
+      }
+      e.target.value = "";
+      renderThumbOptions(); saveStore(); recordHistory(true);
+    });
+
+    document.getElementById("addEmptyThumbBtn").addEventListener("click", () => {
+      const v = getActiveVideo();
+      v.thumbOptions.push({ id: uid("opt"), imgId: "", titleKey: "main", rating: 0 });
+      renderThumbOptions(); saveStore(); recordHistory(true);
+    });
+
+    /* --- Tracker & Calendar --- */
+    function isTaskOverdue(t) { return Boolean(t.date && !t.done && t.date < getTodayStr()); }
+    function updateTrackerSummary() {
+      const v = getActiveVideo(); const d = I18N[currentLang];
+      const done = v.tasks.filter((t) => t.done).length;
+      const pct = Math.round((done / v.tasks.length) * 100);
+      document.getElementById("progressText").textContent = `${done} / ${v.tasks.length} ${d.stepsDone} (${pct}%)`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("mathCountPill").textContent = `${d.mathLabel}: ${v.tasks.filter((t) => t.problemType === "math").length}`;
+      document.getElementById("dramaCountPill").textContent = `${d.dramaLabel}: ${v.tasks.filter((t) => t.problemType === "drama").length}`;
+      const missed = v.tasks.reduce((s, t) => s + (t.missedHistory || []).length + (isTaskOverdue(t) ? 1 : 0), 0);
+      document.getElementById("missedCountPill").textContent = `${d.missedLabel}: ${missed}`;
+    }
+
+    function getEventsByDate() {
+      const v = getActiveVideo(); const map = {};
+      const push = (dt, ev) => { if (!dt) return; if (!map[dt]) map[dt] = []; map[dt].push(ev); };
+      v.tasks.forEach((task, idx) => {
+        const name = currentLang === "hi" ? TASK_DEFS[idx].hi : TASK_DEFS[idx].en;
+        (task.missedHistory || []).forEach((h) => push(h.date, { taskName: name, kind: "moved", color: "red", reason: (h.reason || "").trim(), movedTo: h.movedTo || "" }));
+        if (task.date) {
+          const ov = isTaskOverdue(task);
+          push(task.date, { taskName: name, kind: task.done ? "done" : ov ? "overdue" : "upcoming", color: ov ? "red" : "blue", reason: (task.reason || "").trim(), movedTo: "" });
+        }
+      });
+      return map;
+    }
+
+    function renderCalendar() {
+      const d = I18N[currentLang];
+      const wk = currentLang === "hi" ? ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      document.getElementById("calWeekdays").innerHTML = wk.map((w) => `<div>${w}</div>`).join("");
+      const md = new Date(calYear, calMonth, 1);
+      document.getElementById("calMonthTitle").textContent = md.toLocaleDateString(currentLang === "hi" ? "hi-IN" : "en-US", { month: "long", year: "numeric" });
+      const firstDay = md.getDay(); const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const map = getEventsByDate(); const todayStr = getTodayStr();
+      const grid = document.getElementById("calGrid"); grid.innerHTML = "";
+
+      for (let i = 0; i < firstDay; i++) { const b = document.createElement("div"); b.className = "cal-day empty"; grid.appendChild(b); }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ds = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const evs = map[ds] || []; const hasR = evs.some((e) => e.color === "red"); const hasB = evs.some((e) => e.color === "blue");
+        const cell = document.createElement("button"); cell.type = "button"; cell.className = "cal-day";
+        if (ds === todayStr) cell.classList.add("today");
+        if (hasR) cell.classList.add("has-red"); else if (hasB) cell.classList.add("has-blue");
+        if (ds === selectedDateStr) cell.classList.add("selected");
+        cell.innerHTML = `<span>${day}</span>`;
+        if (hasR || hasB) {
+          const tk = document.createElement("div"); tk.className = "cal-ticks";
+          if (hasB) tk.innerHTML += `<span class="tick-badge blue">✓</span>`;
+          if (hasR) tk.innerHTML += `<span class="tick-badge red">!</span>`;
+          cell.appendChild(tk);
+        }
+        cell.addEventListener("click", () => { selectedDateStr = ds; renderCalendar(); });
+        grid.appendChild(cell);
+      }
+
+      document.getElementById("dayDetailTitle").textContent = `📅 ${selectedDateStr}`;
+      const body = document.getElementById("dayDetailBody"); body.innerHTML = "";
+      const selEvs = map[selectedDateStr] || [];
+      if (!selEvs.length) { body.innerHTML = `<p class="day-empty">${d.noEvents}</p>`; return; }
+      selEvs.forEach((ev) => {
+        const box = document.createElement("div"); box.className = `day-event ${ev.color}`;
+        const st = ev.kind === "done" ? d.statusDone : ev.kind === "upcoming" ? d.statusUpcoming : ev.kind === "moved" ? d.statusMoved : d.statusMissed;
+        let meta = "";
+        if (ev.color === "red") meta = `<strong>${d.reasonWord}</strong> ${ev.reason || d.noReason}<br>${ev.movedTo ? `${d.movedToWord} <strong>${ev.movedTo}</strong>` : d.notMovedYet}`;
+        else if (ev.reason) meta = `<strong>${d.reasonWord}</strong> ${ev.reason}`;
+        box.innerHTML = `<div class="day-event-title"><span>${ev.taskName}</span><span>${st}</span></div><div class="day-event-meta">${meta}</div>`;
+        body.appendChild(box);
+      });
+    }
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); });
+    document.getElementById("nextMonthBtn").addEventListener("click", () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); });
+
+    function renderTracker() {
+      const v = getActiveVideo(); const d = I18N[currentLang];
+      const list = document.getElementById("trackerList"); list.innerHTML = "";
+      v.tasks.forEach((task, idx) => {
+        const def = TASK_DEFS[idx]; const ov = isTaskOverdue(task);
+        const card = document.createElement("div"); card.className = "tracker-item" + (task.done ? " done" : ov ? " overdue" : "");
+        const top = document.createElement("div"); top.className = "tracker-top";
+        const cl = document.createElement("label"); cl.className = "tracker-check";
+        const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = task.done;
+        cb.addEventListener("change", (e) => {
+          task.done = e.target.checked;
+          renderTracker(); renderCalendar(); updatePublishGate(); saveStore(); recordHistory(true);
+        });
+        cl.appendChild(cb);
+        const sp = document.createElement("span"); sp.className = "tracker-title"; sp.textContent = currentLang === "hi" ? def.hi : def.en; cl.appendChild(sp);
+        if (ov) { const b = document.createElement("span"); b.className = "overdue-pill"; b.textContent = d.overdueBadge; cl.appendChild(b); }
+        const di = document.createElement("input"); di.type = "date"; di.className = "tracker-date"; di.value = task.date || "";
+        di.addEventListener("change", (e) => { task.date = e.target.value; if (task.date) selectedDateStr = task.date; renderTracker(); renderCalendar(); saveStore(); recordHistory(true); });
+        top.appendChild(cl); top.appendChild(di); card.appendChild(top);
+
+        const det = document.createElement("div"); det.className = "tracker-details";
+        const ps = document.createElement("select");
+        [{ value: "none", label: d.probNone }, { value: "math", label: d.probMath }, { value: "drama", label: d.probDrama }].forEach((o) => {
+          const opt = document.createElement("option"); opt.value = o.value; opt.textContent = o.label; if (task.problemType === o.value) opt.selected = true; ps.appendChild(opt);
+        });
+        ps.addEventListener("change", (e) => { task.problemType = e.target.value; updateTrackerSummary(); saveStore(); recordHistory(true); });
+        const ri = document.createElement("input"); ri.type = "text"; ri.value = task.reason || ""; ri.placeholder = d.reasonPh;
+        ri.addEventListener("input", (e) => { task.reason = e.target.value; renderCalendar(); saveStore(); recordHistory(false); });
+        det.appendChild(ps); det.appendChild(ri); card.appendChild(det);
+
+        if (!task.done && task.date) {
+          const mr = document.createElement("div"); mr.className = "reschedule-row";
+          mr.innerHTML = `<span>${d.moveLabel}</span>`;
+          const ndi = document.createElement("input"); ndi.type = "date";
+          const tm = new Date(); tm.setDate(tm.getDate() + 1);
+          ndi.value = `${tm.getFullYear()}-${String(tm.getMonth() + 1).padStart(2, "0")}-${String(tm.getDate()).padStart(2, "0")}`;
+          const mb = document.createElement("button"); mb.type = "button"; mb.className = "move-btn"; mb.textContent = d.moveBtn;
+          mb.addEventListener("click", () => {
+            if (!ndi.value) return;
+            task.missedHistory.push({ date: task.date, movedTo: ndi.value, reason: (task.reason || "").trim(), problemType: task.problemType || "none" });
+            selectedDateStr = task.date;
+            const doj = new Date(task.date + "T00:00:00"); calYear = doj.getFullYear(); calMonth = doj.getMonth();
+            task.date = ndi.value; calOpen = true; document.getElementById("calendarPanel").classList.add("open"); updateCalToggleLabel();
+            renderTracker(); renderCalendar(); saveStore(); recordHistory(true);
+          });
+          mr.appendChild(ndi); mr.appendChild(mb); card.appendChild(mr);
+        }
+        if (task.missedHistory && task.missedHistory.length > 0) {
+          const last = task.missedHistory[task.missedHistory.length - 1];
+          const note = document.createElement("div"); note.className = "moved-note";
+          note.textContent = `↪ ${last.date} missed (${last.reason || d.noReason}) → moved to ${last.movedTo}`;
+          card.appendChild(note);
+        }
+        list.appendChild(card);
+      });
+      updateTrackerSummary();
+    }
+
+    /* ============================================================
+       PUBLISH GATE (Unlocks Card 7 ONLY after Publish!)
+       ============================================================ */
+    function updatePublishGate() {
+      const v = getActiveVideo();
+      const d = I18N[currentLang];
+      const pkgDone = PKG_CHECK_DEFS.filter((c) => Boolean(v.pkgChecks[c.id])).length;
+      const tasksDone = v.tasks.filter((t) => t.done).length;
+      const hasWinner = Boolean(v.selectedThumbId && v.thumbOptions.some((o) => o.id === v.selectedThumbId));
+
+      const gate = document.getElementById("publishGate");
+      const title = document.getElementById("publishGateTitle");
+      const pills = document.getElementById("publishGatePills");
+      const pubBtn = document.getElementById("markPublishedBtn");
+      const unpubBtn = document.getElementById("unpublishBtn");
+
+      const lockedMsg = document.getElementById("perfLockedMsg");
+      const unlockedBody = document.getElementById("perfUnlockedBody");
+      const badge = document.getElementById("perfCardBadge");
+
+      pills.innerHTML =
+        `<span class="mini-pill ${pkgDone === PKG_CHECK_DEFS.length ? "ok" : ""}">Checklist: ${pkgDone}/${PKG_CHECK_DEFS.length}</span>` +
+        `<span class="mini-pill ${hasWinner ? "ok" : ""}">Winner Thumb: ${hasWinner ? "✓" : "No"}</span>` +
+        `<span class="mini-pill ${tasksDone === v.tasks.length ? "ok" : ""}">Steps: ${tasksDone}/${v.tasks.length}</span>`;
+
+      if (v.isPublished) {
+        gate.classList.add("published");
+        title.textContent = currentLang === "hi"
+          ? `✅ यह वीडियो पब्लिश हो चुका है${v.publishedAt ? ` (${v.publishedAt})` : ""}`
+          : `✅ Published!${v.publishedAt ? ` (${v.publishedAt})` : ""} — Ab neeche result & link bharo`;
+        pubBtn.style.display = "none";
+        unpubBtn.style.display = "inline-flex";
+
+        lockedMsg.style.display = "none";
+        unlockedBody.style.display = "block";
+        badge.className = "step-label green";
+        badge.textContent = d.c6OpenBadge;
+      } else {
+        gate.classList.remove("published");
+        title.textContent = currentLang === "hi"
+          ? "क्या सब पूरा हो गया और वीडियो अपलोड हो गया?"
+          : "Sab clear ho gaya aur video upload kar diya?";
+        pubBtn.style.display = "inline-flex";
+        unpubBtn.style.display = "none";
+
+        lockedMsg.style.display = "block";
+        unlockedBody.style.display = "none";
+        badge.className = "step-label warn";
+        badge.textContent = d.c6LockedBadge;
+      }
+    }
+
+    document.getElementById("markPublishedBtn").addEventListener("click", () => {
+      const v = getActiveVideo();
+      const d = I18N[currentLang];
+      const allTasksDone = v.tasks.every((t) => t.done);
+      const doPublish = () => {
+        v.isPublished = true;
+        v.publishedAt = getTodayStr();
+        const upTask = v.tasks.find((t) => t.id === "upload");
+        if (upTask) upTask.done = true;
+        renderProjectsBar();
+        renderTracker();
+        renderCalendar();
+        updatePublishGate();
+        saveStore();
+        recordHistory(true);
+        document.getElementById("perfCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      if (!allTasksDone) {
+        openConfirmModal(
+          "Kuch checklist/schedule steps abhi untick hain — kya phir bhi is video ko Published mark karna hai?",
+          d.modalYesPub,
+          doPublish,
+          true
+        );
+      } else {
+        doPublish();
+      }
+    });
+
+    document.getElementById("unpublishBtn").addEventListener("click", () => {
+      const v = getActiveVideo();
+      v.isPublished = false;
+      renderProjectsBar();
+      updatePublishGate();
+      saveStore();
+      recordHistory(true);
+    });
+
+    /* --- Post-Upload Stars, Screenshot & Smart Encouragement --- */
+    function renderStars() {
+      const v = getActiveVideo();
+      const row = document.getElementById("starRow");
+      row.innerHTML = "";
+      for (let i = 1; i <= 5; i++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "star-btn" + (i <= (v.perfMood || 0) ? " active" : "");
+        b.textContent = "★";
+        b.addEventListener("click", () => {
+          v.perfMood = i;
+          renderStars(); updateEncouragement(); saveStore(); recordHistory(true);
+        });
+        row.appendChild(b);
+      }
+      const lbl = document.createElement("span");
+      lbl.className = "meta";
+      lbl.textContent = v.perfMood ? `${v.perfMood} / 5` : (currentLang === "hi" ? "स्टार चुनें" : "Select mood");
+      row.appendChild(lbl);
+    }
+
+    function updateEncouragement() {
+      const v = getActiveVideo();
+      const prev = getPreviousVideo();
+      const box = document.getElementById("boostCard");
+      const titleEl = document.getElementById("boostTitle");
+      const textEl = document.getElementById("boostText");
+
+      const ret = parseFloat(v.perfRetention);
+      const ctr = parseFloat(v.perfCtr);
+      const views = parseFloat(v.perfViews);
+      const mood = v.perfMood || 0;
+      const hi = currentLang === "hi";
+
+      const hasPrevRet = prev && !isNaN(parseFloat(prev.perfRetention));
+      const hasPrevViews = prev && !isNaN(parseFloat(prev.perfViews));
+
+      box.className = "boost-card";
+
+      if (isNaN(ret) && isNaN(ctr) && isNaN(views) && mood === 0) {
+        titleEl.textContent = hi ? "✨ अगले कदम के लिए तैयार" : "✨ Ready for Real Feedback";
+        textEl.textContent = hi
+          ? "Views, CTR, Retention या Mood स्टार भरें — पिछले वीडियो से तुलना करके यहाँ सही हौसला और सीख मिलेगी।"
+          : "Views, CTR, Retention ya Mood stars bharo — pichhle video se compare karke yahan real feedback & encouragement milega.";
+        return;
+      }
+
+      const msgs = [];
+      if (!isNaN(ret) && hasPrevRet) {
+        const diff = (ret - parseFloat(prev.perfRetention)).toFixed(1);
+        if (diff > 0) msgs.push(hi ? `पिछले वीडियो से रिटेंशन +${diff}% बढ़ा है — यह असली तरक्की है!` : `Pichhle video se retention +${diff}% up gaya hai — ye asli progress hai!`);
+        else if (diff < 0) msgs.push(hi ? `पिछले वीडियो से रिटेंशन ${diff}% कम रहा — कोई बात नहीं, ऊपर 'कहाँ स्किप हुआ' नोट करो और अगला हुक और टाइट बनाओ।` : `Pichhle video se retention ${diff}% kam raha — koi baat nahi, 'Kahan skip kiya' check karo aur agla hook aur tight banao.`);
+      } else if (!isNaN(views) && hasPrevViews && parseFloat(prev.perfViews) > 0) {
+        if (views > parseFloat(prev.perfViews)) {
+          msgs.push(hi ? `व्यूज़ पिछले वीडियो (${prev.perfViews}) से आगे निकल गए (${views})!` : `Views pichhle video (${prev.perfViews}) se aage nikal gaye (${views})!`);
+        }
+      }
+
+      if (mood >= 4 || (!isNaN(ret) && ret >= 45) || (!isNaN(ctr) && ctr >= 6)) {
+        box.classList.add("ok");
+        titleEl.textContent = hi ? "🔥 शानदार काम! यही एनर्जी रखो" : "🔥 Solid Progress! Momentum Banao";
+        if (!msgs.length) msgs.push(hi ? "जो चीज़ इस वीडियो में काम की, उसे अगले वीडियो में ज़रूर दोहराना।" : "Jo cheez is video mein kaam ki (Thumbnail ya Hook), use next video mein repeat karke double down karo.");
+      } else if (mood > 0 && mood <= 2) {
+        box.classList.add("warn");
+        titleEl.textContent = hi ? "💪 कोई बात नहीं — हर बड़ा क्रिएटर यहाँ से गुज़रता है" : "💪 Koi Baat Nahi — Ye Data Hai, Failure Nahi";
+        msgs.push(hi
+          ? "कम व्यूज़ या बुरा मूड नॉर्मल है। सिर्फ एक छोटा सुधार चुनो — बेहतर थंबनेल या छोटा इंट्रो — और अगला वीडियो बनाओ।"
+          : "Kam result par low feel hona normal hai. Har bada creator aise hi videos se seekh kar aage badha hai. Sirf 1 cheez fix karo aur next video try karo.");
+      } else {
+        titleEl.textContent = hi ? "📈 सही दिशा में चल रहे हो" : "📈 Steady Progress — Seekhte Raho";
+        if (!msgs.length) msgs.push(hi ? "आपने वीडियो पूरा किया और उसका डेटा लिखा — यही आदत आपको आगे ले जाएगी।" : "Aapne video publish kiya aur uska data record kiya — yahi habit aapko 90% creators se aage rakhti hai.");
+      }
+      textEl.textContent = msgs.join(" ");
+    }
+
+    document.getElementById("perfShotInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const dataUrl = await compressImageFile(file, 900, 0.72);
+      if (!dataUrl) return;
+      const v = getActiveVideo();
+      if (!v.perfShotId || /^https?:\/\//i.test(v.perfShotId)) v.perfShotId = uid("pshot");
+      v.perfShotId = await saveImage(v.perfShotId, dataUrl);
+      v.perfScreenshot = ""; // Keep localStorage clean!
+      await loadActiveToDOM();
+      saveStore();
+    });
+
+    document.getElementById("removeShotBtn").addEventListener("click", async () => {
+      const v = getActiveVideo();
+      if (v.perfShotId) await deleteImage(v.perfShotId);
+      v.perfShotId = "";
+      v.perfScreenshot = "";
+      document.getElementById("perfShotInput").value = "";
+      await loadActiveToDOM();
+      saveStore();
+    });
+
+    /* --- Videos Field Listeners --- */
+    fieldIds.forEach((id) => {
+      const el = document.getElementById(id);
+      const evt = el.tagName === "SELECT" ? "change" : "input";
+      el.addEventListener(evt, () => {
+        syncActiveFromDOM();
+        if (id === "projectName" || id === "mainTitle") { renderProjectsBar(); refreshThumbTitleDropdowns(); }
+        if (id === "publishedUrl") updateVideoLinkBtn();
+        updateStrategyTips();
+        updateCounters();
+        if (id.startsWith("perf")) updateEncouragement();
+        saveStore();
+        recordHistory(evt === "change", id);
+      });
+    });
+
+    document.getElementById("addTitleBtn").addEventListener("click", () => {
+      getActiveVideo().altTitles.push(""); renderAltTitles(); refreshThumbTitleDropdowns(); saveStore(); recordHistory(true);
+    });
+    document.getElementById("addPointBtn").addEventListener("click", () => {
+      getActiveVideo().scriptPoints.push(""); renderScriptPoints(); saveStore(); recordHistory(true);
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      const d = I18N[currentLang];
+      openConfirmModal(d.confirmClear, d.modalYesClear, async () => {
+        const idx = store.videos.findIndex((v) => v.id === store.activeId);
+        const old = store.videos[idx];
+        for (const opt of (old.thumbOptions || [])) { if (opt.imgId) await deleteImage(opt.imgId); }
+        if (old.perfShotId) await deleteImage(old.perfShotId);
+        const fresh = createEmptyVideo(idx + 1);
+        fresh.id = store.activeId;
+        store.videos[idx] = fresh;
+        await loadActiveToDOM();
+        renderAll();
+        saveStore();
+        recordHistory(true);
+      });
+    });
+
+    /* ============================================================
+       STAGE 5: SEEKH MULTI-TAB NOTEBOOK (IndexedDB Auto-Save)
+       ============================================================ */
+    const SEEKH_ACTIVE_KEY = "creator_strategy_active_seekh_id";
+    let activeSeekhId = localStorage.getItem(SEEKH_ACTIVE_KEY) || "";
+    const swFieldMap = {
+      swTabName: "tabName",
+      swTitle: "title",
+      swUrl: "url",
+      swSource: "source",
+      swQuestion: "question",
+      swEmotion: "emotion",
+      swMechanism: "mechanism",
+      swLearnSelf: "learnSelf",
+      swLearnAi: "learnAi",
+      swLearnPro: "learnPro",
+      swLinkedVideo: "linkedVideoId"
+    };
+
+    function createEmptySeekhTab(num = 1) {
+      return {
+        id: uid("seekh"),
+        tabName: `Seekh ${num}`,
+        imgId: "",
+        title: "",
+        url: "",
+        source: "competitors",
+        question: "",
+        emotion: "",
+        mechanism: "",
+        learnSelf: "",
+        learnAi: "",
+        learnPro: "",
+        linkedVideoId: "",
+        extraNotes: [], videoClipUrl: "", // { id, imgId, note }
+        createdAt: getTodayStr()
+      };
+    }
+
+    function normalizeSeekhItem(raw, idx = 1) {
+      const base = createEmptySeekhTab(idx);
+      const it = { ...base, ...raw };
+      if (!it.tabName) it.tabName = it.title ? it.title.slice(0, 26) : `Seekh ${idx}`;
+      if (!Array.isArray(it.extraNotes)) it.extraNotes = [];
+      return it;
+    }
+
+    function getActiveSeekh() {
+      if (!swipeItems.length) {
+        const fresh = createEmptySeekhTab(1);
+        swipeItems.push(fresh);
+        activeSeekhId = fresh.id;
+      }
+      let found = swipeItems.find((x) => x.id === activeSeekhId);
+      if (!found) {
+        found = swipeItems[0];
+        activeSeekhId = found.id;
+      }
+      return found;
+    }
+
+    async function saveActiveSeekh() {
+      const item = getActiveSeekh();
+      localStorage.setItem(SEEKH_ACTIVE_KEY, item.id);
+      await idbPut("swipe_items", item);
+      const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      saveStatus.textContent = `Seekh saved (${t})`;
+      saveStatus.classList.add("saved");
+      firebasePushAll(false);
+    }
+
+    function updateSwWatchBtn() {
+      const url = (document.getElementById("swUrl").value || "").trim();
+      const a = document.getElementById("swWatchBtn");
+      if (/^https?:\/\//i.test(url)) {
+        a.href = url;
+        a.classList.remove("disabled");
+      } else {
+        a.href = "#";
+        a.classList.add("disabled");
+      }
+    }
+
+    function populateLinkedVideoSelect() {
+      const sel = document.getElementById("swLinkedVideo");
+      if (!sel) return;
+      const item = getActiveSeekh();
+      sel.innerHTML = `<option value="">-- Kisi video se link nahi --</option>` +
+        store.videos.map((v, i) => `<option value="${v.id}">#${i + 1} ${v.projectName || v.mainTitle || `Video ${i + 1}`}</option>`).join("");
+      sel.value = item.linkedVideoId || "";
+    }
+
+    function renderSeekhTabsBar() {
+      const bar = document.getElementById("seekhTabsBar");
+      const badge = document.getElementById("seekhCountBadge");
+      if (badge) badge.textContent = swipeItems.length;
+      if (!bar) return;
+      bar.innerHTML = "";
+      const active = getActiveSeekh();
+
+      swipeItems.forEach((it, idx) => {
+        const btn = document.createElement("div");
+        btn.className = "project-tab seekh-tab" + (it.id === active.id ? " active" : "");
+
+        const num = document.createElement("span");
+        num.className = "tab-num";
+        num.textContent = idx + 1;
+
+        const name = document.createElement("span");
+        name.className = "tab-name";
+        name.textContent = (it.tabName || it.title || `Seekh ${idx + 1}`).trim();
+
+        btn.appendChild(num);
+        btn.appendChild(name);
+
+        if (swipeItems.length > 1) {
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "tab-del";
+          del.textContent = "×";
+          del.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openConfirmModal("Are you sure you want to delete this Seekh tab?", I18N[currentLang].modalYesCut, async () => {
+              await idbDel("swipe_items", it.id);
+              swipeItems.splice(idx, 1);
+              if (activeSeekhId === it.id) activeSeekhId = swipeItems[Math.max(0, idx - 1)].id;
+              await loadActiveSeekhToDOM();
+              renderSeekhTabsBar();
+              recordSeekhHistory(true);
+            });
+          });
+          btn.appendChild(del);
+        }
+
+        btn.addEventListener("click", async () => {
+          if (it.id === activeSeekhId) return;
+          activeSeekhId = it.id;
+          localStorage.setItem(SEEKH_ACTIVE_KEY, it.id);
+          await loadActiveSeekhToDOM();
+          renderSeekhTabsBar();
+        });
+
+        bar.appendChild(btn);
+      });
+
+      const addTop = document.createElement("button");
+      addTop.type = "button";
+      addTop.className = "new-tab-btn";
+      addTop.style.borderColor = "rgba(124, 58, 237, 0.5)";
+      addTop.style.color = "var(--track-text)";
+      addTop.textContent = "+ New Seekh Tab";
+      addTop.addEventListener("click", createNewSeekhTab);
+      bar.appendChild(addTop);
+    }
+
+    async function createNewSeekhTab() {
+      const fresh = createEmptySeekhTab(swipeItems.length + 1);
+      swipeItems.push(fresh);
+      activeSeekhId = fresh.id;
+      await idbPut("swipe_items", fresh);
+      await loadActiveSeekhToDOM();
+      renderSeekhTabsBar();
+      recordSeekhHistory(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.getElementById("createNextSeekhBtn").addEventListener("click", createNewSeekhTab);
+
+    async function loadActiveSeekhToDOM() {
+      const it = getActiveSeekh();
+      Object.entries(swFieldMap).forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el) el.value = it[key] || "";
+      });
+      populateLinkedVideoSelect();
+      updateSwWatchBtn();
+      const svPrev = document.getElementById("swVidPreview");
+      const svRm = document.getElementById("swRemoveVidBtn");
+      if (svPrev && svRm) {
+        if (it.videoClipUrl) { svPrev.src = it.videoClipUrl; svPrev.style.display = "block"; svRm.style.display = "inline-flex"; }
+        else { svPrev.removeAttribute("src"); svPrev.style.display = "none"; svRm.style.display = "none"; }
+      }
+
+      const prev = document.getElementById("swImgPreview");
+      const rmBtn = document.getElementById("swRemoveMainImgBtn");
+      const imgData = it.imgId ? await loadImage(it.imgId) : null;
+      if (imgData) {
+        prev.src = imgData;
+        prev.style.display = "block";
+        rmBtn.style.display = "inline-flex";
+      } else {
+        prev.style.display = "none";
+        rmBtn.style.display = "none";
+      }
+      await renderSwExtraNotes();
+    }
+
+    async function renderSwExtraNotes() {
+      const it = getActiveSeekh();
+      const grid = document.getElementById("swExtraGrid");
+      const badge = document.getElementById("swExtraCountBadge");
+      const extras = it.extraNotes || [];
+      badge.textContent = `${extras.length} ${extras.length === 1 ? "screenshot/note" : "screenshots/notes"}`;
+      grid.innerHTML = "";
+
+      if (!extras.length) {
+        grid.innerHTML = `<div class="locked-banner" style="grid-column:1/-1; padding:14px;">Abhi koi extra screenshot nahi hai. Upar <strong>Upload Extra Screenshots</strong> ya <strong>+ Add Note Card</strong> dabao.</div>`;
+        return;
+      }
+
+      for (let idx = 0; idx < extras.length; idx++) {
+        const ex = extras[idx];
+        const card = document.createElement("div");
+        card.className = "extra-card";
+
+        const top = document.createElement("div");
+        top.className = "thumb-opt-top";
+        top.innerHTML = `<span class="thumb-opt-label">Extra #${idx + 1}</span>`;
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "tab-del"; del.textContent = "×";
+        del.addEventListener("click", () => openConfirmModal("Are you sure you want to remove this extra note/screenshot?", I18N[currentLang].modalYesCut, async () => {
+          it.extraNotes.splice(idx, 1);
+          await saveActiveSeekh();
+          await renderSwExtraNotes();
+          recordSeekhHistory(true);
+        }));
+        top.appendChild(del);
+        card.appendChild(top);
+
+        const pBox = document.createElement("label");
+        pBox.className = "thumb-preview-box";
+        const fi = document.createElement("input");
+        fi.type = "file"; fi.accept = "image/*"; fi.style.display = "none";
+        fi.addEventListener("change", async (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const dataUrl = await compressImageFile(f, 900, 0.74);
+          if (!dataUrl) return;
+          if (!ex.imgId || /^https?:\/\//i.test(ex.imgId)) ex.imgId = uid("swex");
+          ex.imgId = await saveImage(ex.imgId, dataUrl);
+          await saveActiveSeekh();
+          await renderSwExtraNotes();
+        });
+        const imgD = ex.imgId ? await loadImage(ex.imgId) : null;
+        if (imgD) {
+          const im = document.createElement("img");
+          im.src = imgD; im.alt = `Extra ${idx + 1}`;
+          pBox.appendChild(im);
+        } else {
+          pBox.textContent = "Tap to upload Screenshot";
+        }
+        pBox.appendChild(fi);
+        card.appendChild(pBox);
+
+        const ta = document.createElement("textarea");
+        ta.value = ex.note || "";
+        ta.placeholder = "Is screenshot se kya extra seekha? (hook, editing, title, graph...)";
+        ta.addEventListener("input", (e) => {
+          ex.note = e.target.value;
+          saveActiveSeekh();
+          recordSeekhHistory(false);
+        });
+        card.appendChild(ta);
+
+        grid.appendChild(card);
+      }
+    }
+
+    document.getElementById("swImgInput").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const dataUrl = await compressImageFile(f, 900, 0.74);
+      if (!dataUrl) return;
+      const it = getActiveSeekh();
+      if (!it.imgId || /^https?:\/\//i.test(it.imgId)) it.imgId = uid("swimg");
+      it.imgId = await saveImage(it.imgId, dataUrl);
+      await saveActiveSeekh();
+      await loadActiveSeekhToDOM();
+      e.target.value = "";
+    });
+
+    document.getElementById("swRemoveMainImgBtn").addEventListener("click", async () => {
+      const it = getActiveSeekh();
+      it.imgId = "";
+      await saveActiveSeekh();
+      await loadActiveSeekhToDOM();
+      recordSeekhHistory(true);
+    });
+
+    document.getElementById("swExtraMultiInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const it = getActiveSeekh();
+      for (const f of files) {
+        const dataUrl = await compressImageFile(f, 900, 0.74);
+        if (!dataUrl) continue;
+        const savedId = await saveImage(uid("swex"), dataUrl);
+        it.extraNotes.push({ id: uid("ex"), imgId: savedId, note: "" });
+      }
+      e.target.value = "";
+      await saveActiveSeekh();
+      await renderSwExtraNotes();
+    });
+
+    document.getElementById("swAddExtraBtn").addEventListener("click", async () => {
+      const it = getActiveSeekh();
+      it.extraNotes.push({ id: uid("ex"), imgId: "", note: "" });
+      await saveActiveSeekh();
+      await renderSwExtraNotes();
+      recordSeekhHistory(true);
+    });
+
+    Object.entries(swFieldMap).forEach(([elId, key]) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const evt = el.tagName === "SELECT" ? "change" : "input";
+      el.addEventListener(evt, () => {
+        const it = getActiveSeekh();
+        it[key] = el.value;
+        if (elId === "swTabName" || elId === "swTitle") renderSeekhTabsBar();
+        if (elId === "swUrl") updateSwWatchBtn();
+        saveActiveSeekh();
+        recordSeekhHistory(evt === "change", key);
+      });
+    });
+
+    function renderSwipeFilters() { renderSeekhTabsBar(); }
+    function renderSwipeGallery() { loadActiveSeekhToDOM(); }
+
+    /* ============================================================
+       STAGE 6: BACK-CATALOG A/B TEST LOG + JSON BACKUP / RESTORE
+       ============================================================ */
+    function renderAbTests() {
+      const v = getActiveVideo();
+      const list = document.getElementById("abTestList");
+      if (!list) return;
+      if (!Array.isArray(v.abTests)) v.abTests = [];
+      list.innerHTML = "";
+      if (!v.abTests.length) {
+        list.innerHTML = `<div class="meta" style="padding:4px 2px;">Abhi koi repackage / A/B test log nahi hai. Views rukein to neeche se naya test add karo.</div>`;
+        return;
+      }
+      v.abTests.forEach((t, idx) => {
+        const card = document.createElement("div");
+        card.className = "ab-item";
+
+        const before = parseFloat(t.ctrBefore);
+        const after = parseFloat(t.ctrAfter);
+        let diffHtml = "";
+        if (!isNaN(before) && !isNaN(after)) {
+          const d = (after - before).toFixed(1);
+          const cls = d > 0 ? "up" : d < 0 ? "down" : "";
+          diffHtml = `<span class="ab-diff ${cls}">${d > 0 ? "+" : ""}${d}% CTR</span>`;
+        }
+
+        const top = document.createElement("div");
+        top.className = "ab-top";
+        top.innerHTML = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong style="font-size:0.84rem;">Test #${idx + 1}</strong>${diffHtml}</div>`;
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "tab-del"; del.textContent = "×";
+        del.addEventListener("click", () => openConfirmModal("Remove this A/B test entry?", I18N[currentLang].modalYesCut, () => {
+          v.abTests.splice(idx, 1);
+          renderAbTests(); saveStore(); recordHistory(true);
+        }));
+        top.appendChild(del);
+        card.appendChild(top);
+
+        const g1 = document.createElement("div");
+        g1.className = "ab-grid";
+        const dt = document.createElement("input"); dt.type = "date"; dt.value = t.date || "";
+        dt.addEventListener("change", (e) => { t.date = e.target.value; saveStore(); recordHistory(true); });
+        const ch = document.createElement("select");
+        ["Title Changed", "Thumbnail Changed", "Both (Title + Thumb)", "Intro / Description"].forEach((o) => {
+          const op = document.createElement("option"); op.value = o; op.textContent = o; if (t.whatChanged === o) op.selected = true; ch.appendChild(op);
+        });
+        ch.addEventListener("change", (e) => { t.whatChanged = e.target.value; saveStore(); recordHistory(true); });
+        const st = document.createElement("select");
+        ["Testing", "Won ✓", "Lost / Reverted"].forEach((o) => {
+          const op = document.createElement("option"); op.value = o; op.textContent = o; if (t.status === o) op.selected = true; st.appendChild(op);
+        });
+        st.addEventListener("change", (e) => { t.status = e.target.value; saveStore(); recordHistory(true); });
+        g1.appendChild(dt); g1.appendChild(ch); g1.appendChild(st);
+        card.appendChild(g1);
+
+        const desc = document.createElement("input"); desc.type = "text"; desc.value = t.summary || "";
+        desc.placeholder = "Old vs New (e.g. Old: Boring title → New: Curiosity gap)";
+        desc.addEventListener("input", (e) => { t.summary = e.target.value; saveStore(); recordHistory(false); });
+        card.appendChild(desc);
+
+        const g2 = document.createElement("div");
+        g2.className = "ab-grid";
+        const cb = document.createElement("input"); cb.type = "number"; cb.step = "0.1"; cb.placeholder = "CTR Before (%)"; cb.value = t.ctrBefore || "";
+        cb.addEventListener("input", (e) => { t.ctrBefore = e.target.value; saveStore(); recordHistory(false); });
+        cb.addEventListener("change", renderAbTests);
+        const ca = document.createElement("input"); ca.type = "number"; ca.step = "0.1"; ca.placeholder = "CTR After (%)"; ca.value = t.ctrAfter || "";
+        ca.addEventListener("input", (e) => { t.ctrAfter = e.target.value; saveStore(); recordHistory(false); });
+        ca.addEventListener("change", renderAbTests);
+        const vi = document.createElement("input"); vi.type = "text"; vi.placeholder = "Views note (+300 views)"; vi.value = t.viewsNote || "";
+        vi.addEventListener("input", (e) => { t.viewsNote = e.target.value; saveStore(); recordHistory(false); });
+        g2.appendChild(cb); g2.appendChild(ca); g2.appendChild(vi);
+        card.appendChild(g2);
+
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById("addAbTestBtn").addEventListener("click", () => {
+      const v = getActiveVideo();
+      if (!Array.isArray(v.abTests)) v.abTests = [];
+      v.abTests.push({
+        id: uid("ab"),
+        date: getTodayStr(),
+        whatChanged: "Thumbnail Changed",
+        status: "Testing",
+        summary: "",
+        ctrBefore: "",
+        ctrAfter: "",
+        viewsNote: ""
+      });
+      renderAbTests(); saveStore(); recordHistory(true);
+    });
+
+    async function dumpAllImages() {
+      const out = {};
+      if (!idb) return out;
+      return new Promise((resolve) => {
+        try {
+          const tx = idb.transaction("images", "readonly");
+          const req = tx.objectStore("images").openCursor();
+          req.onsuccess = (e) => {
+            const c = e.target.result;
+            if (c) { out[c.key] = c.value; c.continue(); }
+            else resolve(out);
+          };
+          req.onerror = () => resolve(out);
+        } catch (e) { resolve(out); }
+      });
+    }
+
+    document.getElementById("exportBackupBtn").addEventListener("click", async () => {
+      syncActiveFromDOM();
+      const images = await dumpAllImages();
+      const payload = {
+        app: "Creator Strategy Studio",
+        version: 6,
+        exportedAt: new Date().toISOString(),
+        videosStore: store,
+        seekhItems: swipeItems,
+        activeSeekhId,
+        images
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `creator-strategy-backup-${getTodayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      saveStatus.textContent = "Backup Downloaded ✓";
+      saveStatus.classList.add("saved");
+    });
+
+    document.getElementById("importBackupInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!data || !data.videosStore || !Array.isArray(data.videosStore.videos)) {
+            openConfirmModal("Invalid backup file — please select a valid Creator Strategy JSON backup.", "OK", () => {}, true);
+            return;
+          }
+          openConfirmModal("Restore backup? Current data will be replaced with the backup file.", "Yes, Restore", async () => {
+            store = data.videosStore;
+            store.videos = store.videos.map((v, i) => normalizeVideo(v, i + 1));
+            store.activeId = store.videos.some((v) => v.id === store.activeId) ? store.activeId : store.videos[0].id;
+            saveStore();
+
+            if (data.images && idb) {
+              imgCache.clear();
+              for (const [k, v] of Object.entries(data.images)) {
+                await saveImage(k, v);
+              }
+            }
+            if (Array.isArray(data.seekhItems)) {
+              swipeItems = data.seekhItems.map((x, i) => normalizeSeekhItem(x, i + 1));
+              activeSeekhId = data.activeSeekhId || (swipeItems[0] ? swipeItems[0].id : "");
+              if (idb) {
+                const oldItems = await idbGetAll("swipe_items");
+                for (const oi of oldItems) { await idbDel("swipe_items", oi.id); }
+                for (const it of swipeItems) { await idbPut("swipe_items", it); }
+              }
+              localStorage.setItem(SEEKH_ACTIVE_KEY, activeSeekhId);
+            }
+            await loadActiveToDOM();
+            renderAll();
+            renderSeekhTabsBar();
+            await loadActiveSeekhToDOM();
+            historyStack = [snapshotStore()]; historyIndex = 0;
+            swHistoryStack = [snapshotSeekh()]; swHistoryIndex = 0;
+            updateHistoryButtons();
+            saveStatus.textContent = "Backup Restored ✓";
+            saveStatus.classList.add("saved");
+          }, true);
+        } catch (err) {
+          openConfirmModal("Could not read JSON backup file.", "OK", () => {}, true);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    function renderAll() {
+      renderProjectsBar();
+      renderAltTitles();
+      renderPkgChecklist();
+      renderScriptPoints();
+      renderThumbOptions();
+      renderTracker();
+      renderCalendar();
+      renderStars();
+      updateStrategyTips();
+      updateCounters();
+      updateEncouragement();
+      renderAbTests();
+      updatePublishGate();
+      populateLinkedVideoSelect();
+    }
+
+    /* --- Cloud Settings Modal & Sync Button --- */
+    const cloudModal = document.getElementById("cloudModal");
+    function openCloudModal() {
+      const cfg = getCloudCfg();
+      document.getElementById("cfgFirebaseUrl").value = cfg.firebaseUrl;
+      document.getElementById("cfgCloudName").value = cfg.cloudName;
+      document.getElementById("cfgUploadPreset").value = cfg.uploadPreset;
+      const st = document.getElementById("cloudModalStatus");
+      st.className = "smart-tip " + (cfg.uploadPreset ? "ok" : "warn");
+      st.textContent = cfg.uploadPreset
+        ? "Firebase + Cloudinary dono ready hain! Naye screenshots cloud URL ke saath save honge."
+        : "Firebase connected hai! Images cloud par upload karne ke liye bas Cloudinary Unsigned Upload Preset ka naam daalo.";
+      cloudModal.classList.add("open");
+    }
+    document.getElementById("cloudSettingsBtn").addEventListener("click", openCloudModal);
+    document.getElementById("cloudCloseBtn").addEventListener("click", () => cloudModal.classList.remove("open"));
+    cloudModal.addEventListener("click", (e) => { if (e.target === cloudModal) cloudModal.classList.remove("open"); });
+
+    document.getElementById("cloudSaveBtn").addEventListener("click", async () => {
+      setCloudCfg({
+        firebaseUrl: document.getElementById("cfgFirebaseUrl").value,
+        cloudName: document.getElementById("cfgCloudName").value,
+        uploadPreset: document.getElementById("cfgUploadPreset").value
+      });
+      cloudModal.classList.remove("open");
+      await firebasePushAll(true);
+    });
+
+    document.getElementById("cloudSyncBtn").addEventListener("click", async () => {
+      saveStatus.textContent = "☁️ Syncing...";
+      const pulled = await firebasePullAll(false);
+      if (pulled) {
+        await loadActiveToDOM();
+        renderAll();
+        renderSeekhTabsBar();
+        await loadActiveSeekhToDOM();
+      } else {
+        await firebasePushAll(true);
+      }
+    });
+
+    /* --- Video Clip Upload Listeners (Cloudinary /video/upload) --- */
+    document.getElementById("vidClipInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = await uploadMediaToCloudinary(file, "video", "Uploading video");
+      e.target.value = "";
+      if (!url) return;
+      const v = getActiveVideo();
+      v.videoClipUrl = url;
+      await loadActiveToDOM();
+      saveStore();
+      recordHistory(true, "Video clip uploaded");
+    });
+    document.getElementById("removeVidClipBtn").addEventListener("click", async () => {
+      const v = getActiveVideo();
+      v.videoClipUrl = "";
+      await loadActiveToDOM();
+      saveStore();
+      recordHistory(true, "Video clip removed");
+    });
+
+    document.getElementById("swVidInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = await uploadMediaToCloudinary(file, "video", "Uploading reference video");
+      e.target.value = "";
+      if (!url) return;
+      const it = getActiveSeekh();
+      it.videoClipUrl = url;
+      await saveActiveSeekh();
+      await loadActiveSeekhToDOM();
+      recordSeekhHistory(true, "Seekh video uploaded");
+    });
+    document.getElementById("swRemoveVidBtn").addEventListener("click", async () => {
+      const it = getActiveSeekh();
+      it.videoClipUrl = "";
+      await saveActiveSeekh();
+      await loadActiveSeekhToDOM();
+      recordSeekhHistory(true, "Seekh video removed");
+    });
+
+    /* --- Boot --- */
+    (async function init() {
+      applyTheme(localStorage.getItem(THEME_KEY) || "light");
+      await openDB();
+      loadStore();
+      const loadedSwipe = await idbGetAll("swipe_items");
+      swipeItems = (loadedSwipe || []).map((x, i) => normalizeSeekhItem(x, i + 1));
+      if (!swipeItems.length) {
+        const firstSeekh = createEmptySeekhTab(1);
+        swipeItems.push(firstSeekh);
+        await idbPut("swipe_items", firstSeekh);
+      }
+      if (!activeSeekhId || !swipeItems.some((x) => x.id === activeSeekhId)) activeSeekhId = swipeItems[0].id;
+      await firebasePullAll(true);
+      await loadActiveToDOM();
+      applyLanguage(currentLang);
+      renderSwipeFilters();
+      if (!loadVideoHistory()) { historyStack = [{ snap: snapshotStore(), label: "Start" }]; historyIndex = 0; persistVideoHistory(); }
+      if (!loadSeekhHistory()) { swHistoryStack = [{ snap: snapshotSeekh(), label: "Start" }]; swHistoryIndex = 0; persistSeekhHistory(); }
+      updateHistoryButtons();
+    })();
+  </script>
+</body>
+</html>
