@@ -17,6 +17,18 @@
     }
     canvas { display: block; width: 100vw; height: 100vh; }
 
+    /* Hidden background YouTube player container */
+    .yt-hidden-host {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0.001;
+      pointer-events: none;
+      left: -9999px;
+      top: -9999px;
+      overflow: hidden;
+    }
+
     /* Top Status Bar */
     .topbar {
       position: fixed;
@@ -234,6 +246,7 @@
 <body>
 
   <canvas id="faceCanvas"></canvas>
+  <div class="yt-hidden-host" id="ytPlayerHost"></div>
 
   <div class="topbar">
     <div class="badge"><span class="dot-ind" id="stateDot"></span><span id="stateLabel">ACTIVE • neutral</span></div>
@@ -250,7 +263,7 @@
 
   <button class="yellow-dot-btn" id="yellowDotBtn" title="Expressions"></button>
 
-  <!-- API Key Modal (Saved only in browser localStorage, not in code/GitHub) -->
+  <!-- API Key Modal -->
   <div class="modal-backdrop" id="keyModal">
     <div class="modal-card">
       <h3>Gemini API Key (लोकल ब्राउज़र)</h3>
@@ -275,7 +288,7 @@
   </div>
 
 <script>
-  // ====== 1) GEMINI CONFIG (No hardcoded key in file) ======
+  // ====== 1) GEMINI CONFIG ======
   const STORAGE_KEY = "gemini_robot_api_key_v1";
   const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
@@ -368,7 +381,92 @@
     { id: "loading", hi: "सिस्टम अपडेट / लोडिंग", en: "Processing / Sync", cat: "mode", color: "#00e5ff" }
   ];
 
-  // ====== 3) CANVAS & FIXED-POINT STATE MACHINE ======
+  // ====== 3) MEDIA TRACKS & MEMORY ======
+  const TRACKS = {
+    kidRandom: { id: "99sbJBd-zeo", title: "छोटे बच्चे की नकल (Random)", type: "kid" },
+    kidCute: { id: "PPKoHYf3D-k", title: "didi dudi dum dum dum", type: "kid_cute" },
+    singMic: { id: "B6oc2kjP9JM", title: "Color Surprise! (Sing)", type: "sing" },
+    songs: [
+      { id: "qpiZ1li18t8", title: "Lehnga Utha Deb Remote Se", lang: "Bhojpuri" },
+      { id: "Nd3PmNWqpPQ", title: "Tut Jai Palang Raja Ji", lang: "Bhojpuri" },
+      { id: "fcWr1Bd0Vuk", title: "Lil Tecca - Ransom", lang: "English" }
+    ]
+  };
+
+  let mediaState = {
+    mode: "none", // "none" | "kid" | "kid_cute" | "sing" | "song"
+    currentTrack: null,
+    songIndex: 0,
+    discPull: 0,      // 0 (hidden) -> 1 (pulled in)
+    discTarget: 0,
+    hasMic: false,
+    changeBtnPulse: 0
+  };
+
+  // ====== 4) YOUTUBE BACKGROUND PLAYER ======
+  let ytPlayer = null;
+  let ytReady = false;
+  let pendingVideoId = null;
+
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+
+  window.onYouTubeIframeAPIReady = function() {
+    ytPlayer = new YT.Player("ytPlayerHost", {
+      height: "1",
+      width: "1",
+      playerVars: {
+        autoplay: 0,
+        controls: 0,
+        disablekb: 1,
+        fs: 0,
+        loop: 0,
+        playsinline: 1,
+        rel: 0,
+        modestbranding: 1
+      },
+      events: {
+        onReady: () => {
+          ytReady = true;
+          if (pendingVideoId) {
+            playHiddenVideo(pendingVideoId);
+            pendingVideoId = null;
+          }
+        },
+        onStateChange: (ev) => {
+          if (ev.data === YT.PlayerState.ENDED) {
+            handleMediaEnded();
+          }
+        }
+      }
+    });
+  };
+
+  function playHiddenVideo(videoId) {
+    if (!ytReady || !ytPlayer || typeof ytPlayer.loadVideoById !== "function") {
+      pendingVideoId = videoId;
+      return;
+    }
+    try {
+      ytPlayer.unMute();
+      ytPlayer.setVolume(100);
+      ytPlayer.loadVideoById({ videoId, startSeconds: 0 });
+      ytPlayer.playVideo();
+    } catch (_) {}
+  }
+
+  function stopHiddenVideo(retractDisc = true) {
+    pendingVideoId = null;
+    if (ytReady && ytPlayer && typeof ytPlayer.stopVideo === "function") {
+      try { ytPlayer.stopVideo(); } catch (_) {}
+    }
+    mediaState.mode = "none";
+    mediaState.hasMic = false;
+    if (retractDisc) mediaState.discTarget = 0;
+  }
+
+  // ====== 5) CANVAS & FIXED-POINT STATE MACHINE ======
   const canvas = document.getElementById("faceCanvas");
   const ctx = canvas.getContext("2d");
   const stateLabel = document.getElementById("stateLabel");
@@ -423,12 +521,35 @@
     ctx.fill();
   }
 
+  function drawVirtualMic(x, y, angle, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    // Handle
+    ctx.strokeStyle = "#cfd8dc";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(0, 12);
+    ctx.lineTo(0, 38);
+    ctx.stroke();
+    // Mic head
+    ctx.fillStyle = "#455a64";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawHand(cx, cy, t, type, color) {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.lineWidth = 4;
+
     if (type === "thinking") {
       ctx.translate(0, Math.sin(t * 2.5) * 4);
       ctx.globalAlpha = 0.85;
@@ -442,17 +563,80 @@
       for (let i = -18; i <= 18; i += 12) {
         drawRoundedRect(i - 4, -46, 8, 30, 4);
       }
-    } else if (type === "wave_hand" || type === "goodbye_hand") {
+    } else if (type === "wave_hand" || type === "goodbye_hand" || type === "kid_cute") {
       ctx.rotate(Math.sin(t * 7) * 0.35);
       drawRoundedRect(-20, -16, 40, 36, 9);
       for (let i = -15; i <= 15; i += 10) {
         drawRoundedRect(i - 3, -38, 6, 24, 3);
       }
-    } else if (type === "pointing") {
-      ctx.rotate(-0.3 + Math.sin(t * 4) * 0.1);
+    } else if (type === "pointing" || type === "change_button") {
+      ctx.rotate(-0.3 + Math.sin(t * 6) * 0.12);
       drawRoundedRect(-14, -10, 36, 24, 8);
       drawRoundedRect(16, -8, 30, 8, 4);
+    } else if (type === "sing_mic") {
+      drawRoundedRect(-16, -12, 32, 28, 8);
+      drawVirtualMic(0, -18, -0.35 + Math.sin(t * 6) * 0.08, color);
     }
+    ctx.restore();
+  }
+
+  function drawGoldSpinningDisc(cx, cy, pull, t) {
+    if (pull <= 0.01) return;
+    // Pulled inward from outside right edge
+    const offscreenX = W + 110;
+    const x = lerp(offscreenX, cx, pull);
+    const y = cy;
+    const r = 46;
+
+    ctx.save();
+    // Sound / music beam waves
+    if (pull > 0.6 && mediaState.mode === "song") {
+      ctx.strokeStyle = "rgba(255, 212, 59, 0.45)";
+      ctx.lineWidth = 2.5;
+      for (let i = 1; i <= 3; i++) {
+        const waveR = r + i * 12 + ((t * 28) % 12);
+        ctx.beginPath();
+        ctx.arc(x, y, waveR, -0.7, 0.7);
+        ctx.stroke();
+      }
+    }
+
+    // Hand pulling the gold disc
+    const handX = x + r + 18 * (1 - pull);
+    const handY = y + 18;
+    ctx.fillStyle = "#ffd43b";
+    drawRoundedRect(handX - 10, handY - 10, 26, 20, 7);
+
+    // Spinning Gold Disc
+    ctx.translate(x, y);
+    ctx.rotate(t * 3.6);
+    const grad = ctx.createRadialGradient(0, 0, 6, 0, 0, r);
+    grad.addColorStop(0, "#fff6b3");
+    grad.addColorStop(0.55, "#ffd43b");
+    grad.addColorStop(0.85, "#b8860b");
+    grad.addColorStop(1, "#ffd43b");
+    ctx.fillStyle = grad;
+    ctx.shadowColor = "#ffd43b";
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Disc grooves & center hole
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(90, 60, 0, 0.45)";
+    ctx.lineWidth = 1.5;
+    [22, 31, 39].forEach(gr => {
+      ctx.beginPath();
+      ctx.arc(0, 0, gr, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    ctx.fillStyle = "#1a1200";
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.restore();
   }
 
@@ -460,6 +644,11 @@
     const t = now / 1000;
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, W, H);
+
+    mediaState.discPull = lerp(mediaState.discPull, mediaState.discTarget, 0.12);
+    if (mediaState.changeBtnPulse > 0) {
+      mediaState.changeBtnPulse = Math.max(0, mediaState.changeBtnPulse - 0.03);
+    }
 
     if (phase === "RESETTING") {
       const p = Math.min(1, (now - phaseStart) / 220);
@@ -512,10 +701,10 @@
 
     const color = getExprColor(currentExpr);
     const cx = W / 2 + curParams.offsetX + jitterX;
-    const cy = H / 2 - 22 + curParams.offsetY + jitterY;
-    const gap = Math.min(W * 0.26, 130);
-    const baseW = Math.min(W * 0.18, 92) * curParams.eyeW;
-    const baseH = Math.min(H * 0.22, 118) * curParams.eyeH * blinkFactor;
+    const cy = H / 2 - 26 + curParams.offsetY + jitterY;
+    const gap = Math.min(W * 0.25, 125);
+    const baseW = Math.min(W * 0.17, 88) * curParams.eyeW;
+    const baseH = Math.min(H * 0.2, 112) * curParams.eyeH * blinkFactor;
 
     ctx.save();
     ctx.shadowColor = color;
@@ -538,7 +727,7 @@
       ctx.restore();
     });
 
-    const mouthY = cy + Math.min(H * 0.16, 105);
+    const mouthY = cy + Math.min(H * 0.15, 98);
     if (isSpeaking) {
       const mH = 8 + Math.abs(Math.sin(t * 18)) * 18;
       const mW = 46 + Math.sin(t * 10) * 8;
@@ -551,16 +740,26 @@
       ctx.stroke();
     }
 
-    if (["thinking", "stop_hand", "wave_hand", "goodbye_hand", "pointing"].includes(currentExpr)) {
-      drawHand(cx + gap + 55, cy + 90, t, currentExpr, color);
+    // Hands & Virtual Mic
+    if (mediaState.mode === "sing" && mediaState.hasMic) {
+      drawHand(cx + gap + 48, cy + 84, t, "sing_mic", "#ff6b9d");
+    } else if (mediaState.changeBtnPulse > 0) {
+      drawHand(cx + gap + 52, cy + 82, t, "change_button", "#ffd43b");
+    } else if (mediaState.mode === "kid_cute") {
+      drawHand(cx + gap + 48, cy + 82, t, "kid_cute", "#ffd43b");
+    } else if (["thinking", "stop_hand", "wave_hand", "goodbye_hand", "pointing"].includes(currentExpr)) {
+      drawHand(cx + gap + 48, cy + 82, t, currentExpr, color);
     }
+
+    // Gold Spinning Disc for Song Mode
+    drawGoldSpinningDisc(W / 2 + 125, H / 2 + 88, mediaState.discPull, t);
 
     ctx.restore();
     requestAnimationFrame(render);
   }
   requestAnimationFrame(render);
 
-  // ====== 4) DRAWER (YELLOW DOT) ======
+  // ====== 6) DRAWER (YELLOW DOT) ======
   const drawer = document.getElementById("drawer");
   const exprGrid = document.getElementById("exprGrid");
   const searchInput = document.getElementById("searchInput");
@@ -588,7 +787,7 @@
   document.getElementById("closeDrawerBtn").onclick = () => drawer.classList.remove("open");
   searchInput.oninput = (e) => renderGrid(e.target.value);
 
-  // ====== 5) TTS (VOICE OUTPUT) ======
+  // ====== 7) TTS (VOICE OUTPUT) ======
   const synth = window.speechSynthesis;
   let preferredVoice = null;
 
@@ -623,15 +822,117 @@
     speakText("नमस्ते! आवाज़ और एक्सप्रेशन तैयार हैं।");
   };
 
-  // ====== 6) GEMINI CALL + MEMORY ======
+  // ====== 8) MEDIA TRIGGERS & COMPLETION FLOW ======
+  function startKidRandom() {
+    stopHiddenVideo(true);
+    mediaState.mode = "kid";
+    mediaState.currentTrack = TRACKS.kidRandom;
+    setExpression("mischievous");
+    captionBar.textContent = "हाँ, ठीक है।";
+    speakText("हाँ, ठीक है।", () => {
+      playHiddenVideo(TRACKS.kidRandom.id);
+    });
+  }
+
+  function startKidCute() {
+    stopHiddenVideo(true);
+    mediaState.mode = "kid_cute";
+    mediaState.currentTrack = TRACKS.kidCute;
+    setExpression("groovy");
+    captionBar.textContent = "हाँ, ठीक है।";
+    speakText("हाँ, ठीक है।", () => {
+      playHiddenVideo(TRACKS.kidCute.id);
+    });
+  }
+
+  function startSinging() {
+    stopHiddenVideo(true);
+    mediaState.mode = "sing";
+    mediaState.currentTrack = TRACKS.singMic;
+    mediaState.hasMic = true;
+    setExpression("groovy");
+    const intro = "मैं एक गाना गाता हूँ एक अच्छी आवाज़ में";
+    captionBar.textContent = intro;
+    speakText(intro, () => {
+      if (mediaState.mode === "sing") {
+        playHiddenVideo(TRACKS.singMic.id);
+      }
+    });
+  }
+
+  function startSong(forceNext = false) {
+    if (forceNext && mediaState.mode === "song") {
+      mediaState.songIndex = (mediaState.songIndex + 1) % TRACKS.songs.length;
+      mediaState.changeBtnPulse = 1;
+    } else if (mediaState.mode !== "song") {
+      // First random song starts with Bhojpuri (index 0 or 1)
+      mediaState.songIndex = 0;
+    }
+    const track = TRACKS.songs[mediaState.songIndex];
+    mediaState.mode = "song";
+    mediaState.currentTrack = track;
+    mediaState.discTarget = 1;
+    setExpression("groovy");
+    captionBar.textContent = `♪ ${track.title} (${track.lang})`;
+    playHiddenVideo(track.id);
+  }
+
+  function handleMediaEnded() {
+    const finishedMode = mediaState.mode;
+    stopHiddenVideo(true);
+    setExpression("curious");
+    if (finishedMode === "sing") {
+      const q = "कैसा लगा मेरा गाना?";
+      captionBar.textContent = q;
+      speakText(q);
+    } else if (finishedMode === "kid" || finishedMode === "kid_cute") {
+      const q = "कैसा लगा?";
+      captionBar.textContent = q;
+      speakText(q);
+    } else {
+      setExpression("content");
+      captionBar.textContent = "गाना पूरा हो गया।";
+    }
+  }
+
+  function checkLocalCommand(rawText) {
+    const t = rawText.toLowerCase().trim();
+
+    if (t.includes("गाना बदलो") || t.includes("सॉन्ग बदलो") || t.includes("अगला गाना") || t.includes("next song") || t.includes("change song")) {
+      startSong(true);
+      return true;
+    }
+    if (t.includes("गाना गा") || t.includes("सॉन्ग गा") || t.includes("गा कर सुना")) {
+      startSinging();
+      return true;
+    }
+    if (t.includes("बच्चे") || t.includes("नकल") || t.includes("mimic")) {
+      if (t.includes("क्यूट") || t.includes("डांस") || t.includes("cute") || t.includes("dance")) {
+        startKidCute();
+      } else {
+        startKidRandom();
+      }
+      return true;
+    }
+    if (t.includes("सॉन्ग") || t.includes("गाना") || t.includes("song") || t.includes("music")) {
+      startSong(false);
+      return true;
+    }
+    return false;
+  }
+
+  // ====== 9) GEMINI CALL + MEMORY ======
   const chatHistory = [];
   const EXPR_IDS = EXPRESSIONS.map(e => e.id).join(", ");
   const SYSTEM_PROMPT = `तुम एक दोस्ताना, स्मार्ट रोबोट हो। बहुत छोटे, सीधा और प्राकृतिक हिंदी (या Hinglish) में जवाब दो (1 से 2 छोटे वाक्य)।
 हर जवाब की शुरुआत में सही एक्सप्रेशन कोड [EXPR:id] जरूर लगाओ।
 उपलब्ध एक्सप्रेशन IDs: ${EXPR_IDS}
-अगर यूज़र पूछे कि कौन-कौन से एक्सप्रेशन कर सकते हो, तो कुछ मुख्य नाम बताओ। अगर यूज़र कोई एक्सप्रेशन दिखाने को कहे, तो उस [EXPR:id] को भेजकर पूछो कि ये ठीक है कि नहीं।`;
+अगर यूज़र पूछे कि कौन-कौन से एक्सप्रेशन कर सकते हो, तो कुछ मुख्य नाम बताओ। अगर यूज़र कोई एक्सप्रेशन दिखाने को कहे, तो उस [EXPR:id] को भेजकर पूछो कि ये ठीक है कि नहीं।
+याद रखो: तुम्हारे पास 2 भोजपुरी गाने (Lehnga Utha Deb Remote Se, Tut Jai Palang Raja Ji) और 1 इंग्लिश गाना (Lil Tecca - Ransom) हैं।`;
 
   async function askGemini(userText) {
+    if (checkLocalCommand(userText)) return;
+
     const apiKey = getApiKey();
     if (!apiKey) {
       setExpression("confused");
@@ -679,7 +980,7 @@
     }
   }
 
-  // ====== 7) HOLD-TO-TALK SPEECH RECOGNITION ======
+  // ====== 10) HOLD-TO-TALK SPEECH RECOGNITION ======
   const micBtn = document.getElementById("micBtn");
   const micDot = document.getElementById("micDot");
   const micLabel = document.getElementById("micLabel");
@@ -737,6 +1038,7 @@
     isHolding = true;
     synth.cancel();
     isSpeaking = false;
+    stopHiddenVideo(true); // माइक दबाते ही गाना/शॉर्ट्स/माइक/डिस्क तुरंत बंद और पीछे
     finalTranscript = "";
     setExpression("listening");
     micBtn.classList.add("listening");
