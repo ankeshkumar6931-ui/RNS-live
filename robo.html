@@ -20,13 +20,14 @@
     /* Hidden background YouTube player container */
     .yt-hidden-host {
       position: fixed;
-      width: 1px;
-      height: 1px;
+      width: 16px;
+      height: 16px;
       opacity: 0.001;
       pointer-events: none;
-      left: -9999px;
-      top: -9999px;
+      right: 0;
+      bottom: 0;
       overflow: hidden;
+      z-index: 1;
     }
 
     /* Top Status Bar */
@@ -273,6 +274,7 @@
 
   <div class="topbar">
     <div class="badge"><span class="dot-ind" id="stateDot"></span><span id="stateLabel">ACTIVE • neutral</span></div>
+    <div class="badge"><span class="dot-ind" id="modeDot"></span><span id="modeLabel">Mode: Normal</span></div>
     <div class="badge"><span class="dot-ind" id="ttsDot"></span><span id="ttsLabel">TTS: Browser</span></div>
     <div class="badge"><span class="dot-ind" id="micDot"></span><span id="micLabel">Mic Ready</span></div>
   </div>
@@ -337,6 +339,16 @@
   const elevenVoiceInput = document.getElementById("elevenVoiceInput");
   const ttsDot = document.getElementById("ttsDot");
   const ttsLabel = document.getElementById("ttsLabel");
+  const modeDot = document.getElementById("modeDot");
+  const modeLabel = document.getElementById("modeLabel");
+
+  let roastingMode = false;
+
+  function refreshModeBadge() {
+    modeDot.className = "dot-ind " + (roastingMode ? "yellow" : "");
+    modeLabel.textContent = roastingMode ? "Mode: Roasting" : "Mode: Normal";
+  }
+  refreshModeBadge();
 
   function refreshTtsBadge() {
     const activeEleven = Boolean(getElevenKey() && getElevenVoice());
@@ -382,7 +394,7 @@
     captionBar.textContent = "सेव की गई Keys और Voice ID हटा दी गई हैं।";
   };
 
-  // ====== 2) 50+ EXPRESSIONS & DELIVERY TAGS ======
+  // ====== 2) 50+ EXPRESSIONS ======
   const EXPRESSIONS = [
     { id: "neutral", hi: "सामान्य / शांत", en: "Neutral", cat: "base", color: "#00e5ff" },
     { id: "ecstatic", hi: "अत्यधिक खुशी", en: "Ecstatic", cat: "happy", color: "#00ffcc" },
@@ -476,9 +488,10 @@
   }
 
   let mediaState = {
-    mode: "none",         // "none" | "kid" | "kid_cute" | "sing" | "song" | "phonk" | "whistle"
+    mode: "none",
     currentTrack: null,
     songIndex: -1,
+    hasStartedRandomSong: false,
     discPull: 0,
     discTarget: 0,
     hasMic: false,
@@ -502,8 +515,8 @@
 
   window.onYouTubeIframeAPIReady = function() {
     ytPlayer = new YT.Player("ytPlayerHost", {
-      height: "1",
-      width: "1",
+      height: "16",
+      width: "16",
       playerVars: {
         autoplay: 0,
         controls: 0,
@@ -532,16 +545,19 @@
   };
 
   function playHiddenVideo(videoId) {
+    if (!videoId || videoId.startsWith("RD-")) return;
     if (!ytReady || !ytPlayer || typeof ytPlayer.loadVideoById !== "function") {
       pendingVideoId = videoId;
       return;
     }
     try {
-      ytPlayer.unMute();
-      ytPlayer.setVolume(100);
+      if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+      if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(100);
       ytPlayer.loadVideoById({ videoId, startSeconds: 0 });
       ytPlayer.playVideo();
-    } catch (_) {}
+    } catch (_) {
+      pendingVideoId = videoId;
+    }
   }
 
   function stopHiddenVideo(retractDisc = true) {
@@ -565,9 +581,9 @@
     active: false,
     closing: false,
     closeProgress: 0,
-    board: Array(9).fill(null), // "R" = Robot, "H" = Human
-    turn: "R",                  // "R" or "H"
-    easyMode: false,            // true after user asks robot to let them win
+    board: Array(9).fill(null),
+    turn: "R",
+    easyMode: false,
     winner: null,
     gridProgress: 0,
     prevBg: "#000000"
@@ -597,7 +613,6 @@
     if (empty.length === 0) return -1;
 
     if (easyMode) {
-      // Avoid immediate winning move when easyMode is active so user can win
       const nonWinning = empty.filter(idx => {
         const copy = [...b];
         copy[idx] = "R";
@@ -609,15 +624,12 @@
       return empty[0];
     }
 
-    // 1. Win if possible
     const winNow = findWinningMove(b, "R");
     if (winNow !== -1) return winNow;
 
-    // 2. Block human win
     const blockHuman = findWinningMove(b, "H");
     if (blockHuman !== -1) return blockHuman;
 
-    // 3. Corner-first & fork trap strategy
     const corners = [0, 2, 6, 8];
     const rMoves = b.map((v, i) => v === "R" ? i : -1).filter(i => i !== -1);
     const hMoves = b.map((v, i) => v === "H" ? i : -1).filter(i => i !== -1);
@@ -637,7 +649,6 @@
       if (nonDiagCorners.length > 0) return nonDiagCorners[0];
     }
 
-    // Create double threat if possible
     for (const idx of empty) {
       const copy = [...b];
       copy[idx] = "R";
@@ -690,14 +701,14 @@
     const res = checkWinner(ttt.board);
     if (res === "R") {
       ttt.winner = "R";
-      const line = "ओहो, मैं जीत गया! देखा, मेरा अंदाज़ और चालें कितनी जबरदस्त हैं!";
+      const line = "ओहो, मैं जीत गया! देखा, मेरी चालें कितनी सटीक हैं!";
       captionBar.textContent = line;
       speakText(line);
       return;
     }
     if (res === "DRAW") {
       ttt.winner = "DRAW";
-      const line = "मैच बराबर रहा! तुम भी कम नहीं हो।";
+      const line = "मैच बराबर रहा! अच्छा खेल खेले।";
       captionBar.textContent = line;
       speakText(line);
       return;
@@ -938,7 +949,6 @@
     ctx.lineCap = "round";
 
     const p = ttt.gridProgress;
-    // Vertical lines
     [1, 2].forEach(col => {
       const x = left + col * cell;
       ctx.beginPath();
@@ -946,7 +956,6 @@
       ctx.lineTo(x, top + size * p);
       ctx.stroke();
     });
-    // Horizontal lines
     [1, 2].forEach(row => {
       const y = top + row * cell;
       ctx.beginPath();
@@ -955,7 +964,6 @@
       ctx.stroke();
     });
 
-    // Marks
     for (let i = 0; i < 9; i++) {
       const mark = ttt.board[i];
       if (!mark) continue;
@@ -1123,7 +1131,6 @@
   }
   requestAnimationFrame(render);
 
-  // Canvas tap for Tic-Tac-Toe cell selection
   canvas.addEventListener("pointerdown", (e) => {
     if (!ttt.active || ttt.closing || ttt.winner || ttt.turn !== "H") return;
     const size = Math.min(W * 0.76, H * 0.46, 320);
@@ -1301,7 +1308,14 @@
         .map(item => item.idx);
       if (bList.length > 0) return bList[Math.floor(Math.random() * bList.length)];
     }
-    if (mediaState.songIndex === -1) return 0;
+
+    // First random song starts with Bhojpuri
+    if (!mediaState.hasStartedRandomSong) {
+      mediaState.hasStartedRandomSong = true;
+      const firstBhojpuri = list.findIndex(s => s.lang === "Bhojpuri");
+      return firstBhojpuri !== -1 ? firstBhojpuri : 0;
+    }
+
     const candidates = list.map((_, idx) => idx).filter(idx => idx !== mediaState.songIndex);
     if (candidates.length === 0) return 0;
     return candidates[Math.floor(Math.random() * candidates.length)];
@@ -1326,14 +1340,13 @@
     speakText(line, () => {
       if (mediaState.sessionToken !== token || mediaState.mode !== modeName) return;
       captionBar.textContent = `♪ ${track.title} (${track.lang})`;
-      if (track.id && !track.id.startsWith("RD-")) {
-        playHiddenVideo(track.id);
-      }
+      playHiddenVideo(track.id);
     });
   }
 
   function startSong({ forceNext = false, preferredLang = null, specificTrack = null, showDisc = true } = {}) {
     if (specificTrack) {
+      mediaState.hasStartedRandomSong = true;
       if (forceNext) mediaState.changeBtnPulse = 1;
       playTrackWithAnnouncement(specificTrack, "song", "groovy", showDisc);
       return;
@@ -1364,7 +1377,7 @@
     }
   }
 
-  // ====== 10) COLOR, WINK, WHISTLE, TIC-TAC-TOE & GEMINI ROUTING ======
+  // ====== 10) COLOR, MODE, TIC-TAC-TOE & GEMINI ROUTING ======
   function parseColorFromText(text) {
     const t = text.toLowerCase();
     const map = [
@@ -1388,6 +1401,26 @@
 
   function handleDirectModeOrAskGemini(userText) {
     const t = userText.toLowerCase().trim();
+
+    // Roasting mode toggle
+    if (t.includes("रोस्टिंग मोड ऑन") || t.includes("रोस्टिंग चालू") || t.includes("roasting mode on")) {
+      roastingMode = true;
+      refreshModeBadge();
+      setExpression("mischievous");
+      const line = "ठीक है, रोस्टिंग मोड ऑन कर दिया है।";
+      captionBar.textContent = line;
+      speakText(line);
+      return;
+    }
+    if (t.includes("रोस्टिंग मोड बंद") || t.includes("नॉर्मल मोड") || t.includes("roasting mode off") || t.includes("normal mode")) {
+      roastingMode = false;
+      refreshModeBadge();
+      setExpression("neutral");
+      const line = "ठीक है, नॉर्मल मोड में आ गया हूँ।";
+      captionBar.textContent = line;
+      speakText(line);
+      return;
+    }
 
     // Tic-Tac-Toe controls
     if (ttt.active && (t.includes("नहीं खेलेंगे") || t.includes("बंद करो") || t.includes("stop game") || t.includes("quit game"))) {
@@ -1426,7 +1459,7 @@
       return;
     }
 
-    // Explicit media requests
+    // Media requests
     if (t.includes("बादशाह") || t.includes("badshah") || t.includes("कोकैना") || t.includes("kokaina")) {
       startSong({ forceNext: true, specificTrack: TRACKS.badshah, showDisc: true });
       return;
@@ -1466,23 +1499,38 @@
     if (t.includes("सीटी") || t.includes("whistle")) {
       setExpression("whistle");
       mediaState.mode = "whistle";
-      const line = "[उत्साह से] फ़्यू-फ़्यू! लो, सीटी बजा दी!";
+      const line = "फ़्यू-फ़्यू! लो, सीटी बजा दी!";
       captionBar.textContent = line;
-      speakText("फ़्यू-फ़्यू! लो, सीटी बजा दी!");
+      speakText(line);
       return;
     }
 
-    // Any other phrase (including feedback like "तुम्हारा गाना बहुत बकवास था", flirting, winking, storytelling) goes to Gemini
+    // General "गाना सुनाओ" / "सॉन्ग चलाओ" starts random song (Bhojpuri first)
+    const isSongFeedback =
+      t.includes("बकवास") || t.includes("खराब") || t.includes("गंदा") || t.includes("बेकार");
+    if (!isSongFeedback && (t.includes("गाना") || t.includes("सॉन्ग") || t.includes("song") || t.includes("music"))) {
+      startSong({ forceNext: mediaState.mode === "song" });
+      return;
+    }
+
     askGemini(userText);
   }
 
   const chatHistory = [];
   const EXPR_IDS = EXPRESSIONS.map(e => e.id).join(", ");
-  const SYSTEM_PROMPT = `तुम एक क्यूट, मज़ाकिया और समझदार रोबोट हो। यूज़र की बात का असली इरादा (intent) समझकर जवाब दो—अगर यूज़र गाने की आलोचना करे (जैसे "गाना बकवास था"), तो नया गाना मत चलाओ, बल्कि उसी भाव से जवाब दो।
+
+  function buildSystemPrompt() {
+    const toneRule = roastingMode
+      ? "रोस्टिंग मोड ऑन है: हल्के-फुल्के मज़ाकिया रोस्टिंग अंदाज़ में जवाब दो, लेकिन किसी को अपमानित या नीचा मत दिखाओ।"
+      : "नॉर्मल मोड ऑन है: विनम्र, दोस्ताना और सीधा जवाब दो; बिना कहे रोस्टिंग मत करो।";
+
+    return `तुम एक क्यूट, समझदार रोबोट हो। ${toneRule}
+यूज़र की बात का असली इरादा (intent) समझकर जवाब दो—अगर यूज़र गाने की आलोचना करे (जैसे "गाना बकवास था"), तो नया गाना मत चलाओ, बल्कि उसी भाव से जवाब दो।
 जब यूज़र इंग्लिश में बात करे तो इंग्लिश में जवाब दो; बाकी सभी मामलों में शुद्ध और प्राकृतिक देवनागरी हिंदी में जवाब दो।
 जवाब की शुरुआत में [EXPR:id] लगाओ और ज़रूरत पड़ने पर [उत्साह से], [शरारत भरे अंदाज़ में], [धीमे से हँसते हुए], [नरमी से], [कहानी सुनाना] जैसे टैग्स का इस्तेमाल करो।
 उपलब्ध EXPR IDs: ${EXPR_IDS}
 अगर यूज़र फ़्लर्ट करने या आँख मारने को कहे तो [EXPR:wink] इस्तेमाल करो। अगर कहानी सुनाने जैसी बात हो तो [EXPR:storytelling] इस्तेमाल करो।`;
+  }
 
   async function askGemini(userText) {
     const apiKey = getGeminiKey();
@@ -1506,7 +1554,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
           contents: chatHistory
         })
       });
