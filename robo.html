@@ -315,10 +315,10 @@
   <!-- Expressions Drawer -->
   <div class="drawer" id="drawer">
     <div class="drawer-header">
-      <h2>सभी एक्सप्रेशंस (50+)</h2>
+      <h2>सभी एक्सप्रेशंस (60+)</h2>
       <button class="close-btn" id="closeDrawerBtn">बंद करें ✕</button>
     </div>
-    <input type="text" class="search-input" id="searchInput" placeholder="खोजें (जैसे: happy, wink, whistle, sleep...)" />
+    <input type="text" class="search-input" id="searchInput" placeholder="खोजें (जैसे: happy, wink, smile, shy, whistle...)" />
     <div class="expr-grid" id="exprGrid"></div>
   </div>
 
@@ -394,16 +394,22 @@
     captionBar.textContent = "सेव की गई Keys और Voice ID हटा दी गई हैं।";
   };
 
-  // ====== 2) 50+ EXPRESSIONS ======
+  // ====== 2) EXPRESSIONS & ANIMATION TAG FILTER ======
   const EXPRESSIONS = [
     { id: "neutral", hi: "सामान्य / शांत", en: "Neutral", cat: "base", color: "#00e5ff" },
+    { id: "smiling", hi: "मुस्कुराते हुए", en: "Smiling", cat: "happy", color: "#69f0ae" },
     { id: "ecstatic", hi: "अत्यधिक खुशी", en: "Ecstatic", cat: "happy", color: "#00ffcc" },
     { id: "affectionate", hi: "प्यार भरा भाव", en: "Affectionate", cat: "happy", color: "#ff6b9d" },
     { id: "mischievous", hi: "शरारती मुस्कान", en: "Mischievous", cat: "happy", color: "#ffd43b" },
     { id: "excited", hi: "उत्साह / उत्सुकता", en: "Excited", cat: "happy", color: "#00ffcc" },
+    { id: "hyped", hi: "ज़बरदस्त जोश", en: "Hyped", cat: "happy", color: "#ffea00" },
+    { id: "silly", hi: "नादानी / मस्ती", en: "Silly / Goofy", cat: "happy", color: "#ff79c6" },
+    { id: "shy", hi: "शर्मीला / ब्लश", en: "Shy / Blush", cat: "happy", color: "#ff85a2" },
     { id: "content", hi: "संतुष्टि / सुकून", en: "Content", cat: "happy", color: "#69f0ae" },
+    { id: "relieved", hi: "राहत की साँस", en: "Relieved", cat: "happy", color: "#80cbc4" },
     { id: "laughing", hi: "हँसी / ठहाका", en: "Laughing", cat: "happy", color: "#ffea00" },
     { id: "proud", hi: "गर्व का भाव", en: "Proud", cat: "happy", color: "#40c4ff" },
+    { id: "celebrate", hi: "जश्न / जीत", en: "Celebrate", cat: "happy", color: "#ffd43b" },
     { id: "impressed", hi: "प्रशंसा / वाहवाही", en: "Impressed", cat: "happy", color: "#80d8ff" },
     { id: "groovy", hi: "मस्ती भरा नाच", en: "Groovy / Playful", cat: "happy", color: "#e040fb" },
     { id: "welcoming", hi: "स्वागत / नमस्ते", en: "Welcoming", cat: "happy", color: "#00e5ff" },
@@ -436,6 +442,7 @@
 
     { id: "listening", hi: "ध्यान से सुनना", en: "Listening", cat: "think", color: "#00e5ff" },
     { id: "thinking", hi: "गहरी सोच", en: "Deep Thinking", cat: "think", color: "#ffd43b" },
+    { id: "suspicious", hi: "शक / नज़रें घुमाना", en: "Suspicious", cat: "think", color: "#ce93d8" },
     { id: "confused", hi: "उलझन / कन्फ्यूज़न", en: "Confused", cat: "think", color: "#b388ff" },
     { id: "curious", hi: "जिज्ञासा", en: "Curious", cat: "think", color: "#18ffff" },
     { id: "aha", hi: "समझ आ जाना (Aha!)", en: "Aha! Moment", cat: "think", color: "#ffea00" },
@@ -456,6 +463,52 @@
     { id: "game_mode", hi: "गेम मोड", en: "Game Mode", cat: "mode", color: "#76ff03" },
     { id: "loading", hi: "सिस्टम अपडेट / लोडिंग", en: "Processing / Sync", cat: "mode", color: "#00e5ff" }
   ];
+
+  // Maps bracket tags (used only for animation, never spoken or shown in text) to expression IDs
+  const BRACKET_TAG_TO_EXPR = [
+    { match: ["मुस्कुरा", "smile", "smiling"], expr: "smiling" },
+    { match: ["हँस", "हंस", "laugh", "giggle", "chuckle"], expr: "laughing" },
+    { match: ["उत्साह", "excited", "hyped", "जोश"], expr: "excited" },
+    { match: ["शरारत", "mischievous", "playful", "मस्ती"], expr: "mischievous" },
+    { match: ["शर्म", "shy", "blush"], expr: "shy" },
+    { match: ["गुस्सा", "angry", "furious"], expr: "furious" },
+    { match: ["रूठ", "sulky", "pout"], expr: "sulky" },
+    { match: ["थक", "tired", "bored"], expr: "bored" },
+    { match: ["कमज़ोर", "weak", "फुसफुस", "whisper", "नरम", "soft"], expr: "content" },
+    { match: ["नींद", "sleepy", "drowsy"], expr: "drowsy" },
+    { match: ["कहानी", "story"], expr: "storytelling" },
+    { match: ["आँख मार", "wink", "flirt"], expr: "wink" },
+    { match: ["सीटी", "whistle"], expr: "whistle" },
+    { match: ["राहत", "relieved"], expr: "relieved" }
+  ];
+
+  function extractTagsAndCleanText(rawReply) {
+    let detectedExpr = null;
+    const exprMatch = rawReply.match(/\[EXPR:([a-z0-9_]+)\]/i);
+    if (exprMatch) {
+      detectedExpr = exprMatch[1].toLowerCase();
+    }
+
+    const bracketMatches = [...rawReply.matchAll(/\[([^\]]+)\]/g)];
+    for (const m of bracketMatches) {
+      const inner = m[1].toLowerCase().trim();
+      if (inner.startsWith("expr:")) continue;
+      for (const rule of BRACKET_TAG_TO_EXPR) {
+        if (rule.match.some(k => inner.includes(k))) {
+          detectedExpr = rule.expr;
+          break;
+        }
+      }
+    }
+
+    // Remove all [ ... ] tags so neither UI caption nor TTS ever sees or speaks them
+    const cleanText = rawReply
+      .replace(/\[[^\]]*\]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    return { detectedExpr, cleanText };
+  }
 
   // ====== 3) MEDIA TRACKS & MEMORY ======
   const TRACKS = {
@@ -701,6 +754,7 @@
     const res = checkWinner(ttt.board);
     if (res === "R") {
       ttt.winner = "R";
+      setExpression("celebrate");
       const line = "ओहो, मैं जीत गया! देखा, मेरी चालें कितनी सटीक हैं!";
       captionBar.textContent = line;
       speakText(line);
@@ -708,6 +762,7 @@
     }
     if (res === "DRAW") {
       ttt.winner = "DRAW";
+      setExpression("smiling");
       const line = "मैच बराबर रहा! अच्छा खेल खेले।";
       captionBar.textContent = line;
       speakText(line);
@@ -819,7 +874,7 @@
     ctx.fillStyle = color;
     ctx.lineWidth = 4;
 
-    if (type === "thinking" || type === "storytelling") {
+    if (type === "thinking" || type === "storytelling" || type === "suspicious") {
       ctx.translate(0, Math.sin(t * 2.5) * 4);
       ctx.globalAlpha = 0.85;
       ctx.beginPath();
@@ -832,7 +887,7 @@
       for (let i = -18; i <= 18; i += 12) {
         drawRoundedRect(i - 4, -46, 8, 30, 4);
       }
-    } else if (type === "wave_hand" || type === "goodbye_hand" || type === "kid_cute") {
+    } else if (type === "wave_hand" || type === "goodbye_hand" || type === "kid_cute" || type === "celebrate") {
       ctx.rotate(Math.sin(t * 7) * 0.35);
       drawRoundedRect(-20, -16, 40, 36, 9);
       for (let i = -15; i <= 15; i += 10) {
@@ -1035,8 +1090,12 @@
     let eH = 1, eW = 1, ox = 0, oy = 0, tilt = 0, jitterX = 0, jitterY = 0;
     if (phase === "ACTIVE") {
       if (currentExpr === "thinking" || currentExpr === "storytelling") { ox = 24; oy = -28; eH = 0.85; tilt = 0.08; }
+      else if (currentExpr === "suspicious") { ox = Math.sin(t * 4) * 28; eH = 0.68; }
+      else if (currentExpr === "shy") { eH = 0.82; oy = 8; tilt = -0.1; }
+      else if (currentExpr === "silly") { ox = Math.sin(t * 9) * 14; oy = Math.cos(t * 9) * 8; tilt = Math.sin(t * 7) * 0.18; }
+      else if (currentExpr === "smiling" || currentExpr === "relieved") { eH = 0.92; oy = -3 + Math.sin(t * 4) * 2; }
       else if (currentExpr === "listening") { eH = 1.15; eW = 1.08; oy = -6 + Math.sin(t * 5) * 4; }
-      else if (["ecstatic", "excited", "impressed", "aha"].includes(currentExpr)) { eH = 1.25; eW = 1.12; oy = Math.sin(t * 8) * 5; }
+      else if (["ecstatic", "excited", "hyped", "celebrate", "impressed", "aha"].includes(currentExpr)) { eH = 1.25; eW = 1.12; oy = Math.sin(t * 8) * 5; }
       else if (currentExpr === "laughing") { eH = 0.35; oy = Math.sin(t * 14) * 10; }
       else if (currentExpr === "groovy") { ox = Math.sin(t * 6) * 20; oy = Math.abs(Math.sin(t * 6)) * -14; tilt = Math.sin(t * 6) * 0.15; }
       else if (["furious", "irritated", "disapproving", "stern"].includes(currentExpr)) { eH = 0.65; tilt = 0.25; }
@@ -1105,7 +1164,7 @@
       const mH = 8 + Math.abs(Math.sin(t * 18)) * 18;
       const mW = 46 + Math.sin(t * 10) * 8;
       drawRoundedRect(cx - mW / 2, mouthY - mH / 2, mW, mH, mH / 2);
-    } else if (["ecstatic", "content", "laughing", "welcoming", "proud", "wink"].includes(currentExpr)) {
+    } else if (["smiling", "ecstatic", "content", "relieved", "laughing", "welcoming", "proud", "celebrate", "wink", "shy"].includes(currentExpr)) {
       ctx.beginPath();
       ctx.strokeStyle = color;
       ctx.lineWidth = 5;
@@ -1119,7 +1178,7 @@
       drawHand(cx + gap + 52, cy + 82, t, "change_button", "#ffd43b");
     } else if (mediaState.mode === "kid_cute") {
       drawHand(cx + gap + 48, cy + 82, t, "kid_cute", "#ffd43b");
-    } else if (["thinking", "storytelling", "stop_hand", "wave_hand", "goodbye_hand", "pointing", "whistle"].includes(currentExpr)) {
+    } else if (["thinking", "storytelling", "suspicious", "celebrate", "stop_hand", "wave_hand", "goodbye_hand", "pointing", "whistle"].includes(currentExpr)) {
       drawHand(cx + gap + 48, cy + 82, t, currentExpr, color);
     }
 
@@ -1146,6 +1205,7 @@
         const res = checkWinner(ttt.board);
         if (res === "H") {
           ttt.winner = "H";
+          setExpression("impressed");
           const line = "अरे वाह, तुम जीत गए! आज तुम्हारा दिन है।";
           captionBar.textContent = line;
           speakText(line);
@@ -1153,6 +1213,7 @@
         }
         if (res === "DRAW") {
           ttt.winner = "DRAW";
+          setExpression("smiling");
           const line = "ड्रॉ हो गया! अच्छा मुकाबला था।";
           captionBar.textContent = line;
           speakText(line);
@@ -1240,8 +1301,9 @@
   }
 
   async function speakText(text, onDone) {
-    const clean = (text || "").trim();
-    if (!clean) { if (onDone) onDone(); return; }
+    // Strip any bracket tags before speaking so tags are strictly for animation
+    const spokenText = (text || "").replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
+    if (!spokenText) { if (onDone) onDone(); return; }
 
     stopAllSpeech();
     const eKey = getElevenKey();
@@ -1259,7 +1321,7 @@
             "Accept": "audio/mpeg"
           },
           body: JSON.stringify({
-            text: clean,
+            text: spokenText,
             model_id: "eleven_multilingual_v2"
           })
         });
@@ -1275,17 +1337,17 @@
         };
         elevenAudio.onerror = () => {
           URL.revokeObjectURL(url);
-          speakBrowserFallback(clean, onDone);
+          speakBrowserFallback(spokenText, onDone);
         };
         await elevenAudio.play();
         return;
       } catch (_) {
-        speakBrowserFallback(clean, onDone);
+        speakBrowserFallback(spokenText, onDone);
         return;
       }
     }
 
-    speakBrowserFallback(clean, onDone);
+    speakBrowserFallback(spokenText, onDone);
   }
 
   document.getElementById("unlockAudioBtn").onclick = () => {
@@ -1309,7 +1371,6 @@
       if (bList.length > 0) return bList[Math.floor(Math.random() * bList.length)];
     }
 
-    // First random song starts with Bhojpuri
     if (!mediaState.hasStartedRandomSong) {
       mediaState.hasStartedRandomSong = true;
       const firstBhojpuri = list.findIndex(s => s.lang === "Bhojpuri");
@@ -1402,7 +1463,6 @@
   function handleDirectModeOrAskGemini(userText) {
     const t = userText.toLowerCase().trim();
 
-    // Roasting mode toggle
     if (t.includes("रोस्टिंग मोड ऑन") || t.includes("रोस्टिंग चालू") || t.includes("roasting mode on")) {
       roastingMode = true;
       refreshModeBadge();
@@ -1422,7 +1482,6 @@
       return;
     }
 
-    // Tic-Tac-Toe controls
     if (ttt.active && (t.includes("नहीं खेलेंगे") || t.includes("बंद करो") || t.includes("stop game") || t.includes("quit game"))) {
       endTicTacToe();
       return;
@@ -1442,10 +1501,10 @@
       return;
     }
 
-    // Explicit eye / background color commands
     const detectedColor = parseColorFromText(t);
     if (detectedColor && (t.includes("आँख") || t.includes("आंख") || t.includes("eyes") || t.includes("eye"))) {
       uiTheme.eyeColorOverride = detectedColor;
+      setExpression("smiling");
       const line = "ठीक है, मैंने अपनी आँखों का रंग बदल दिया है।";
       captionBar.textContent = line;
       speakText(line);
@@ -1453,13 +1512,13 @@
     }
     if (detectedColor && (t.includes("बैकग्राउंड") || t.includes("background") || t.includes("स्क्रीन"))) {
       applyBackground(detectedColor);
+      setExpression("smiling");
       const line = "ठीक है, बैकग्राउंड का रंग बदल दिया है।";
       captionBar.textContent = line;
       speakText(line);
       return;
     }
 
-    // Media requests
     if (t.includes("बादशाह") || t.includes("badshah") || t.includes("कोकैना") || t.includes("kokaina")) {
       startSong({ forceNext: true, specificTrack: TRACKS.badshah, showDisc: true });
       return;
@@ -1505,7 +1564,6 @@
       return;
     }
 
-    // General "गाना सुनाओ" / "सॉन्ग चलाओ" starts random song (Bhojpuri first)
     const isSongFeedback =
       t.includes("बकवास") || t.includes("खराब") || t.includes("गंदा") || t.includes("बेकार");
     if (!isSongFeedback && (t.includes("गाना") || t.includes("सॉन्ग") || t.includes("song") || t.includes("music"))) {
@@ -1527,9 +1585,8 @@
     return `तुम एक क्यूट, समझदार रोबोट हो। ${toneRule}
 यूज़र की बात का असली इरादा (intent) समझकर जवाब दो—अगर यूज़र गाने की आलोचना करे (जैसे "गाना बकवास था"), तो नया गाना मत चलाओ, बल्कि उसी भाव से जवाब दो।
 जब यूज़र इंग्लिश में बात करे तो इंग्लिश में जवाब दो; बाकी सभी मामलों में शुद्ध और प्राकृतिक देवनागरी हिंदी में जवाब दो।
-जवाब की शुरुआत में [EXPR:id] लगाओ और ज़रूरत पड़ने पर [उत्साह से], [शरारत भरे अंदाज़ में], [धीमे से हँसते हुए], [नरमी से], [कहानी सुनाना] जैसे टैग्स का इस्तेमाल करो।
-उपलब्ध EXPR IDs: ${EXPR_IDS}
-अगर यूज़र फ़्लर्ट करने या आँख मारने को कहे तो [EXPR:wink] इस्तेमाल करो। अगर कहानी सुनाने जैसी बात हो तो [EXPR:storytelling] इस्तेमाल करो।`;
+जवाब में [EXPR:id] और [मुस्कुराते हुए], [उत्साह से], [शरारत भरे अंदाज़ में], [धीमे से हँसते हुए], [नरमी से], [कहानी सुनाना] जैसे ब्रैकेट टैग्स लगा सकते हो—ये केवल एनिमेशन के लिए हैं।
+उपलब्ध EXPR IDs: ${EXPR_IDS}`;
   }
 
   async function askGemini(userText) {
@@ -1562,14 +1619,11 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error?.message || "API Error");
 
-      let reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "माफ़ करना, जवाब नहीं मिला।";
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "माफ़ करना, जवाब नहीं मिला।";
       chatHistory.push({ role: "model", parts: [{ text: reply }] });
 
-      const match = reply.match(/\[EXPR:([a-z0-9_]+)\]/i);
-      const exprId = match ? match[1].toLowerCase() : "explaining";
-      const cleanText = reply.replace(/\[EXPR:[a-z0-9_]+\]/gi, "").trim();
-
-      setExpression(exprId);
+      const { detectedExpr, cleanText } = extractTagsAndCleanText(reply);
+      setExpression(detectedExpr || "explaining");
       captionBar.textContent = cleanText;
       speakText(cleanText);
     } catch (err) {
