@@ -35,33 +35,28 @@
     .tv-overlay {
       position: fixed;
       left: 50%;
-      top: 46%;
-      transform: translate(-50%, 130vh) scale(0.75);
+      top: 45%;
+      transform: translate(-135vw, -50%) scale(0.75) rotate(-8deg);
       width: min(84vw, 420px);
       background: #18202c;
       border: 6px solid #39485d;
       border-radius: 22px;
       padding: 10px 10px 18px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.82);
       z-index: 28;
-      visibility: hidden;
+      display: none;
       opacity: 0;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, visibility 0.25s ease;
-    }
-    .tv-overlay.pulling {
-      visibility: visible;
-      opacity: 1;
-      transform: translate(-50%, 28vh) scale(0.92);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
     }
     .tv-overlay.visible {
-      visibility: visible;
+      display: block;
       opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
+      transform: translate(-50%, -50%) scale(1) rotate(0deg);
     }
     .tv-overlay.kicked {
-      visibility: visible;
+      display: block;
       opacity: 0;
-      transform: translate(165vw, -110vh) rotate(48deg) scale(0.5);
+      transform: translate(150vw, -95vh) rotate(36deg) scale(0.55);
       transition: transform 0.55s cubic-bezier(0.32, 0, 0.67, 1), opacity 0.45s ease;
     }
     .tv-screen-box {
@@ -110,6 +105,16 @@
       border-radius: 999px;
       background: #64748b;
       margin: 8px auto 0;
+    }
+
+    /* Hideable UI elements when clean/gold-dot mode is active */
+    .hideable-ui {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    body.ui-hidden .hideable-ui {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
     }
 
     /* Top Status Bar */
@@ -186,6 +191,13 @@
       z-index: 25;
       padding: 0 72px 0 10px;
       flex-wrap: nowrap;
+      pointer-events: none;
+    }
+    .controls .mic-btn {
+      pointer-events: auto;
+    }
+    .controls .hideable-ui {
+      pointer-events: auto;
     }
     .mic-btn {
       width: 60px;
@@ -276,7 +288,7 @@
       margin-top: 10px;
     }
 
-    /* Glowing Yellow Dot Button */
+    /* Glowing Gold Dot Button (Always visible toggle for UI & Captions) */
     .yellow-dot-btn {
       position: fixed;
       right: 18px;
@@ -284,11 +296,15 @@
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #fff3a1, #ffd43b 60%, #e0a800);
-      border: none;
-      box-shadow: 0 0 18px rgba(255, 212, 59, 0.8);
-      z-index: 30;
+      background: radial-gradient(circle at 35% 35%, #fff3a1, #ffd43b 60%, #d49b00);
+      border: 2px solid rgba(255, 240, 150, 0.7);
+      box-shadow: 0 0 18px rgba(255, 212, 59, 0.85);
+      z-index: 35;
       cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .yellow-dot-btn:active {
+      transform: scale(0.92);
     }
 
     /* Expressions Drawer */
@@ -362,29 +378,29 @@
 
   <div class="tv-overlay" id="tvOverlay">
     <div class="tv-screen-box">
-      <video class="tv-video" id="tvVideo" playsinline autoplay preload="auto"></video>
+      <video class="tv-video" id="tvVideo" playsinline preload="auto"></video>
       <div class="tv-no-signal" id="tvNoSignal">NO SIGNAL • ठक-ठक</div>
     </div>
     <div class="tv-stand-bar"></div>
   </div>
 
-  <div class="topbar">
+  <div class="topbar hideable-ui">
     <div class="badge"><span class="dot-ind" id="stateDot"></span><span id="stateLabel">ACTIVE • neutral</span></div>
     <div class="badge"><span class="dot-ind" id="modeDot"></span><span id="modeLabel">Mode: Normal</span></div>
     <div class="badge"><span class="dot-ind" id="ttsDot"></span><span id="ttsLabel">TTS: Google</span></div>
     <div class="badge"><span class="dot-ind" id="micDot"></span><span id="micLabel">Mic Ready</span></div>
   </div>
 
-  <div class="caption-bar" id="captionBar">🔑 Key से सेटिंग डालें, या Google / ElevenLabs बटन चुनकर माइक से बोलें।</div>
+  <div class="caption-bar hideable-ui" id="captionBar">🔑 Key से सेटिंग डालें, या Google / ElevenLabs बटन चुनकर माइक से बोलें।</div>
 
   <div class="controls">
-    <button class="text-btn" id="openKeyBtn">🔑 Key</button>
-    <button class="text-btn active-engine" id="googleTtsBtn">Google TTS</button>
-    <button class="text-btn" id="elevenTtsBtn">ElevenLabs</button>
+    <button class="text-btn hideable-ui" id="openKeyBtn">🔑 Key</button>
+    <button class="text-btn hideable-ui active-engine" id="googleTtsBtn">Google TTS</button>
+    <button class="text-btn hideable-ui" id="elevenTtsBtn">ElevenLabs</button>
     <button class="mic-btn" id="micBtn" aria-label="Hold to Talk">🎤</button>
   </div>
 
-  <button class="yellow-dot-btn" id="yellowDotBtn" title="Expressions"></button>
+  <button class="yellow-dot-btn" id="yellowDotBtn" title="Toggle UI / Tap for Expressions"></button>
 
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="keyModal">
@@ -539,62 +555,6 @@
     captionBar.textContent = "सेव की गई Keys और Voice ID हटा दी गई हैं।";
   };
 
-  // ====== 1B) WEB AUDIO SOUND EFFECTS (THAK-THAK & KICK) ======
-  let audioCtx = null;
-  function getAudioCtx() {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    if (!audioCtx) audioCtx = new Ctx();
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume().catch(() => {});
-    }
-    return audioCtx;
-  }
-
-  function playThakThakSound() {
-    const ctxAudio = getAudioCtx();
-    if (!ctxAudio) return;
-    const now = ctxAudio.currentTime;
-    // Two crisp wood/plastic knocks ("ठक-ठक")
-    [0, 0.14].forEach((offset, idx) => {
-      const osc = ctxAudio.createOscillator();
-      const gain = ctxAudio.createGain();
-      osc.type = "triangle";
-      const startFreq = idx === 0 ? 195 : 165;
-      osc.frequency.setValueAtTime(startFreq, now + offset);
-      osc.frequency.exponentialRampToValueAtTime(62, now + offset + 0.085);
-
-      gain.gain.setValueAtTime(0.001, now + offset);
-      gain.gain.linearRampToValueAtTime(0.45, now + offset + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.095);
-
-      osc.connect(gain);
-      gain.connect(ctxAudio.destination);
-      osc.start(now + offset);
-      osc.stop(now + offset + 0.1);
-    });
-  }
-
-  function playKickSound() {
-    const ctxAudio = getAudioCtx();
-    if (!ctxAudio) return;
-    const now = ctxAudio.currentTime;
-    const osc = ctxAudio.createOscillator();
-    const gain = ctxAudio.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(150, now);
-    osc.frequency.exponentialRampToValueAtTime(34, now + 0.24);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.65, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-
-    osc.connect(gain);
-    gain.connect(ctxAudio.destination);
-    osc.start(now);
-    osc.stop(now + 0.28);
-  }
-
   // ====== 2) EXPRESSIONS & ANIMATION TAG FILTER ======
   const EXPRESSIONS = [
     { id: "neutral", hi: "सामान्य / शांत", en: "Neutral", cat: "base", color: "#00e5ff" },
@@ -692,9 +652,7 @@
   function extractTagsAndCleanText(rawReply) {
     let detectedExpr = null;
     const exprMatch = rawReply.match(/\[EXPR:([a-z0-9_]+)\]/i);
-    if (exprMatch) {
-      detectedExpr = exprMatch[1].toLowerCase();
-    }
+    if (exprMatch) detectedExpr = exprMatch[1].toLowerCase();
 
     const bracketMatches = [...rawReply.matchAll(/\[([^\]]+)\]/g)];
     for (const m of bracketMatches) {
@@ -716,22 +674,9 @@
     return { detectedExpr, cleanText };
   }
 
-  // ====== 3) CONFIRMED TRACKS, SIX SINGING SHORTS & ANIMATION STATE ======
+  // ====== 3) CONFIRMED TRACKS & ANIMATION STATE ======
   const TRACKS = {
-    dudiClip: {
-      id: "PPKoHYf3D-k",
-      title: "didi dudi dum dum dum #shortvideo #dudidudidam #youtubeshorts",
-      shortTitle: "डूडी डूडी डम डम",
-      lang: "Kids"
-    },
-    singingTracks: [
-      { id: "-B-Hlk6za2M", shortTitle: "वॉइस गाना क्लिप #1 (Short)", lang: "Unlisted Short" },
-      { id: "Jx84t12b49g", shortTitle: "वॉइस गाना क्लिप #2 (Short)", lang: "Unlisted Short" },
-      { id: "7-sRKjxGW8Y", shortTitle: "वॉइस गाना क्लिप #3 (Short)", lang: "Unlisted Short" },
-      { id: "IVbM30s3P68", shortTitle: "वॉइस गाना क्लिप #4 (Short)", lang: "Unlisted Short" },
-      { id: "65_Kfr8SQ9I", shortTitle: "वॉइस गाना क्लिप #5 (Short)", lang: "Unlisted Short" },
-      { id: "tmOgghBdocA", shortTitle: "वॉइस गाना क्लिप #6 (Short)", lang: "Unlisted Short" }
-    ],
+    dudiClip: { id: "PPKoHYf3D-k", title: "didi dudi dum dum dum #shortvideo #dudidudidam #youtubeshorts", shortTitle: "डूडी डूडी डम डम", lang: "Kids" },
     songs: [
       { id: "2Vv-BfVoq4g", title: "Ed Sheeran - Perfect (Official Music Video)", shortTitle: "Perfect — Ed Sheeran", lang: "English" },
       { id: "IpFX2vq8HKw", title: "yung kai - blue (official music video)", shortTitle: "blue — yung kai", lang: "English" },
@@ -771,9 +716,8 @@
     shyCount: 0,
     guitarActive: false,
     guitarPausedForShy: false,
+    gentleLipSync: false,
     guitarTimer: null,
-    knockInterval: null,
-    knockAngle: 0,
     tvPhase: "hidden", // "hidden" | "pulling" | "playing" | "kicking"
     tvPullProgress: 0,
     knockPulse: 0,
@@ -791,10 +735,6 @@
     if (mediaState.guitarTimer) {
       clearTimeout(mediaState.guitarTimer);
       mediaState.guitarTimer = null;
-    }
-    if (mediaState.knockInterval) {
-      clearInterval(mediaState.knockInterval);
-      mediaState.knockInterval = null;
     }
   }
 
@@ -862,13 +802,9 @@
   }
 
   function hideTvOverlay(immediately = true) {
-    if (mediaState.knockInterval) {
-      clearInterval(mediaState.knockInterval);
-      mediaState.knockInterval = null;
-    }
     if (immediately) {
-      tvOverlay.classList.remove("pulling", "visible", "kicked");
-      tvOverlay.style.visibility = "hidden";
+      tvOverlay.classList.remove("visible", "kicked");
+      tvOverlay.style.display = "none";
       tvNoSignal.classList.remove("active");
       try { tvVideo.pause(); tvVideo.removeAttribute("src"); tvVideo.load(); } catch (_) {}
       mediaState.tvPhase = "hidden";
@@ -880,9 +816,8 @@
     mediaState.tvPhase = "kicking";
     mediaState.kickPulse = 1;
     setExpression("determined");
-    playKickSound();
     try { tvVideo.pause(); } catch (_) {}
-    tvOverlay.classList.remove("pulling", "visible");
+    tvOverlay.classList.remove("visible");
     tvOverlay.classList.add("kicked");
     setTimeout(() => {
       hideTvOverlay(true);
@@ -900,6 +835,7 @@
     mediaState.mode = "none";
     mediaState.guitarActive = false;
     mediaState.guitarPausedForShy = false;
+    mediaState.gentleLipSync = false;
     mediaState.tvPullProgress = 0;
     mediaState.robotHiddenBehindTv = false;
   }
@@ -962,9 +898,7 @@
         copy[idx] = "R";
         return checkWinner(copy) !== "R";
       });
-      if (nonWinning.length > 0) {
-        return nonWinning[Math.floor(Math.random() * nonWinning.length)];
-      }
+      if (nonWinning.length > 0) return nonWinning[Math.floor(Math.random() * nonWinning.length)];
       return empty[0];
     }
 
@@ -981,7 +915,6 @@
     if (rMoves.length === 0) {
       return corners[Math.floor(Math.random() * corners.length)];
     }
-
     if (rMoves.length === 1 && hMoves.length === 1) {
       const firstR = rMoves[0];
       const firstH = hMoves[0];
@@ -992,7 +925,6 @@
       const nonDiagCorners = corners.filter(c => c !== firstR && c !== (8 - firstR) && !b[c]);
       if (nonDiagCorners.length > 0) return nonDiagCorners[0];
     }
-
     for (const idx of empty) {
       const copy = [...b];
       copy[idx] = "R";
@@ -1005,7 +937,6 @@
       }
       if (threats >= 2) return idx;
     }
-
     if (!b[4]) return 4;
     for (const c of corners) if (!b[c]) return c;
     return empty[0];
@@ -1021,26 +952,26 @@
     ttt.board = Array(9).fill(null);
     ttt.drawProgress = Array(9).fill(0);
     ttt.winner = null;
-    ttt.gridProgress = 0.08;
+    ttt.gridProgress = 0;
     ttt.moveCount = 0;
 
-    const decidedRobotFirst = robotStartsFirst !== null ? robotStartsFirst : (Math.random() < 0.25);
+    const decidedRobotFirst = robotStartsFirst !== null ? robotStartsFirst : (Math.random() < 0.35);
     ttt.turn = decidedRobotFirst ? "R" : "H";
     applyBackground("#ffffff");
     setExpression("game_mode");
 
-    const intro = decidedRobotFirst
-      ? "ठीक है, खेलते हैं! मैं पहली चाल चल रहा हूँ, फिर तुम्हारी बारी।"
-      : "ठीक है, खेलते हैं! तुम्हारी चाल है, पहले तुम किसी भी खाने पर टैप करो।";
-    captionBar.textContent = intro;
-
     if (decidedRobotFirst) {
-      scheduleRobotTurn(750);
+      const line = "ठीक है, मैं पहले चल रहा हूँ, फिर तुम्हारी बारी!";
+      captionBar.textContent = line;
+      performRobotTurn(line);
+    } else {
+      const line = "ठीक है, खेलते हैं! पहले तुम चाल चलो या बोलो कि तुम्हारी बारी है।";
+      captionBar.textContent = line;
+      speakText(line);
     }
-    speakText(intro);
   }
 
-  function scheduleRobotTurn(delayMs = 750, customComment = null) {
+  function scheduleRobotTurn(delayMs = 550, customComment = null) {
     clearTttTimer();
     ttt.thinkingTimer = setTimeout(() => {
       performRobotTurn(customComment);
@@ -1052,46 +983,31 @@
     const move = chooseRobotMove(ttt.board, ttt.easyMode);
     if (move === -1) return;
     ttt.board[move] = "R";
-    ttt.drawProgress[move] = 0.15;
+    ttt.drawProgress[move] = 0.08;
     ttt.moveCount += 1;
 
     const res = checkWinner(ttt.board);
     if (res === "R") {
       ttt.winner = "R";
-      ttt.turn = "NONE";
       setExpression("celebrate");
-      const line = "ओहो, मैं जीत गया! देखा, मेरी चालें कितनी सटीक हैं!";
+      const line = "मैं जीत गया! अब बताओ, एक और राउंड खेलना है?";
       captionBar.textContent = line;
       speakText(line);
       return;
     }
     if (res === "DRAW") {
       ttt.winner = "DRAW";
-      ttt.turn = "NONE";
       setExpression("smiling");
-      const line = "मैच बराबर रहा! अच्छा खेल खेले।";
+      const line = "मैच बराबर रहा! अब तुम्हारी या मेरी नई चाल?";
       captionBar.textContent = line;
       speakText(line);
       return;
     }
 
     ttt.turn = "H";
-    if (customComment) {
-      captionBar.textContent = customComment;
-      speakText(customComment);
-    } else if (getGeminiKey() && ttt.moveCount >= 2) {
-      const stateSummary = `Tic-Tac-Toe चल रहा है। बोर्ड (0-8): ${JSON.stringify(ttt.board)}, चाल नंबर: ${ttt.moveCount}। छोटा और मज़ेदार 1 वाक्य बोलो कि तुम्हारी चाल है।`;
-      const gemLine = await askGeminiSilent(stateSummary, "playful_tease");
-      const finalLine = gemLine || "तुम्हारी चाल!";
-      if (ttt.active && !ttt.winner) {
-        captionBar.textContent = finalLine;
-        speakText(finalLine);
-      }
-    } else {
-      const line = "तुम्हारी चाल!";
-      captionBar.textContent = line;
-      speakText(line);
-    }
+    const speakLine = customComment || "मैंने चाल चल दी, अब तुम्हारी बारी!";
+    captionBar.textContent = speakLine;
+    speakText(speakLine);
   }
 
   function endTicTacToe() {
@@ -1110,7 +1026,7 @@
     });
   }
 
-  // ====== 6) CANVAS, REALISTIC GUITAR + MIC, TV HANDS & STATE MACHINE ======
+  // ====== 6) CANVAS, REALISTIC GUITAR, TV HANDS & STATE MACHINE ======
   const canvas = document.getElementById("faceCanvas");
   const ctx = canvas.getContext("2d");
   const stateLabel = document.getElementById("stateLabel");
@@ -1119,12 +1035,8 @@
 
   let W = window.innerWidth, H = window.innerHeight;
   function resize() {
-    const dpr = window.devicePixelRatio || 1;
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
   }
   window.addEventListener("resize", resize);
   resize();
@@ -1170,43 +1082,10 @@
     ctx.fill();
   }
 
-  function drawRealisticGuitarAndMic(cx, cy, t, strumActive) {
-    // Stand microphone on left side
-    ctx.save();
-    const micX = cx - 105;
-    const micBaseY = cy + 88;
-    const micHeadY = cy + 6 + (strumActive ? Math.sin(t * 7) * 4 : 0);
-
-    ctx.strokeStyle = "#94a3b8";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(micX, micHeadY + 14);
-    ctx.lineTo(micX, micBaseY);
-    ctx.stroke();
-
-    ctx.fillStyle = "#475569";
-    ctx.beginPath();
-    ctx.ellipse(micX, micBaseY, 18, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#cbd5e1";
-    ctx.beginPath();
-    ctx.arc(micX, micHeadY, 13, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#334155";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(micX - 11, micHeadY - 3);
-    ctx.lineTo(micX + 11, micHeadY - 3);
-    ctx.moveTo(micX - 11, micHeadY + 3);
-    ctx.lineTo(micX + 11, micHeadY + 3);
-    ctx.stroke();
-    ctx.restore();
-
-    // Realistic Guitar
+  function drawRealisticGuitar(cx, cy, t, strumActive) {
     ctx.save();
     const tiltAngle = -0.34 + (strumActive ? Math.sin(t * 9) * 0.04 : 0);
-    ctx.translate(cx + 12, cy + 24);
+    ctx.translate(cx, cy);
     ctx.rotate(tiltAngle);
 
     ctx.fillStyle = "#5c3317";
@@ -1298,35 +1177,33 @@
     ctx.lineWidth = 4;
 
     if (pull > 0.02) {
-      const reachX = lerp(W * 0.85, W * 0.5, pull);
-      const reachY = lerp(H * 0.86, H * 0.68, pull) + Math.sin(t * 11) * 5;
+      const reachX = lerp(W * 0.88, W * 0.5, pull);
+      const reachY = lerp(H * 0.72, H * 0.56, pull) + Math.sin(t * 10) * 4;
       [-1, 1].forEach(side => {
         ctx.save();
-        ctx.translate(reachX + side * 145, reachY);
+        ctx.translate(reachX + side * 150, reachY);
         drawRoundedRect(-18, -12, 36, 24, 9);
         ctx.restore();
       });
     }
 
     if (knock > 0.02) {
-      const angles = [0, 0.75, -0.65, 1.1];
-      const ang = angles[mediaState.knockAngle % angles.length];
-      const kx = W * 0.5 + 175 + Math.cos(ang) * Math.sin(t * 28) * 18;
-      const ky = H * 0.44 + Math.sin(ang) * Math.sin(t * 28) * 18;
+      const kx = W * 0.5 + 185 + Math.sin(t * 28) * 12;
+      const ky = H * 0.42 + Math.cos(t * 28) * 8;
       ctx.save();
       ctx.translate(kx, ky);
-      ctx.rotate(ang + Math.sin(t * 24) * 0.3);
+      ctx.rotate(-0.4 + Math.sin(t * 24) * 0.25);
       drawRoundedRect(-20, -14, 38, 28, 9);
       ctx.restore();
     }
 
     if (kick > 0.02) {
-      const footX = W * 0.5 + 145 + Math.sin(t * 22) * 24;
-      const footY = H * 0.66 - Math.abs(Math.sin(t * 22)) * 22;
+      const footX = W * 0.5 + 140 + Math.sin(t * 18) * 18;
+      const footY = H * 0.66 - Math.abs(Math.sin(t * 18)) * 14;
       ctx.save();
       ctx.translate(footX, footY);
-      ctx.rotate(-0.42);
-      drawRoundedRect(-26, -15, 52, 28, 10);
+      ctx.rotate(-0.35);
+      drawRoundedRect(-24, -14, 48, 26, 10);
       ctx.restore();
     }
 
@@ -1391,17 +1268,12 @@
     ctx.restore();
   }
 
-  function getTttBoardMetrics() {
+  function drawTicTacToeBoard(t) {
+    ttt.gridProgress = Math.min(1, ttt.gridProgress + 0.06);
     const size = Math.min(W * 0.76, H * 0.46, 320);
     const left = (W - size) / 2;
     const top = (H - size) / 2 - 20;
     const cell = size / 3;
-    return { size, left, top, cell };
-  }
-
-  function drawTicTacToeBoard(t) {
-    ttt.gridProgress = Math.min(1, ttt.gridProgress + 0.08);
-    const { size, left, top, cell } = getTttBoardMetrics();
 
     ctx.save();
     if (ttt.closing) {
@@ -1436,7 +1308,7 @@
       const mark = ttt.board[i];
       if (!mark) continue;
       if (ttt.drawProgress[i] < 1) {
-        ttt.drawProgress[i] = Math.min(1, ttt.drawProgress[i] + 0.14);
+        ttt.drawProgress[i] = Math.min(1, ttt.drawProgress[i] + 0.12);
       }
       const dp = ttt.drawProgress[i];
       const r = Math.floor(i / 3);
@@ -1482,11 +1354,11 @@
     }
 
     if (mediaState.tvPhase === "pulling") {
-      mediaState.tvPullProgress = Math.min(1, mediaState.tvPullProgress + 0.045);
+      mediaState.tvPullProgress = Math.min(1, mediaState.tvPullProgress + 0.05);
     } else if (mediaState.tvPhase === "hidden") {
       mediaState.tvPullProgress = Math.max(0, mediaState.tvPullProgress - 0.08);
     }
-    if (mediaState.knockPulse > 0) mediaState.knockPulse = Math.max(0, mediaState.knockPulse - 0.03);
+    if (mediaState.knockPulse > 0) mediaState.knockPulse = Math.max(0, mediaState.knockPulse - 0.025);
     if (mediaState.kickPulse > 0) mediaState.kickPulse = Math.max(0, mediaState.kickPulse - 0.03);
 
     if (phase === "RESETTING") {
@@ -1547,7 +1419,7 @@
     const color = getExprColor(currentExpr);
     const behindScale = mediaState.robotHiddenBehindTv ? 0.62 : 1;
     const cx = W / 2 + (curParams.offsetX + jitterX) * behindScale;
-    const cy = H / 2 - (mediaState.robotHiddenBehindTv ? 155 : 26) + (curParams.offsetY + jitterY) * behindScale;
+    const cy = H / 2 - (mediaState.robotHiddenBehindTv ? 150 : 26) + (curParams.offsetY + jitterY) * behindScale;
     const gap = Math.min(W * 0.25, 125) * behindScale;
     const baseW = Math.min(W * 0.17, 88) * curParams.eyeW * behindScale;
     const baseH = Math.min(H * 0.2, 112) * curParams.eyeH * blinkFactor * behindScale;
@@ -1582,6 +1454,7 @@
       ctx.restore();
     });
 
+    // Mouth: subtle up-down lips when singing along with video, normal speech when speaking
     const mouthY = cy + Math.min(H * 0.15, 98) * behindScale;
     if (currentExpr === "whistle") {
       ctx.beginPath();
@@ -1594,6 +1467,11 @@
       const mH = (8 + Math.abs(Math.sin(t * 18)) * 18) * behindScale;
       const mW = (46 + Math.sin(t * 10) * 8) * behindScale;
       drawRoundedRect(cx - mW / 2, mouthY - mH / 2, mW, mH, mH / 2);
+    } else if (mediaState.gentleLipSync && !mediaState.guitarPausedForShy) {
+      const lipOffset = Math.sin(t * 7.5) * 2.5 * behindScale;
+      const mH = (5 + Math.abs(Math.sin(t * 7.5)) * 4.5) * behindScale;
+      const mW = 34 * behindScale;
+      drawRoundedRect(cx - mW / 2, mouthY + lipOffset - mH / 2, mW, mH, mH / 2);
     } else if (["smiling", "ecstatic", "amazed", "cheeky", "playful_tease", "content", "relieved", "laughing", "welcoming", "proud", "celebrate", "wink", "shy"].includes(currentExpr)) {
       ctx.beginPath();
       ctx.strokeStyle = color;
@@ -1603,7 +1481,7 @@
     }
 
     if (mediaState.guitarActive) {
-      drawRealisticGuitarAndMic(cx - 12, mouthY + 24, t, !mediaState.guitarPausedForShy);
+      drawRealisticGuitar(cx - 18, mouthY + 28, t, !mediaState.guitarPausedForShy);
     } else if (["thinking", "focused", "storytelling", "suspicious", "celebrate", "stop_hand", "wave_hand", "goodbye_hand", "pointing", "whistle"].includes(currentExpr)) {
       drawHand(cx + gap + 48, cy + 82, t, currentExpr, color);
     }
@@ -1618,24 +1496,23 @@
 
   canvas.addEventListener("pointerdown", (e) => {
     if (!ttt.active || ttt.closing || ttt.winner || ttt.turn !== "H") return;
-    const rect = canvas.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * W;
-    const y = ((e.clientY - rect.top) / rect.height) * H;
-    const { left, top, cell } = getTttBoardMetrics();
-    const col = Math.floor((x - left) / cell);
-    const row = Math.floor((y - top) / cell);
+    const size = Math.min(W * 0.76, H * 0.46, 320);
+    const left = (W - size) / 2;
+    const top = (H - size) / 2 - 20;
+    const cell = size / 3;
+    const col = Math.floor((e.clientX - left) / cell);
+    const row = Math.floor((e.clientY - top) / cell);
     if (col >= 0 && col < 3 && row >= 0 && row < 3) {
       const idx = row * 3 + col;
       if (!ttt.board[idx]) {
         const hadWinningThreat = findWinningMove(ttt.board, "R") !== -1;
         ttt.board[idx] = "H";
-        ttt.drawProgress[idx] = 0.2;
+        ttt.drawProgress[idx] = 0.08;
         ttt.moveCount += 1;
 
         const res = checkWinner(ttt.board);
         if (res === "H") {
           ttt.winner = "H";
-          ttt.turn = "NONE";
           setExpression("impressed");
           const line = "अरे वाह, तुम जीत गए! आज तुम्हारा दिन है।";
           captionBar.textContent = line;
@@ -1644,7 +1521,6 @@
         }
         if (res === "DRAW") {
           ttt.winner = "DRAW";
-          ttt.turn = "NONE";
           setExpression("smiling");
           const line = "ड्रॉ हो गया! अच्छा मुकाबला था।";
           captionBar.textContent = line;
@@ -1658,15 +1534,18 @@
           captionBar.textContent = blockComment;
           speakText(blockComment);
         }
-        scheduleRobotTurn(700, null);
+        scheduleRobotTurn(650, null);
       }
     }
   });
 
-  // ====== 7) DRAWER (YELLOW DOT) ======
+  // ====== 7) GOLD DOT TOGGLE (HIDE/SHOW UI & CAPTION) + LONG-PRESS DRAWER ======
   const drawer = document.getElementById("drawer");
   const exprGrid = document.getElementById("exprGrid");
   const searchInput = document.getElementById("searchInput");
+  const yellowDotBtn = document.getElementById("yellowDotBtn");
+  let goldPressTimer = null;
+  let goldLongPressed = false;
 
   function renderGrid(filter = "") {
     const q = filter.toLowerCase();
@@ -1687,7 +1566,31 @@
   }
   renderGrid();
 
-  document.getElementById("yellowDotBtn").onclick = () => drawer.classList.add("open");
+  yellowDotBtn.addEventListener("pointerdown", () => {
+    goldLongPressed = false;
+    goldPressTimer = setTimeout(() => {
+      goldLongPressed = true;
+      drawer.classList.add("open");
+    }, 520);
+  });
+
+  yellowDotBtn.addEventListener("pointerup", () => {
+    if (goldPressTimer) {
+      clearTimeout(goldPressTimer);
+      goldPressTimer = null;
+    }
+    if (!goldLongPressed) {
+      document.body.classList.toggle("ui-hidden");
+    }
+  });
+
+  yellowDotBtn.addEventListener("pointercancel", () => {
+    if (goldPressTimer) {
+      clearTimeout(goldPressTimer);
+      goldPressTimer = null;
+    }
+  });
+
   document.getElementById("closeDrawerBtn").onclick = () => drawer.classList.remove("open");
   searchInput.oninput = (e) => renderGrid(e.target.value);
 
@@ -1704,7 +1607,6 @@
   };
 
   function loadVoices() {
-    if (!synth) return;
     const voices = synth.getVoices();
     preferredVoice =
       voices.find(v => v.lang.startsWith("hi-IN") && v.name.toLowerCase().includes("google")) ||
@@ -1713,10 +1615,10 @@
       voices[0] || null;
   }
   loadVoices();
-  if (synth && synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
+  if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
 
   function stopAllSpeech() {
-    try { if (synth) synth.cancel(); } catch (_) {}
+    synth.cancel();
     try {
       elevenAudio.pause();
       elevenAudio.currentTime = 0;
@@ -1726,10 +1628,6 @@
   }
 
   function speakGoogleTts(text, onDone) {
-    if (!synth || typeof SpeechSynthesisUtterance === "undefined") {
-      if (onDone) onDone();
-      return;
-    }
     const themeCfg = VOICE_THEMES[getVoiceTheme()] || VOICE_THEMES.cute_kid;
     const utter = new SpeechSynthesisUtterance(text);
     const hasLatin = /[A-Za-z]/.test(text) && !/[\u0900-\u097F]/.test(text);
@@ -1741,20 +1639,14 @@
     const finish = () => {
       if (done) return;
       done = true;
-      clearTimeout(safetyTimer);
       isSpeaking = false;
       updateUI();
       if (onDone) onDone();
     };
-    const safetyTimer = setTimeout(finish, Math.max(2200, text.length * 95));
     utter.onstart = () => { isSpeaking = true; updateUI(); };
     utter.onend = finish;
     utter.onerror = finish;
-    try {
-      synth.speak(utter);
-    } catch (_) {
-      finish();
-    }
+    synth.speak(utter);
   }
 
   async function speakText(text, onDone) {
@@ -1807,15 +1699,43 @@
     speakGoogleTts(spokenText, onDone);
   }
 
-  // ====== 9) SONGS, SIX SINGING SHORTS + SHYNESS & CLOUDINARY TV FLOW ======
-  function pickNextSongIndex(forceDifferent = true, queryText = "") {
-    const q = (queryText || "").toLowerCase();
-    if (q) {
-      const matched = TRACKS.songs.findIndex(s =>
-        s.title.toLowerCase().includes(q) || s.shortTitle.toLowerCase().includes(q)
+  // ====== 9) SONGS, SINGING + SHYNESS & CLOUDINARY TV FLOW ======
+  function findExactOrMatchedSongIndex(queryText) {
+    const q = (queryText || "").toLowerCase().trim();
+    if (!q) return -1;
+
+    // 1. Exact title or shortTitle match
+    let idx = TRACKS.songs.findIndex(s =>
+      s.title.toLowerCase() === q ||
+      s.shortTitle.toLowerCase() === q ||
+      s.shortTitle.split("—")[0].trim().toLowerCase() === q
+    );
+    if (idx !== -1) return idx;
+
+    // 2. Substring match on full title or shortTitle
+    idx = TRACKS.songs.findIndex(s =>
+      s.title.toLowerCase().includes(q) ||
+      s.shortTitle.toLowerCase().includes(q)
+    );
+    if (idx !== -1) return idx;
+
+    // 3. Word-level match (ignoring command words)
+    const cleaned = q
+      .replace(/\b(song|baja do|bajaao|banao|chala do|chalao|ye wala|yeh wala|wala|gaana|gana|play)\b/g, " ")
+      .trim();
+    if (cleaned.length >= 2) {
+      idx = TRACKS.songs.findIndex(s =>
+        s.title.toLowerCase().includes(cleaned) ||
+        s.shortTitle.toLowerCase().includes(cleaned)
       );
-      if (matched !== -1) return matched;
+      if (idx !== -1) return idx;
     }
+    return -1;
+  }
+
+  function pickNextSongIndex(forceDifferent = true, queryText = "") {
+    const matched = findExactOrMatchedSongIndex(queryText);
+    if (matched !== -1) return matched;
     const candidates = TRACKS.songs
       .map((_, idx) => idx)
       .filter(idx => !forceDifferent || idx !== mediaState.currentSongIndex);
@@ -1823,13 +1743,12 @@
     return candidates[Math.floor(Math.random() * candidates.length)];
   }
 
-  function pickNextSingingIndex(forceDifferent = true) {
-    const pool = TRACKS.singingTracks;
-    const candidates = pool
-      .map((_, idx) => idx)
-      .filter(idx => !forceDifferent || idx !== mediaState.lastSungIndex);
-    if (candidates.length === 0) return 0;
-    return candidates[Math.floor(Math.random() * candidates.length)];
+  function announceAvailableSongs() {
+    const names = TRACKS.songs.map(s => s.shortTitle).join(", ");
+    setExpression("explaining");
+    const line = `मेरे पास ये गाने हैं: ${names}। इनमें से जिस गाने का नाम बोलोगे, मैं वही बजा दूँगा।`;
+    captionBar.textContent = line;
+    speakText(line);
   }
 
   function playSongByIndex(idx) {
@@ -1842,6 +1761,7 @@
     mediaState.currentSongIndex = safeIdx;
     mediaState.guitarActive = false;
     mediaState.guitarPausedForShy = false;
+    mediaState.gentleLipSync = false;
     setExpression("groovy");
 
     const line = `ठीक है, मैं बजा दे रहा हूँ ${track.shortTitle}`;
@@ -1864,60 +1784,67 @@
     return pick;
   }
 
-  function startSingingWithGuitar(resumeExisting = false) {
+  function startSingingWithGuitar(resumeExisting = false, specificQuery = "") {
     const token = bumpSession();
     clearMediaTimers();
     hideTvOverlay(true);
     stopHiddenVideo();
 
+    // Guitar starts ONLY after video playback starts
+    mediaState.guitarActive = false;
+    mediaState.gentleLipSync = false;
+
     if (resumeExisting && mediaState.guitarPausedForShy && mediaState.lastSungIndex >= 0) {
-      const track = TRACKS.singingTracks[mediaState.lastSungIndex % TRACKS.singingTracks.length];
+      const track = TRACKS.songs[mediaState.lastSungIndex];
       mediaState.mode = "singing_guitar";
-      mediaState.guitarActive = true;
       mediaState.guitarPausedForShy = false;
       setExpression("groovy");
       const line = `अच्छा ठीक है, अब नहीं शर्माता—फिर से ${track.shortTitle} गाता हूँ!`;
       captionBar.textContent = line;
       speakText(line, () => {
         if (mediaState.sessionToken !== token || mediaState.mode !== "singing_guitar") return;
-        captionBar.textContent = `🎤🎸♪ ${track.shortTitle}`;
+        captionBar.textContent = `🎸♪ ${track.shortTitle}`;
         playHiddenVideo(track.id);
+        mediaState.guitarActive = true;
+        mediaState.gentleLipSync = true;
       });
       return;
     }
 
-    const idx = pickNextSingingIndex(true);
-    const track = TRACKS.singingTracks[idx];
+    const idx = pickNextSongIndex(true, specificQuery);
+    const track = TRACKS.songs[idx];
     mediaState.mode = "singing_guitar";
+    mediaState.currentSongIndex = idx;
     mediaState.lastSungIndex = idx;
     mediaState.hasSungOnce = true;
-    mediaState.guitarActive = true;
     mediaState.guitarPausedForShy = false;
     setExpression("smiling");
 
-    const intro = `अच्छा ठीक है, मैं थोड़ी अपनी आवाज़ को अच्छी करके ${track.shortTitle} गाता हूँ!`;
+    const intro = `ठीक है, मैं ${track.shortTitle} गाता हूँ!`;
     captionBar.textContent = intro;
 
     speakText(intro, () => {
       if (mediaState.sessionToken !== token || mediaState.mode !== "singing_guitar") return;
-      captionBar.textContent = `🎤🎸♪ ${track.shortTitle}`;
+      captionBar.textContent = `🎸♪ ${track.shortTitle}`;
       playHiddenVideo(track.id);
+      mediaState.guitarActive = true;
+      mediaState.gentleLipSync = true;
 
-      if (Math.random() < 0.45) {
-        mediaState.guitarTimer = setTimeout(() => {
-          if (mediaState.sessionToken !== token || mediaState.mode !== "singing_guitar") return;
-          stopHiddenVideo();
-          mediaState.guitarPausedForShy = true;
-          setExpression("shy");
-          const shyLine = getShyPhrase();
-          captionBar.textContent = shyLine;
-          speakText(shyLine, () => {
-            if (mediaState.sessionToken === token && mediaState.guitarPausedForShy) {
-              setExpression("laughing");
-            }
-          });
-        }, 4200);
-      }
+      // Get shy midway
+      mediaState.guitarTimer = setTimeout(() => {
+        if (mediaState.sessionToken !== token || mediaState.mode !== "singing_guitar") return;
+        stopHiddenVideo();
+        mediaState.guitarPausedForShy = true;
+        mediaState.gentleLipSync = false;
+        setExpression("shy");
+        const shyLine = getShyPhrase();
+        captionBar.textContent = shyLine;
+        speakText(shyLine, () => {
+          if (mediaState.sessionToken === token && mediaState.guitarPausedForShy) {
+            setExpression("laughing");
+          }
+        });
+      }, 4500);
     });
   }
 
@@ -1927,52 +1854,21 @@
     stopHiddenVideo();
     mediaState.mode = "dudi_tv";
     mediaState.guitarActive = false;
+    mediaState.gentleLipSync = false;
     mediaState.tvPhase = "pulling";
-    mediaState.tvPullProgress = 0.1;
+    mediaState.tvPullProgress = 0.05;
     mediaState.robotHiddenBehindTv = true;
     setExpression("excited");
 
-    tvOverlay.style.visibility = "visible";
-    tvOverlay.classList.remove("visible", "kicked");
-    requestAnimationFrame(() => tvOverlay.classList.add("pulling"));
-
-    const line = "लो, डूडी डूडी डम डम वाला टीवी प्लेयर खींचकर सामने ले आया!";
+    const line = "लो, डूडी डूडी डम डम वाला टीवी प्लेयर सामने ले आया!";
     captionBar.textContent = line;
 
     speakText(line, () => {
       if (mediaState.sessionToken !== token || mediaState.mode !== "dudi_tv") return;
       mediaState.tvPhase = "playing";
-      tvOverlay.classList.remove("pulling");
-      tvOverlay.classList.add("visible");
       captionBar.textContent = `📺 ${TRACKS.dudiClip.shortTitle}`;
       playHiddenVideo(TRACKS.dudiClip.id);
     });
-  }
-
-  function beginNoSignalKnocking(token) {
-    tvNoSignal.classList.add("active");
-    setExpression("irritated");
-    mediaState.knockPulse = 1;
-    mediaState.knockAngle = 0;
-    playThakThakSound();
-
-    if (mediaState.knockInterval) clearInterval(mediaState.knockInterval);
-    mediaState.knockInterval = setInterval(() => {
-      if (mediaState.sessionToken !== token || mediaState.mode !== "cloud_tv") {
-        clearInterval(mediaState.knockInterval);
-        mediaState.knockInterval = null;
-        return;
-      }
-      mediaState.knockAngle += 1;
-      mediaState.knockPulse = 1;
-      playThakThakSound();
-      if (navigator.onLine) {
-        tvNoSignal.classList.remove("active");
-        setExpression("smiling");
-        captionBar.textContent = "सिग्नल आ गया! वीडियो ऑटोप्ले हो रहा है...";
-        tvVideo.play().catch(() => {});
-      }
-    }, 1100);
   }
 
   function startCloudinaryTvVideo() {
@@ -1981,46 +1877,30 @@
     stopHiddenVideo();
     mediaState.mode = "cloud_tv";
     mediaState.guitarActive = false;
+    mediaState.gentleLipSync = false;
     mediaState.tvPhase = "pulling";
-    mediaState.tvPullProgress = 0.08;
+    mediaState.tvPullProgress = 0.05;
     mediaState.robotHiddenBehindTv = true;
     setExpression("searching");
 
-    tvNoSignal.classList.add("active");
-    tvOverlay.style.visibility = "visible";
-    tvOverlay.classList.remove("visible", "kicked");
-    requestAnimationFrame(() => tvOverlay.classList.add("pulling"));
+    tvOverlay.style.display = "block";
+    tvOverlay.classList.remove("kicked");
+    requestAnimationFrame(() => tvOverlay.classList.add("visible"));
 
-    const line = "रुको, मैं दूर से टीवी खींचकर ला रहा हूँ...";
+    const line = "टीवी खींचकर ले आया, अब वीडियो चला रहा हूँ!";
     captionBar.textContent = line;
 
-    setTimeout(() => {
+    speakText(line, () => {
       if (mediaState.sessionToken !== token || mediaState.mode !== "cloud_tv") return;
       mediaState.tvPhase = "playing";
-      tvOverlay.classList.remove("pulling");
-      tvOverlay.classList.add("visible");
+
+      const offlineNow = !navigator.onLine;
+      tvNoSignal.classList.toggle("active", offlineNow);
 
       tvVideo.src = CLOUDINARY_VIDEO_URL;
-      tvVideo.oncanplay = () => {
-        if (mediaState.sessionToken !== token) return;
-        if (navigator.onLine) {
-          if (mediaState.knockInterval) {
-            clearInterval(mediaState.knockInterval);
-            mediaState.knockInterval = null;
-          }
-          tvNoSignal.classList.remove("active");
-          setExpression("smiling");
-          captionBar.textContent = "📺 टीवी में वीडियो ऑटोप्ले हो रहा है...";
-          tvVideo.play().catch(() => beginNoSignalKnocking(token));
-        }
-      };
       tvVideo.onended = () => {
         if (mediaState.sessionToken !== token) return;
-        if (mediaState.knockInterval) {
-          clearInterval(mediaState.knockInterval);
-          mediaState.knockInterval = null;
-        }
-        const byeLine = "लो, वीडियो खत्म, अब टीवी बाहर!";
+        const byeLine = "वीडियो पूरा हो गया, अब टीवी बाहर!";
         captionBar.textContent = byeLine;
         kickTvOverlayAway(() => {
           speakText(byeLine);
@@ -2028,21 +1908,28 @@
       };
       tvVideo.onerror = () => {
         if (mediaState.sessionToken !== token) return;
-        captionBar.textContent = "सिग्नल/नेट नहीं चल रहा... अलग-अलग तरह से ठक-ठक!";
-        beginNoSignalKnocking(token);
+        tvNoSignal.classList.add("active");
+        mediaState.knockPulse = 1;
+        setExpression("irritated");
+        captionBar.textContent = "सिग्नल/नेट में दिक्कत है... ठक-ठक!";
       };
 
-      if (!navigator.onLine) {
-        captionBar.textContent = "नेट नहीं चल रहा... अलग-अलग तरह से ठक-ठक!";
+      if (offlineNow) {
+        mediaState.knockPulse = 1;
+        setExpression("irritated");
+        captionBar.textContent = "नेट नहीं चल रहा... ठक-ठक!";
         speakText("नेट नहीं चल रहा, ठक-ठक!");
-        beginNoSignalKnocking(token);
       } else {
-        captionBar.textContent = "📺 टीवी में वीडियो ऑटोप्ले हो रहा है...";
-        tvVideo.play().catch(() => {
-          beginNoSignalKnocking(token);
-        });
+        captionBar.textContent = "📺 टीवी में वीडियो चल रहा है...";
+        const p = tvVideo.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            tvNoSignal.classList.add("active");
+            mediaState.knockPulse = 1;
+          });
+        }
       }
-    }, 620);
+    });
   }
 
   function handleMediaEnded() {
@@ -2051,6 +1938,7 @@
     const finishedMode = mediaState.mode;
     stopHiddenVideo();
     mediaState.guitarActive = false;
+    mediaState.gentleLipSync = false;
 
     if (finishedMode === "dudi_tv") {
       const doneLine = "अरे वाह, मज़ा आया! अब टीवी बाहर!";
@@ -2118,6 +2006,17 @@
     );
   }
 
+  function isRobotTurnCommandInGame(t) {
+    return (
+      t.includes("तुम्हारी बारी") ||
+      t.includes("तुम्हारी चाल") ||
+      t.includes("तुम पहले") ||
+      t.includes("तुम चलो") ||
+      t.includes("मैं नहीं चल") ||
+      t.includes("main nahi chal")
+    );
+  }
+
   function handleDirectModeOrAskGemini(userText) {
     const t = userText.toLowerCase().trim();
 
@@ -2158,6 +2057,15 @@
       return;
     }
 
+    // List songs query
+    if (
+      (t.includes("कौन-कौन से") || t.includes("कौन कौन से") || t.includes("kaun kaun") || t.includes("क्या-क्या") || t.includes("लिस्ट")) &&
+      (t.includes("सॉन्ग") || t.includes("गाना") || t.includes("song"))
+    ) {
+      announceAvailableSongs();
+      return;
+    }
+
     // Tic-Tac-Toe controls
     if (ttt.active && (t.includes("नहीं खेलेंगे") || t.includes("बंद करो") || t.includes("stop game") || t.includes("quit game"))) {
       endTicTacToe();
@@ -2166,23 +2074,23 @@
     if (ttt.active && (t.includes("तुम जीत") || t.includes("मैं जीत") || t.includes("आसान") || t.includes("let me win"))) {
       ttt.easyMode = true;
       ttt.turn = "R";
-      const line = "अच्छा ठीक है, अगली चाल में मैं थोड़ा ढीला खेलूँगा, अब तुम जीत जाना!";
-      captionBar.textContent = line;
-      scheduleRobotTurn(700, null);
-      speakText(line);
+      performRobotTurn("अच्छा ठीक है, अगली चाल में मैं थोड़ा ढीला खेलूँगा, अब तुम्हारी बारी!");
       return;
     }
-    if (ttt.active && (t.includes("पहले तुम") || t.includes("तुम चलो") || t.includes("तुम्हारी चाल"))) {
+    if (ttt.active && isRobotTurnCommandInGame(t)) {
+      if (ttt.winner) {
+        ttt.board = Array(9).fill(null);
+        ttt.drawProgress = Array(9).fill(0);
+        ttt.winner = null;
+        ttt.moveCount = 0;
+      }
       ttt.turn = "R";
-      const line = "लो, मैं अपनी चाल चल रहा हूँ!";
-      captionBar.textContent = line;
-      scheduleRobotTurn(550, null);
-      speakText(line);
+      performRobotTurn("ठीक है, मैं चाल चल दे रहा हूँ, फिर तुम्हारी बारी!");
       return;
     }
     if (isTicTacToeStartIntent(t)) {
+      const robotFirst = isRobotTurnCommandInGame(t);
       const userFirst = t.includes("मैं पहले") || t.includes("मेरी बारी") || t.includes("मेरी चाल");
-      const robotFirst = t.includes("तुम पहले") || t.includes("तुम्हारी बारी") || t.includes("तुम्हारी चाल") || t.includes("पहले तुम");
       startTicTacToe(robotFirst ? true : (userFirst ? false : null));
       return;
     }
@@ -2231,25 +2139,22 @@
       return;
     }
     if ((t.includes("फिर से गाओ") || t.includes("दोबारा गाओ")) && mediaState.lastSungIndex >= 0) {
-      startSingingWithGuitar(true);
+      startSingingWithGuitar(false, TRACKS.songs[mediaState.lastSungIndex].shortTitle);
       return;
     }
 
-    // Singing requests ("गाओ", "सॉन्ग गाओ", "दूसरा गाना गाओ", "गाना चेंज करो") -> 6 Unlisted Singing Shorts + Guitar + Mic
+    // Singing requests ("गाओ", "सॉन्ग गाओ", "दूसरा गाना गाओ")
     const isSingingRequest =
       t.includes("गाओ") || t.includes("गाना चेंज") || t.includes("गाना बदलो") || t.includes("दूसरा गाना");
     if (isSingingRequest && !t.includes("बजाओ") && !t.includes("चलाओ")) {
-      startSingingWithGuitar(false);
+      startSingingWithGuitar(false, t);
       return;
     }
 
-    // Playing songs ("सॉन्ग बजाओ", "गाना बजाओ", or specific song title) -> Main Song Pool
+    // Playing songs ("सॉन्ग बजाओ", "गाना बजाओ", or exact song title)
     const isSongFeedback =
       t.includes("बकवास") || t.includes("खराब") || t.includes("गंदा") || t.includes("बेकार");
-    const matchedSongIdx = TRACKS.songs.findIndex(s =>
-      s.title.toLowerCase().includes(t) ||
-      s.shortTitle.toLowerCase().split("—")[0].trim().toLowerCase().includes(t)
-    );
+    const matchedSongIdx = findExactOrMatchedSongIndex(t);
     if (!isSongFeedback && (t.includes("बजाओ") || t.includes("गाना") || t.includes("सॉन्ग") || t.includes("song") || matchedSongIdx !== -1)) {
       const nextIdx = matchedSongIdx !== -1 ? matchedSongIdx : pickNextSongIndex(true, "");
       playSongByIndex(nextIdx);
@@ -2287,40 +2192,14 @@
 
     return `तुम एक क्यूट, समझदार रोबोट हो। ${toneRule}
 ${gameCtx}
-बजाने वाले गानों की लिस्ट: ${SONG_MAP_SUMMARY}।
-गाने वाले (Singing Shorts) पूल में 6 वॉइस गाने की क्लिप्स हैं (गिटार और माइक के साथ, बीच में शर्माने के अलग-अलग अंदाज़ के साथ)।
+उपलब्ध गानों की लिस्ट: ${SONG_MAP_SUMMARY}।
 वर्तमान/पिछला गाना: ${currentSongTitle}।
-जब यूज़र कहे "सॉन्ग बजाओ" / "गाना बजाओ", तो बजाने वाले गाने चलते हैं; जब कहे "गाओ" / "सॉन्ग गाओ", तो गिटार + माइक के साथ गाने वाली क्लिप्स चलती हैं।
-जब यूज़र कहे "एक वीडियो चलाओ", तो क्लाउडनरी टीवी खींचकर आता है, नो-सिग्नल/ठक-ठक होता है, ऑटोप्ले होता है और खत्म होने पर लात मारकर बाहर जाता है।
-अगर यूज़र पूछे कि कौन-कौन से गाने हैं या बताए कि ये गाने हैं, तो इसी लिस्ट के हिसाब से बताओ।
+अगर यूज़र पूछे कि कौन-कौन से गाने हैं या बताए कि ये गाने हैं, तो इसी लिस्ट के हिसाब से बताओ और कहो कि इनमें से कोई भी गाना चला सकते हैं।
+अगर यूज़र लिस्ट से बाहर का कोई अनजान गाना मांगे या कहे कि और कोई गाना नहीं है, तो विनम्रता/मस्ती से कहो कि सॉरी, मेरे पास इतने ही गाने हैं।
 अगर यूज़र कहे कि आगे भी गाओ या आगे का लिरिक्स गाओ, तो कहो कि सॉरी, मुझे आगे का लिरिक्स नहीं आता।
 जब यूज़र इंग्लिश में बात करे तो इंग्लिश में जवाब दो; बाकी सभी मामलों में शुद्ध और प्राकृतिक देवनागरी हिंदी में जवाब दो।
 जवाब में [EXPR:id] और [मुस्कुराते हुए], [उत्साह से], [शरारत भरे अंदाज़ में], [धीमे से हँसते हुए], [नरमी से], [कहानी सुनाना] जैसे ब्रैकेट टैग्स लगा सकते हो—ये केवल एनिमेशन के लिए हैं।
 उपलब्ध EXPR IDs: ${EXPR_IDS}`;
-  }
-
-  async function askGeminiSilent(promptText, fallbackExpr = "playful_tease") {
-    const apiKey = getGeminiKey();
-    if (!apiKey) return null;
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
-          contents: [{ role: "user", parts: [{ text: promptText }] }]
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) return null;
-      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      const { detectedExpr, cleanText } = extractTagsAndCleanText(raw);
-      setExpression(detectedExpr || fallbackExpr);
-      return cleanText || null;
-    } catch (_) {
-      return null;
-    }
   }
 
   async function askGemini(userText) {
@@ -2423,7 +2302,6 @@ ${gameCtx}
 
   function startHold(e) {
     e.preventDefault();
-    getAudioCtx();
     isHolding = true;
     clearTttTimer();
     bumpSession();
@@ -2433,6 +2311,7 @@ ${gameCtx}
       stopHiddenVideo();
       hideTvOverlay(true);
       mediaState.guitarActive = false;
+      mediaState.gentleLipSync = false;
     }
     finalTranscript = "";
     setExpression("listening");
