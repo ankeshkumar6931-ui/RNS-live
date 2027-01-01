@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gemini Robot Face — 50+ Expressions</title>
+  <title>Gemini Robot Face — Expressive AI & Multi-Mode</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
@@ -41,9 +41,11 @@
       pointer-events: none;
       z-index: 20;
       font-size: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .badge {
-      background: rgba(15, 25, 35, 0.78);
+      background: rgba(15, 25, 35, 0.82);
       border: 1px solid rgba(0, 229, 255, 0.35);
       padding: 5px 10px;
       border-radius: 999px;
@@ -51,6 +53,11 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+    }
+    body.light-ui .badge {
+      background: rgba(255, 255, 255, 0.85);
+      color: #0e1726;
+      border-color: rgba(14, 23, 38, 0.25);
     }
     .dot-ind { width: 8px; height: 8px; border-radius: 50%; background: #00e5ff; }
     .dot-ind.red { background: #ff4757; box-shadow: 0 0 8px #ff4757; }
@@ -63,8 +70,8 @@
       left: 50%;
       bottom: 92px;
       transform: translateX(-50%);
-      max-width: 88vw;
-      background: rgba(10, 15, 22, 0.82);
+      max-width: 90vw;
+      background: rgba(10, 15, 22, 0.86);
       border: 1px solid rgba(0, 229, 255, 0.28);
       color: #dff8ff;
       padding: 8px 14px;
@@ -77,6 +84,11 @@
       pointer-events: none;
       min-height: 36px;
     }
+    body.light-ui .caption-bar {
+      background: rgba(255, 255, 255, 0.9);
+      color: #0e1726;
+      border-color: rgba(14, 23, 38, 0.25);
+    }
 
     /* Controls */
     .controls {
@@ -87,7 +99,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       z-index: 25;
       padding: 0 76px 0 12px;
     }
@@ -119,13 +131,13 @@
       padding: 9px 12px;
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(20, 28, 38, 0.85);
+      background: rgba(20, 28, 38, 0.88);
       color: #fff;
       font-size: 12px;
       cursor: pointer;
     }
 
-    /* Key Modal */
+    /* Settings Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -140,29 +152,39 @@
     .modal-backdrop.open { display: flex; }
     .modal-card {
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
+      max-height: 88vh;
+      overflow-y: auto;
       background: #0d1520;
       border: 1px solid rgba(0, 229, 255, 0.35);
       border-radius: 16px;
       padding: 16px;
     }
     .modal-card h3 { font-size: 15px; color: #ffd43b; margin-bottom: 6px; }
-    .modal-card p { font-size: 12px; color: #9ec0d4; margin-bottom: 12px; line-height: 1.4; }
+    .modal-card p { font-size: 12px; color: #9ec0d4; margin-bottom: 10px; line-height: 1.4; }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: #cfe9f7;
+      margin-top: 8px;
+      margin-bottom: 4px;
+    }
     .key-input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 10px;
       border: 1px solid #2b3f54;
       background: #060b11;
       color: #fff;
       font-size: 13px;
-      margin-bottom: 12px;
+      margin-bottom: 6px;
       user-select: text;
     }
     .modal-actions {
       display: flex;
       gap: 8px;
       justify-content: flex-end;
+      margin-top: 10px;
     }
 
     /* Glowing Yellow Dot Button */
@@ -247,13 +269,15 @@
 
   <canvas id="faceCanvas"></canvas>
   <div class="yt-hidden-host" id="ytPlayerHost"></div>
+  <audio id="elevenAudio" style="display:none;"></audio>
 
   <div class="topbar">
     <div class="badge"><span class="dot-ind" id="stateDot"></span><span id="stateLabel">ACTIVE • neutral</span></div>
+    <div class="badge"><span class="dot-ind" id="ttsDot"></span><span id="ttsLabel">TTS: Browser</span></div>
     <div class="badge"><span class="dot-ind" id="micDot"></span><span id="micLabel">Mic Ready</span></div>
   </div>
 
-  <div class="caption-bar" id="captionBar">पहले 🔑 Key से अपनी API Key डालें, फिर माइक दबाकर बोलें।</div>
+  <div class="caption-bar" id="captionBar">🔑 Key से Gemini और ElevenLabs की सेटिंग डालें, फिर माइक दबाकर बोलें।</div>
 
   <div class="controls">
     <button class="text-btn" id="openKeyBtn">🔑 Key</button>
@@ -263,12 +287,21 @@
 
   <button class="yellow-dot-btn" id="yellowDotBtn" title="Expressions"></button>
 
-  <!-- API Key Modal -->
+  <!-- Settings Modal -->
   <div class="modal-backdrop" id="keyModal">
     <div class="modal-card">
-      <h3>Gemini API Key (लोकल ब्राउज़र)</h3>
-      <p>यह key सिर्फ़ आपके इसी ब्राउज़र में सेव होगी और कोड/GitHub फ़ाइल में नहीं लिखी जाएगी।</p>
-      <input type="password" class="key-input" id="keyInput" placeholder="यहाँ अपनी Gemini API Key पेस्ट करें..." autocomplete="off" />
+      <h3>API Keys & Voice Settings (लोकल ब्राउज़र)</h3>
+      <p>ये विवरण केवल आपके इसी ब्राउज़र के localStorage में सेव रहेंगे।</p>
+
+      <label class="field-label" for="keyInput">Gemini API Key</label>
+      <input type="password" class="key-input" id="keyInput" placeholder="Gemini API Key..." autocomplete="off" />
+
+      <label class="field-label" for="elevenKeyInput">ElevenLabs API Key</label>
+      <input type="password" class="key-input" id="elevenKeyInput" placeholder="ElevenLabs API Key (sk_...)..." autocomplete="off" />
+
+      <label class="field-label" for="elevenVoiceInput">ElevenLabs Voice ID (बच्चे / क्यूट आवाज़)</label>
+      <input type="text" class="key-input" id="elevenVoiceInput" placeholder="Voice ID यहाँ पेस्ट करें..." autocomplete="off" />
+
       <div class="modal-actions">
         <button class="text-btn" id="clearKeyBtn">हटाएँ</button>
         <button class="text-btn" id="cancelKeyBtn">बंद करें</button>
@@ -283,46 +316,73 @@
       <h2>सभी एक्सप्रेशंस (50+)</h2>
       <button class="close-btn" id="closeDrawerBtn">बंद करें ✕</button>
     </div>
-    <input type="text" class="search-input" id="searchInput" placeholder="खोजें (जैसे: happy, anger, stop, sleep...)" />
+    <input type="text" class="search-input" id="searchInput" placeholder="खोजें (जैसे: happy, wink, whistle, sleep...)" />
     <div class="expr-grid" id="exprGrid"></div>
   </div>
 
 <script>
-  // ====== 1) GEMINI CONFIG ======
-  const STORAGE_KEY = "gemini_robot_api_key_v1";
+  // ====== 1) STORAGE & CONFIG ======
+  const GEMINI_STORAGE_KEY = "gemini_robot_api_key_v1";
+  const ELEVEN_KEY_STORAGE = "elevenlabs_robot_api_key_v1";
+  const ELEVEN_VOICE_STORAGE = "elevenlabs_robot_voice_id_v1";
   const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
-  function getApiKey() {
-    return (localStorage.getItem(STORAGE_KEY) || "").trim();
-  }
+  function getGeminiKey() { return (localStorage.getItem(GEMINI_STORAGE_KEY) || "").trim(); }
+  function getElevenKey() { return (localStorage.getItem(ELEVEN_KEY_STORAGE) || "").trim(); }
+  function getElevenVoice() { return (localStorage.getItem(ELEVEN_VOICE_STORAGE) || "").trim(); }
 
   const keyModal = document.getElementById("keyModal");
   const keyInput = document.getElementById("keyInput");
+  const elevenKeyInput = document.getElementById("elevenKeyInput");
+  const elevenVoiceInput = document.getElementById("elevenVoiceInput");
+  const ttsDot = document.getElementById("ttsDot");
+  const ttsLabel = document.getElementById("ttsLabel");
+
+  function refreshTtsBadge() {
+    const activeEleven = Boolean(getElevenKey() && getElevenVoice());
+    ttsDot.className = "dot-ind " + (activeEleven ? "green" : "");
+    ttsLabel.textContent = activeEleven ? "TTS: ElevenLabs" : "TTS: Browser";
+  }
+  refreshTtsBadge();
 
   document.getElementById("openKeyBtn").onclick = () => {
-    keyInput.value = getApiKey();
+    keyInput.value = getGeminiKey();
+    elevenKeyInput.value = getElevenKey();
+    elevenVoiceInput.value = getElevenVoice();
     keyModal.classList.add("open");
     keyInput.focus();
   };
   document.getElementById("cancelKeyBtn").onclick = () => keyModal.classList.remove("open");
   document.getElementById("saveKeyBtn").onclick = () => {
-    const val = keyInput.value.trim();
-    if (val) {
-      localStorage.setItem(STORAGE_KEY, val);
-      captionBar.textContent = "API Key इस ब्राउज़र में सेव हो गई। अब माइक दबाकर बोलें।";
-    } else {
-      localStorage.removeItem(STORAGE_KEY);
-      captionBar.textContent = "API Key खाली है।";
-    }
+    const gVal = keyInput.value.trim();
+    const eKey = elevenKeyInput.value.trim();
+    const eVoice = elevenVoiceInput.value.trim();
+
+    if (gVal) localStorage.setItem(GEMINI_STORAGE_KEY, gVal);
+    else localStorage.removeItem(GEMINI_STORAGE_KEY);
+
+    if (eKey) localStorage.setItem(ELEVEN_KEY_STORAGE, eKey);
+    else localStorage.removeItem(ELEVEN_KEY_STORAGE);
+
+    if (eVoice) localStorage.setItem(ELEVEN_VOICE_STORAGE, eVoice);
+    else localStorage.removeItem(ELEVEN_VOICE_STORAGE);
+
+    refreshTtsBadge();
+    captionBar.textContent = "सेटिंग्स लोकल ब्राउज़र में सेव हो गई हैं।";
     keyModal.classList.remove("open");
   };
   document.getElementById("clearKeyBtn").onclick = () => {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(GEMINI_STORAGE_KEY);
+    localStorage.removeItem(ELEVEN_KEY_STORAGE);
+    localStorage.removeItem(ELEVEN_VOICE_STORAGE);
     keyInput.value = "";
-    captionBar.textContent = "सेव की गई API Key हटा दी गई।";
+    elevenKeyInput.value = "";
+    elevenVoiceInput.value = "";
+    refreshTtsBadge();
+    captionBar.textContent = "सेव की गई Keys और Voice ID हटा दी गई हैं।";
   };
 
-  // ====== 2) 50 EXPRESSIONS LIST ======
+  // ====== 2) 50+ EXPRESSIONS & DELIVERY TAGS ======
   const EXPRESSIONS = [
     { id: "neutral", hi: "सामान्य / शांत", en: "Neutral", cat: "base", color: "#00e5ff" },
     { id: "ecstatic", hi: "अत्यधिक खुशी", en: "Ecstatic", cat: "happy", color: "#00ffcc" },
@@ -335,6 +395,10 @@
     { id: "impressed", hi: "प्रशंसा / वाहवाही", en: "Impressed", cat: "happy", color: "#80d8ff" },
     { id: "groovy", hi: "मस्ती भरा नाच", en: "Groovy / Playful", cat: "happy", color: "#e040fb" },
     { id: "welcoming", hi: "स्वागत / नमस्ते", en: "Welcoming", cat: "happy", color: "#00e5ff" },
+    { id: "wink", hi: "आँख मारना / फ़्लर्ट", en: "Wink / Flirt", cat: "happy", color: "#ff79c6" },
+    { id: "whistle", hi: "सीटी बजाना", en: "Whistle", cat: "happy", color: "#ffd43b" },
+    { id: "storytelling", hi: "कहानी सुनाना", en: "Storytelling", cat: "think", color: "#64ffda" },
+    { id: "eyes_closed", hi: "आँखें बंद", en: "Eyes Closed", cat: "mode", color: "#90a4ae" },
 
     { id: "sad", hi: "गहरी उदासी", en: "Deeply Sad", cat: "anger", color: "#5c9ce6" },
     { id: "sulky", hi: "रूठा हुआ", en: "Sulky", cat: "anger", color: "#7986cb" },
@@ -383,26 +447,43 @@
 
   // ====== 3) MEDIA TRACKS & MEMORY ======
   const TRACKS = {
-    kidRandom: { id: "99sbJBd-zeo", title: "छोटे बच्चे की नकल", type: "kid" },
-    kidCute: { id: "PPKoHYf3D-k", title: "Didi Dudi Dum Dum Dum", type: "kid_cute" },
-    singMic: { id: "B6oc2kjP9JM", title: "Color Surprise Baby Song", type: "sing" },
+    kidRandom: { id: "99sbJBd-zeo", title: "छोटे बच्चे की नकल", type: "kid", lang: "Kids" },
+    kidCute: { id: "PPKoHYf3D-k", title: "Didi Dudi Dum Dum Dum", type: "kid_cute", lang: "Kids" },
+    singMic: { id: "B6oc2kjP9JM", title: "Color Surprise Baby Song", type: "sing", lang: "Kids" },
+    badshah: { id: "yRWdchy43zY", title: "Kokaina / Lara Lappa", type: "song", lang: "Rap / Badshah" },
+    cuteSong: { id: "RD-Y4TYhbP2zc", title: "प्यारा सॉन्ग", type: "song", lang: "Cute" },
+    phonk: { id: "O7KTlC5R8ao", title: "Viral Phonk Mix", type: "phonk", lang: "Phonk" },
     songs: [
       { id: "qpiZ1li18t8", title: "Lehnga Utha Deb Remote Se", lang: "Bhojpuri" },
       { id: "Nd3PmNWqpPQ", title: "Tut Jai Palang Raja Ji", lang: "Bhojpuri" },
+      { id: "JocT0sl-gt8", title: "देवरा ढोढ़ी चटना बा", lang: "Bhojpuri" },
       { id: "fcWr1Bd0Vuk", title: "Ransom", lang: "English" }
     ]
   };
 
+  let uiTheme = {
+    bgColor: "#000000",
+    eyeColorOverride: null
+  };
+
+  function applyBackground(colorHexOrName) {
+    const c = (colorHexOrName || "").trim();
+    if (!c) return;
+    uiTheme.bgColor = c;
+    document.body.style.background = c;
+    const isLight = ["white", "#fff", "#ffffff", "#f8fafc", "#fef9c3"].includes(c.toLowerCase());
+    document.body.classList.toggle("light-ui", isLight);
+  }
+
   let mediaState = {
-    mode: "none",         // "none" | "kid" | "kid_cute" | "sing" | "song"
+    mode: "none",         // "none" | "kid" | "kid_cute" | "sing" | "song" | "phonk" | "whistle"
     currentTrack: null,
-    lastSongId: null,
     songIndex: -1,
     discPull: 0,
     discTarget: 0,
     hasMic: false,
     changeBtnPulse: 0,
-    sessionToken: 0       // prevents old TTS/playback callbacks after mic/stop
+    sessionToken: 0
   };
 
   function bumpSession() {
@@ -473,7 +554,177 @@
     if (retractDisc) mediaState.discTarget = 0;
   }
 
-  // ====== 5) CANVAS & FIXED-POINT STATE MACHINE ======
+  // ====== 5) TIC-TAC-TOE STATE & STRATEGY ======
+  const WIN_LINES = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6]
+  ];
+
+  let ttt = {
+    active: false,
+    closing: false,
+    closeProgress: 0,
+    board: Array(9).fill(null), // "R" = Robot, "H" = Human
+    turn: "R",                  // "R" or "H"
+    easyMode: false,            // true after user asks robot to let them win
+    winner: null,
+    gridProgress: 0,
+    prevBg: "#000000"
+  };
+
+  function checkWinner(b) {
+    for (const [a, c, d] of WIN_LINES) {
+      if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+    }
+    if (b.every(cell => cell !== null)) return "DRAW";
+    return null;
+  }
+
+  function findWinningMove(b, player) {
+    for (let i = 0; i < 9; i++) {
+      if (!b[i]) {
+        const copy = [...b];
+        copy[i] = player;
+        if (checkWinner(copy) === player) return i;
+      }
+    }
+    return -1;
+  }
+
+  function chooseRobotMove(b, easyMode = false) {
+    const empty = b.map((v, idx) => v === null ? idx : -1).filter(idx => idx !== -1);
+    if (empty.length === 0) return -1;
+
+    if (easyMode) {
+      // Avoid immediate winning move when easyMode is active so user can win
+      const nonWinning = empty.filter(idx => {
+        const copy = [...b];
+        copy[idx] = "R";
+        return checkWinner(copy) !== "R";
+      });
+      if (nonWinning.length > 0) {
+        return nonWinning[Math.floor(Math.random() * nonWinning.length)];
+      }
+      return empty[0];
+    }
+
+    // 1. Win if possible
+    const winNow = findWinningMove(b, "R");
+    if (winNow !== -1) return winNow;
+
+    // 2. Block human win
+    const blockHuman = findWinningMove(b, "H");
+    if (blockHuman !== -1) return blockHuman;
+
+    // 3. Corner-first & fork trap strategy
+    const corners = [0, 2, 6, 8];
+    const rMoves = b.map((v, i) => v === "R" ? i : -1).filter(i => i !== -1);
+    const hMoves = b.map((v, i) => v === "H" ? i : -1).filter(i => i !== -1);
+
+    if (rMoves.length === 0) {
+      return corners[Math.floor(Math.random() * corners.length)];
+    }
+
+    if (rMoves.length === 1 && hMoves.length === 1) {
+      const firstR = rMoves[0];
+      const firstH = hMoves[0];
+      if (firstH === 4) {
+        const opp = 8 - firstR;
+        if (!b[opp]) return opp;
+      }
+      const nonDiagCorners = corners.filter(c => c !== firstR && c !== (8 - firstR) && !b[c]);
+      if (nonDiagCorners.length > 0) return nonDiagCorners[0];
+    }
+
+    // Create double threat if possible
+    for (const idx of empty) {
+      const copy = [...b];
+      copy[idx] = "R";
+      let threats = 0;
+      for (const [a, c, d] of WIN_LINES) {
+        const line = [copy[a], copy[c], copy[d]];
+        if (line.filter(x => x === "R").length === 2 && line.filter(x => x === null).length === 1) {
+          threats++;
+        }
+      }
+      if (threats >= 2) return idx;
+    }
+
+    if (!b[4]) return 4;
+    for (const c of corners) if (!b[c]) return c;
+    return empty[0];
+  }
+
+  function startTicTacToe(robotStartsFirst = true) {
+    stopHiddenVideo(true);
+    ttt.prevBg = uiTheme.bgColor;
+    ttt.active = true;
+    ttt.closing = false;
+    ttt.closeProgress = 0;
+    ttt.board = Array(9).fill(null);
+    ttt.winner = null;
+    ttt.gridProgress = 0;
+    ttt.turn = robotStartsFirst ? "R" : "H";
+    applyBackground("#ffffff");
+    setExpression("game_mode");
+
+    const intro = robotStartsFirst
+      ? "ठीक है, खेलते हैं! मैं पहली चाल चल रहा हूँ, फिर तुम्हारी बारी।"
+      : "ठीक है, खेलते हैं! तुम्हारी पाली है, पहले तुम चाल चलो।";
+    captionBar.textContent = intro;
+
+    speakText(intro, () => {
+      if (ttt.active && ttt.turn === "R" && !ttt.winner) {
+        performRobotTurn();
+      }
+    });
+  }
+
+  function performRobotTurn() {
+    if (!ttt.active || ttt.winner) return;
+    const move = chooseRobotMove(ttt.board, ttt.easyMode);
+    if (move === -1) return;
+    ttt.board[move] = "R";
+
+    const res = checkWinner(ttt.board);
+    if (res === "R") {
+      ttt.winner = "R";
+      const line = "ओहो, मैं जीत गया! देखा, मेरा अंदाज़ और चालें कितनी जबरदस्त हैं!";
+      captionBar.textContent = line;
+      speakText(line);
+      return;
+    }
+    if (res === "DRAW") {
+      ttt.winner = "DRAW";
+      const line = "मैच बराबर रहा! तुम भी कम नहीं हो।";
+      captionBar.textContent = line;
+      speakText(line);
+      return;
+    }
+
+    ttt.turn = "H";
+    const line = "तुम्हारी पाली!";
+    captionBar.textContent = line;
+    speakText(line);
+  }
+
+  function endTicTacToe() {
+    if (!ttt.active) return;
+    ttt.closing = true;
+    ttt.closeProgress = 0;
+    const line = "ठीक है, अब नहीं खेलेंगे।";
+    captionBar.textContent = line;
+    speakText(line, () => {
+      ttt.active = false;
+      ttt.closing = false;
+      ttt.gridProgress = 0;
+      applyBackground(ttt.prevBg === "#ffffff" ? "#000000" : ttt.prevBg);
+      setExpression("neutral");
+    });
+  }
+
+  // ====== 6) CANVAS & FIXED-POINT STATE MACHINE ======
   const canvas = document.getElementById("faceCanvas");
   const ctx = canvas.getContext("2d");
   const stateLabel = document.getElementById("stateLabel");
@@ -517,6 +768,7 @@
   function lerp(a, b, t) { return a + (b - a) * t; }
 
   function getExprColor(id) {
+    if (uiTheme.eyeColorOverride) return uiTheme.eyeColorOverride;
     const found = EXPRESSIONS.find(e => e.id === id);
     return found ? found.color : "#00e5ff";
   }
@@ -556,7 +808,7 @@
     ctx.fillStyle = color;
     ctx.lineWidth = 4;
 
-    if (type === "thinking") {
+    if (type === "thinking" || type === "storytelling") {
       ctx.translate(0, Math.sin(t * 2.5) * 4);
       ctx.globalAlpha = 0.85;
       ctx.beginPath();
@@ -582,6 +834,12 @@
     } else if (type === "sing_mic") {
       drawRoundedRect(-16, -12, 32, 28, 8);
       drawVirtualMic(0, -18, -0.35 + Math.sin(t * 6) * 0.08, color);
+    } else if (type === "whistle") {
+      drawRoundedRect(-16, -12, 34, 24, 8);
+      ctx.strokeStyle = "#ffd43b";
+      ctx.beginPath();
+      ctx.arc(28, -4, 8, -0.5, 0.5);
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -594,7 +852,7 @@
     const r = 46;
 
     ctx.save();
-    if (pull > 0.6 && mediaState.mode === "song") {
+    if (pull > 0.6 && ["song", "phonk"].includes(mediaState.mode)) {
       ctx.strokeStyle = "rgba(255, 212, 59, 0.45)";
       ctx.lineWidth = 2.5;
       for (let i = 1; i <= 3; i++) {
@@ -641,10 +899,101 @@
     ctx.restore();
   }
 
+  function drawPulseWave(t, color) {
+    if (!["song", "phonk", "sing", "kid", "kid_cute"].includes(mediaState.mode)) return;
+    const bars = 24;
+    const totalW = Math.min(W * 0.72, 340);
+    const startX = (W - totalW) / 2;
+    const baseY = H - 148;
+    const barW = totalW / bars - 4;
+
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.65;
+    for (let i = 0; i < bars; i++) {
+      const amp = 6 + Math.abs(Math.sin(t * 9 + i * 0.55)) * 24;
+      drawRoundedRect(startX + i * (barW + 4), baseY - amp / 2, barW, amp, 3);
+    }
+    ctx.restore();
+  }
+
+  function drawTicTacToeBoard(t) {
+    ttt.gridProgress = Math.min(1, ttt.gridProgress + 0.05);
+    const size = Math.min(W * 0.76, H * 0.46, 320);
+    const left = (W - size) / 2;
+    const top = (H - size) / 2 - 20;
+    const cell = size / 3;
+
+    ctx.save();
+    if (ttt.closing) {
+      ttt.closeProgress = Math.min(1, ttt.closeProgress + 0.04);
+      const flipScale = Math.max(0, 1 - ttt.closeProgress);
+      ctx.translate(W / 2, H / 2);
+      ctx.scale(1, flipScale);
+      ctx.translate(-W / 2, -H / 2);
+    }
+
+    ctx.strokeStyle = "#111827";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+
+    const p = ttt.gridProgress;
+    // Vertical lines
+    [1, 2].forEach(col => {
+      const x = left + col * cell;
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, top + size * p);
+      ctx.stroke();
+    });
+    // Horizontal lines
+    [1, 2].forEach(row => {
+      const y = top + row * cell;
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(left + size * p, y);
+      ctx.stroke();
+    });
+
+    // Marks
+    for (let i = 0; i < 9; i++) {
+      const mark = ttt.board[i];
+      if (!mark) continue;
+      const r = Math.floor(i / 3);
+      const c = i % 3;
+      const cx = left + c * cell + cell / 2;
+      const cy = top + r * cell + cell / 2;
+      const pad = cell * 0.24;
+
+      if (mark === "R") {
+        ctx.strokeStyle = "#2563eb";
+        ctx.beginPath();
+        ctx.moveTo(cx - pad, cy - pad);
+        ctx.lineTo(cx + pad, cy + pad);
+        ctx.moveTo(cx + pad, cy - pad);
+        ctx.lineTo(cx - pad, cy + pad);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.arc(cx, cy, pad, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+  }
+
   function render(now) {
     const t = now / 1000;
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = uiTheme.bgColor;
     ctx.fillRect(0, 0, W, H);
+
+    if (ttt.active) {
+      drawTicTacToeBoard(t);
+      requestAnimationFrame(render);
+      return;
+    }
 
     mediaState.discPull = lerp(mediaState.discPull, mediaState.discTarget, 0.12);
     if (mediaState.changeBtnPulse > 0) {
@@ -673,11 +1022,11 @@
       blinkAmt = 1;
     }
     blinkAmt = Math.max(0, blinkAmt - 0.12);
-    const blinkFactor = currentExpr === "deep_sleep" ? 0.08 : (blinkAmt > 0.5 ? 0.1 : 1);
+    const blinkFactor = ["deep_sleep", "eyes_closed"].includes(currentExpr) ? 0.08 : (blinkAmt > 0.5 ? 0.1 : 1);
 
     let eH = 1, eW = 1, ox = 0, oy = 0, tilt = 0, jitterX = 0, jitterY = 0;
     if (phase === "ACTIVE") {
-      if (currentExpr === "thinking") { ox = 28; oy = -34; eH = 0.82; tilt = 0.08; }
+      if (currentExpr === "thinking" || currentExpr === "storytelling") { ox = 24; oy = -28; eH = 0.85; tilt = 0.08; }
       else if (currentExpr === "listening") { eH = 1.15; eW = 1.08; oy = -6 + Math.sin(t * 5) * 4; }
       else if (["ecstatic", "excited", "impressed", "aha"].includes(currentExpr)) { eH = 1.25; eW = 1.12; oy = Math.sin(t * 8) * 5; }
       else if (currentExpr === "laughing") { eH = 0.35; oy = Math.sin(t * 14) * 10; }
@@ -689,7 +1038,7 @@
       }
       else if (currentExpr === "startled" || currentExpr === "freeze") { eH = 1.32; eW = 1.2; }
       else if (currentExpr === "bored" || currentExpr === "drowsy") { eH = 0.42; oy = 10; }
-      else if (currentExpr === "deep_sleep") { eH = 0.08; oy = 12; }
+      else if (["deep_sleep", "eyes_closed"].includes(currentExpr)) { eH = 0.08; oy = 12; }
       else if (currentExpr === "searching" || currentExpr === "loading") { ox = Math.sin(t * 3.5) * 45; }
       else if (currentExpr === "confused" || currentExpr === "skeptical") { tilt = 0.18; oy = -4; }
     }
@@ -715,25 +1064,40 @@
     [-1, 1].forEach(side => {
       ctx.save();
       ctx.translate(cx + side * gap, cy);
-      const localTilt = currentExpr === "mischievous" && side === 1 ? 0.2 : side * curParams.tilt;
-      ctx.rotate(localTilt);
-      if (currentExpr === "affectionate") {
-        ctx.font = `${Math.max(46, baseW * 1.1)}px sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("♥", 0, 0);
+      if (currentExpr === "wink" && side === 1) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(0, 0, baseW * 0.42, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
       } else {
-        drawRoundedRect(-baseW / 2, -baseH / 2, baseW, Math.max(8, baseH), Math.min(34, baseW / 2));
+        const localTilt = currentExpr === "mischievous" && side === 1 ? 0.2 : side * curParams.tilt;
+        ctx.rotate(localTilt);
+        if (currentExpr === "affectionate") {
+          ctx.font = `${Math.max(46, baseW * 1.1)}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("♥", 0, 0);
+        } else {
+          drawRoundedRect(-baseW / 2, -baseH / 2, baseW, Math.max(8, baseH), Math.min(34, baseW / 2));
+        }
       }
       ctx.restore();
     });
 
     const mouthY = cy + Math.min(H * 0.15, 98);
-    if (isSpeaking) {
+    if (currentExpr === "whistle") {
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      const wR = 9 + Math.sin(t * 16) * 2;
+      ctx.arc(cx, mouthY - 4, wR, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (isSpeaking) {
       const mH = 8 + Math.abs(Math.sin(t * 18)) * 18;
       const mW = 46 + Math.sin(t * 10) * 8;
       drawRoundedRect(cx - mW / 2, mouthY - mH / 2, mW, mH, mH / 2);
-    } else if (["ecstatic", "content", "laughing", "welcoming", "proud"].includes(currentExpr)) {
+    } else if (["ecstatic", "content", "laughing", "welcoming", "proud", "wink"].includes(currentExpr)) {
       ctx.beginPath();
       ctx.strokeStyle = color;
       ctx.lineWidth = 5;
@@ -747,18 +1111,53 @@
       drawHand(cx + gap + 52, cy + 82, t, "change_button", "#ffd43b");
     } else if (mediaState.mode === "kid_cute") {
       drawHand(cx + gap + 48, cy + 82, t, "kid_cute", "#ffd43b");
-    } else if (["thinking", "stop_hand", "wave_hand", "goodbye_hand", "pointing"].includes(currentExpr)) {
+    } else if (["thinking", "storytelling", "stop_hand", "wave_hand", "goodbye_hand", "pointing", "whistle"].includes(currentExpr)) {
       drawHand(cx + gap + 48, cy + 82, t, currentExpr, color);
     }
 
     drawGoldSpinningDisc(W / 2 + 125, H / 2 + 88, mediaState.discPull, t);
+    drawPulseWave(t, color);
 
     ctx.restore();
     requestAnimationFrame(render);
   }
   requestAnimationFrame(render);
 
-  // ====== 6) DRAWER (YELLOW DOT) ======
+  // Canvas tap for Tic-Tac-Toe cell selection
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!ttt.active || ttt.closing || ttt.winner || ttt.turn !== "H") return;
+    const size = Math.min(W * 0.76, H * 0.46, 320);
+    const left = (W - size) / 2;
+    const top = (H - size) / 2 - 20;
+    const cell = size / 3;
+    const col = Math.floor((e.clientX - left) / cell);
+    const row = Math.floor((e.clientY - top) / cell);
+    if (col >= 0 && col < 3 && row >= 0 && row < 3) {
+      const idx = row * 3 + col;
+      if (!ttt.board[idx]) {
+        ttt.board[idx] = "H";
+        const res = checkWinner(ttt.board);
+        if (res === "H") {
+          ttt.winner = "H";
+          const line = "अरे वाह, तुम जीत गए! आज तुम्हारा दिन है।";
+          captionBar.textContent = line;
+          speakText(line);
+          return;
+        }
+        if (res === "DRAW") {
+          ttt.winner = "DRAW";
+          const line = "ड्रॉ हो गया! अच्छा मुकाबला था।";
+          captionBar.textContent = line;
+          speakText(line);
+          return;
+        }
+        ttt.turn = "R";
+        performRobotTurn();
+      }
+    }
+  });
+
+  // ====== 7) DRAWER (YELLOW DOT) ======
   const drawer = document.getElementById("drawer");
   const exprGrid = document.getElementById("exprGrid");
   const searchInput = document.getElementById("searchInput");
@@ -786,8 +1185,9 @@
   document.getElementById("closeDrawerBtn").onclick = () => drawer.classList.remove("open");
   searchInput.oninput = (e) => renderGrid(e.target.value);
 
-  // ====== 7) TTS (VOICE OUTPUT) ======
+  // ====== 8) ELEVENLABS + BROWSER TTS ======
   const synth = window.speechSynthesis;
+  const elevenAudio = document.getElementById("elevenAudio");
   let preferredVoice = null;
 
   function loadVoices() {
@@ -801,26 +1201,84 @@
   loadVoices();
   if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
 
-  function speakText(text, onDone) {
-    if (!text || !text.trim()) { if (onDone) onDone(); return; }
+  function stopAllSpeech() {
     synth.cancel();
+    try {
+      elevenAudio.pause();
+      elevenAudio.currentTime = 0;
+    } catch (_) {}
+    isSpeaking = false;
+    updateUI();
+  }
+
+  function speakBrowserFallback(text, onDone) {
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "hi-IN";
-    if (preferredVoice) utter.voice = preferredVoice;
+    const hasLatin = /[A-Za-z]/.test(text) && !/[\u0900-\u097F]/.test(text);
+    utter.lang = hasLatin ? "en-US" : "hi-IN";
+    if (!hasLatin && preferredVoice) utter.voice = preferredVoice;
     utter.rate = 1.05;
-    utter.pitch = 1.05;
-    let finished = false;
-    const doneOnce = () => {
-      if (finished) return;
-      finished = true;
+    utter.pitch = 1.12;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
       isSpeaking = false;
       updateUI();
       if (onDone) onDone();
     };
     utter.onstart = () => { isSpeaking = true; updateUI(); };
-    utter.onend = doneOnce;
-    utter.onerror = doneOnce;
+    utter.onend = finish;
+    utter.onerror = finish;
     synth.speak(utter);
+  }
+
+  async function speakText(text, onDone) {
+    const clean = (text || "").trim();
+    if (!clean) { if (onDone) onDone(); return; }
+
+    stopAllSpeech();
+    const eKey = getElevenKey();
+    const eVoice = getElevenVoice();
+
+    if (eKey && eVoice) {
+      try {
+        isSpeaking = true;
+        updateUI();
+        const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(eVoice)}`, {
+          method: "POST",
+          headers: {
+            "xi-api-key": eKey,
+            "Content-Type": "application/json",
+            "Accept": "audio/mpeg"
+          },
+          body: JSON.stringify({
+            text: clean,
+            model_id: "eleven_multilingual_v2"
+          })
+        });
+        if (!res.ok) throw new Error("ElevenLabs status " + res.status);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        elevenAudio.src = url;
+        elevenAudio.onended = () => {
+          URL.revokeObjectURL(url);
+          isSpeaking = false;
+          updateUI();
+          if (onDone) onDone();
+        };
+        elevenAudio.onerror = () => {
+          URL.revokeObjectURL(url);
+          speakBrowserFallback(clean, onDone);
+        };
+        await elevenAudio.play();
+        return;
+      } catch (_) {
+        speakBrowserFallback(clean, onDone);
+        return;
+      }
+    }
+
+    speakBrowserFallback(clean, onDone);
   }
 
   document.getElementById("unlockAudioBtn").onclick = () => {
@@ -829,104 +1287,62 @@
     speakText("नमस्ते! आवाज़ और एक्सप्रेशन तैयार हैं।");
   };
 
-  // ====== 8) MEDIA TRIGGERS & COMPLETION FLOW ======
+  // ====== 9) MEDIA TRIGGERS & COMPLETION FLOW ======
   function pickNextSongIndex(preferredLang = null, forceDifferent = false) {
     const list = TRACKS.songs;
     if (preferredLang === "English") {
       const engIdx = list.findIndex(s => s.lang === "English");
-      if (engIdx !== -1 && (engIdx !== mediaState.songIndex || !forceDifferent)) {
-        return engIdx;
-      }
+      if (engIdx !== -1 && (engIdx !== mediaState.songIndex || !forceDifferent)) return engIdx;
     }
     if (preferredLang === "Bhojpuri") {
-      const bhojpuriIndices = list
+      const bList = list
         .map((s, idx) => ({ s, idx }))
         .filter(item => item.s.lang === "Bhojpuri" && (!forceDifferent || item.idx !== mediaState.songIndex))
         .map(item => item.idx);
-      if (bhojpuriIndices.length > 0) {
-        return bhojpuriIndices[Math.floor(Math.random() * bhojpuriIndices.length)];
-      }
+      if (bList.length > 0) return bList[Math.floor(Math.random() * bList.length)];
     }
-
-    // First random song starts with Bhojpuri (index 0)
-    if (mediaState.songIndex === -1) {
-      return 0;
-    }
-
+    if (mediaState.songIndex === -1) return 0;
     const candidates = list.map((_, idx) => idx).filter(idx => idx !== mediaState.songIndex);
     if (candidates.length === 0) return 0;
     return candidates[Math.floor(Math.random() * candidates.length)];
   }
 
-  function startKidRandom() {
-    const token = bumpSession();
-    stopHiddenVideo(true);
-    mediaState.mode = "kid";
-    mediaState.currentTrack = TRACKS.kidRandom;
-    setExpression("mischievous");
-    const line = `ठीक है, मैं चला दे रहा हूँ ${TRACKS.kidRandom.title}`;
-    captionBar.textContent = line;
-    speakText(line, () => {
-      if (mediaState.sessionToken !== token || mediaState.mode !== "kid") return;
-      playHiddenVideo(TRACKS.kidRandom.id);
-    });
-  }
-
-  function startKidCute() {
-    const token = bumpSession();
-    stopHiddenVideo(true);
-    mediaState.mode = "kid_cute";
-    mediaState.currentTrack = TRACKS.kidCute;
-    setExpression("groovy");
-    const line = `ठीक है, मैं चला दे रहा हूँ ${TRACKS.kidCute.title}`;
-    captionBar.textContent = line;
-    speakText(line, () => {
-      if (mediaState.sessionToken !== token || mediaState.mode !== "kid_cute") return;
-      playHiddenVideo(TRACKS.kidCute.id);
-    });
-  }
-
-  function startSinging() {
-    const token = bumpSession();
-    stopHiddenVideo(true);
-    mediaState.mode = "sing";
-    mediaState.currentTrack = TRACKS.singMic;
-    mediaState.hasMic = true;
-    setExpression("groovy");
-    const line = `ठीक है, मैं एक गाना गाता हूँ एक अच्छी आवाज़ में: ${TRACKS.singMic.title}`;
-    captionBar.textContent = line;
-    speakText(line, () => {
-      if (mediaState.sessionToken !== token || mediaState.mode !== "sing") return;
-      playHiddenVideo(TRACKS.singMic.id);
-    });
-  }
-
-  function startSong({ forceNext = false, preferredLang = null } = {}) {
+  function playTrackWithAnnouncement(track, modeName, exprId, showDisc = false, extraPrefix = "") {
     const token = bumpSession();
     if (ytReady && ytPlayer && typeof ytPlayer.stopVideo === "function") {
       try { ytPlayer.stopVideo(); } catch (_) {}
     }
+    mediaState.mode = modeName;
+    mediaState.currentTrack = track;
+    mediaState.hasMic = modeName === "sing";
+    mediaState.discTarget = showDisc ? 1 : 0;
+    setExpression(exprId);
 
+    const line = extraPrefix
+      ? `${extraPrefix} ${track.title}`
+      : `ठीक है, मैं चला दे रहा हूँ ${track.title}`;
+    captionBar.textContent = line;
+
+    speakText(line, () => {
+      if (mediaState.sessionToken !== token || mediaState.mode !== modeName) return;
+      captionBar.textContent = `♪ ${track.title} (${track.lang})`;
+      if (track.id && !track.id.startsWith("RD-")) {
+        playHiddenVideo(track.id);
+      }
+    });
+  }
+
+  function startSong({ forceNext = false, preferredLang = null, specificTrack = null, showDisc = true } = {}) {
+    if (specificTrack) {
+      if (forceNext) mediaState.changeBtnPulse = 1;
+      playTrackWithAnnouncement(specificTrack, "song", "groovy", showDisc);
+      return;
+    }
     const nextIdx = pickNextSongIndex(preferredLang, forceNext || Boolean(preferredLang));
     const track = TRACKS.songs[nextIdx];
-
     mediaState.songIndex = nextIdx;
-    mediaState.lastSongId = track.id;
-    mediaState.mode = "song";
-    mediaState.currentTrack = track;
-    mediaState.hasMic = false;
-    mediaState.discTarget = 1;
     if (forceNext) mediaState.changeBtnPulse = 1;
-
-    setExpression("groovy");
-    const announce = `ठीक है, मैं चला दे रहा हूँ ${track.title}`;
-    captionBar.textContent = `♪ ${track.title} (${track.lang})`;
-
-    speakText(announce, () => {
-      if (mediaState.sessionToken !== token || mediaState.mode !== "song") return;
-      captionBar.textContent = `♪ ${track.title} (${track.lang})`;
-      playHiddenVideo(track.id);
-    });
+    playTrackWithAnnouncement(track, "song", "groovy", showDisc);
   }
 
   function handleMediaEnded() {
@@ -938,7 +1354,7 @@
       const q = "कैसा लगा मेरा गाना?";
       captionBar.textContent = q;
       if (mediaState.sessionToken === token) speakText(q);
-    } else if (finishedMode === "kid" || finishedMode === "kid_cute") {
+    } else if (["kid", "kid_cute"].includes(finishedMode)) {
       const q = "कैसा लगा?";
       captionBar.textContent = q;
       if (mediaState.sessionToken === token) speakText(q);
@@ -948,95 +1364,131 @@
     }
   }
 
-  function checkLocalCommand(rawText) {
-    const t = rawText.toLowerCase().trim();
-
-    const asksNextSong =
-      t.includes("दूसरा सॉन्ग") ||
-      t.includes("दूसरा गाना") ||
-      t.includes("अगला सॉन्ग") ||
-      t.includes("अगला गाना") ||
-      t.includes("गाना बदलो") ||
-      t.includes("सॉन्ग बदलो") ||
-      t.includes("next song") ||
-      t.includes("change song") ||
-      t.includes("another song");
-
-    const asksEnglish =
-      t.includes("इंग्लिश") ||
-      t.includes("अंग्रेजी") ||
-      t.includes("english");
-
-    const asksBhojpuri =
-      t.includes("भोजपुरी") ||
-      t.includes("bhojpuri");
-
-    const asksSing =
-      t.includes("गाना गा") ||
-      t.includes("सॉन्ग गा") ||
-      t.includes("गा कर सुना") ||
-      t.includes("गाना सुना");
-
-    const asksKid =
-      t.includes("बच्चे") ||
-      t.includes("बच्चों") ||
-      t.includes("नकल") ||
-      t.includes("हरकत") ||
-      t.includes("mimic");
-
-    if (asksSing) {
-      startSinging();
-      return true;
+  // ====== 10) COLOR, WINK, WHISTLE, TIC-TAC-TOE & GEMINI ROUTING ======
+  function parseColorFromText(text) {
+    const t = text.toLowerCase();
+    const map = [
+      { keys: ["white", "सफेद", "सफ़ेद"], hex: "#ffffff" },
+      { keys: ["black", "काला", "काली"], hex: "#000000" },
+      { keys: ["red", "लाल"], hex: "#ff3b30" },
+      { keys: ["blue", "नीला", "नीली"], hex: "#00a8ff" },
+      { keys: ["green", "हरा", "हरी"], hex: "#2ed573" },
+      { keys: ["yellow", "पीला", "पीली"], hex: "#ffd43b" },
+      { keys: ["pink", "गुलाबी"], hex: "#ff6b9d" },
+      { keys: ["purple", "बैंगनी"], hex: "#b388ff" },
+      { keys: ["cyan", "सियान", "आसमानी"], hex: "#00e5ff" },
+      { keys: ["orange", "नारंगी"], hex: "#ff9100" }
+    ];
+    for (const item of map) {
+      if (item.keys.some(k => t.includes(k))) return item.hex;
     }
-
-    if (asksKid) {
-      if (t.includes("क्यूट") || t.includes("डांस") || t.includes("cute") || t.includes("dance")) {
-        startKidCute();
-      } else {
-        startKidRandom();
-      }
-      return true;
-    }
-
-    if (asksEnglish) {
-      startSong({ forceNext: true, preferredLang: "English" });
-      return true;
-    }
-
-    if (asksBhojpuri) {
-      startSong({ forceNext: true, preferredLang: "Bhojpuri" });
-      return true;
-    }
-
-    if (asksNextSong) {
-      startSong({ forceNext: true });
-      return true;
-    }
-
-    if (t.includes("सॉन्ग") || t.includes("गाना") || t.includes("song") || t.includes("music")) {
-      startSong({ forceNext: mediaState.mode === "song" });
-      return true;
-    }
-
-    return false;
+    const hexMatch = t.match(/#[0-9a-f]{6}/i);
+    return hexMatch ? hexMatch[0] : null;
   }
 
-  // ====== 9) GEMINI CALL + MEMORY ======
+  function handleDirectModeOrAskGemini(userText) {
+    const t = userText.toLowerCase().trim();
+
+    // Tic-Tac-Toe controls
+    if (ttt.active && (t.includes("नहीं खेलेंगे") || t.includes("बंद करो") || t.includes("stop game") || t.includes("quit game"))) {
+      endTicTacToe();
+      return;
+    }
+    if (ttt.active && (t.includes("तुम जीत") || t.includes("मैं जीत") || t.includes("आसान") || t.includes("let me win"))) {
+      ttt.easyMode = true;
+      const line = "अच्छा ठीक है, अगली चाल में मैं थोड़ा ढीला खेलूँगा, अब तुम जीत जाना!";
+      captionBar.textContent = line;
+      speakText(line, () => {
+        if (ttt.active && ttt.turn === "R" && !ttt.winner) performRobotTurn();
+      });
+      return;
+    }
+    if (t.includes("tic-tac-toe") || t.includes("tic tac toe") || (t.includes("खेलते हैं") && t.includes("गेम"))) {
+      const userFirst = t.includes("मैं पहले") || t.includes("मेरी बारी");
+      startTicTacToe(!userFirst);
+      return;
+    }
+
+    // Explicit eye / background color commands
+    const detectedColor = parseColorFromText(t);
+    if (detectedColor && (t.includes("आँख") || t.includes("आंख") || t.includes("eyes") || t.includes("eye"))) {
+      uiTheme.eyeColorOverride = detectedColor;
+      const line = "ठीक है, मैंने अपनी आँखों का रंग बदल दिया है।";
+      captionBar.textContent = line;
+      speakText(line);
+      return;
+    }
+    if (detectedColor && (t.includes("बैकग्राउंड") || t.includes("background") || t.includes("स्क्रीन"))) {
+      applyBackground(detectedColor);
+      const line = "ठीक है, बैकग्राउंड का रंग बदल दिया है।";
+      captionBar.textContent = line;
+      speakText(line);
+      return;
+    }
+
+    // Explicit media requests
+    if (t.includes("बादशाह") || t.includes("badshah") || t.includes("कोकैना") || t.includes("kokaina")) {
+      startSong({ forceNext: true, specificTrack: TRACKS.badshah, showDisc: true });
+      return;
+    }
+    if (t.includes("फ़ोंक") || t.includes("phonk") || t.includes("ऑरा")) {
+      playTrackWithAnnouncement(TRACKS.phonk, "phonk", "groovy", true);
+      return;
+    }
+    if (t.includes("प्यारा सॉन्ग") || t.includes("प्यारा गाना") || t.includes("cute song")) {
+      startSong({ forceNext: true, specificTrack: TRACKS.cuteSong, showDisc: true });
+      return;
+    }
+    if (t.includes("दूसरा सॉन्ग") || t.includes("दूसरा गाना") || t.includes("अगला गाना") || t.includes("गाना बदलो") || t.includes("next song")) {
+      startSong({ forceNext: true });
+      return;
+    }
+    if (t.includes("इंग्लिश") || t.includes("अंग्रेजी") || t.includes("english")) {
+      startSong({ forceNext: true, preferredLang: "English", showDisc: true });
+      return;
+    }
+    if (t.includes("भोजपुरी") || t.includes("bhojpuri")) {
+      startSong({ forceNext: true, preferredLang: "Bhojpuri", showDisc: true });
+      return;
+    }
+    if (t.includes("गाना गा") || t.includes("सॉन्ग गा")) {
+      playTrackWithAnnouncement(TRACKS.singMic, "sing", "groovy", false, "ठीक है, मैं एक गाना गाता हूँ एक अच्छी आवाज़ में:");
+      return;
+    }
+    if (t.includes("बच्चे") || t.includes("बच्चों") || t.includes("नकल") || t.includes("हरकत")) {
+      if (t.includes("क्यूट") || t.includes("डांस") || t.includes("cute")) {
+        playTrackWithAnnouncement(TRACKS.kidCute, "kid_cute", "groovy", false);
+      } else {
+        playTrackWithAnnouncement(TRACKS.kidRandom, "kid", "mischievous", false);
+      }
+      return;
+    }
+    if (t.includes("सीटी") || t.includes("whistle")) {
+      setExpression("whistle");
+      mediaState.mode = "whistle";
+      const line = "[उत्साह से] फ़्यू-फ़्यू! लो, सीटी बजा दी!";
+      captionBar.textContent = line;
+      speakText("फ़्यू-फ़्यू! लो, सीटी बजा दी!");
+      return;
+    }
+
+    // Any other phrase (including feedback like "तुम्हारा गाना बहुत बकवास था", flirting, winking, storytelling) goes to Gemini
+    askGemini(userText);
+  }
+
   const chatHistory = [];
   const EXPR_IDS = EXPRESSIONS.map(e => e.id).join(", ");
-  const SYSTEM_PROMPT = `तुम एक दोस्ताना, स्मार्ट रोबोट हो। बहुत छोटे, सीधा और प्राकृतिक हिंदी (या Hinglish) में जवाब दो (1 से 2 छोटे वाक्य)।
-हर जवाब की शुरुआत में सही एक्सप्रेशन कोड [EXPR:id] जरूर लगाओ।
-उपलब्ध एक्सप्रेशन IDs: ${EXPR_IDS}
-अगर यूज़र पूछे कि कौन-कौन से एक्सप्रेशन कर सकते हो, तो कुछ मुख्य नाम बताओ। अगर यूज़र कोई एक्सप्रेशन दिखाने को कहे, तो उस [EXPR:id] को भेजकर पूछो कि ये ठीक है कि नहीं।
-याद रखो: तुम्हारे पास 2 भोजपुरी गाने (Lehnga Utha Deb Remote Se, Tut Jai Palang Raja Ji) और 1 इंग्लिश गाना (Ransom) हैं।`;
+  const SYSTEM_PROMPT = `तुम एक क्यूट, मज़ाकिया और समझदार रोबोट हो। यूज़र की बात का असली इरादा (intent) समझकर जवाब दो—अगर यूज़र गाने की आलोचना करे (जैसे "गाना बकवास था"), तो नया गाना मत चलाओ, बल्कि उसी भाव से जवाब दो।
+जब यूज़र इंग्लिश में बात करे तो इंग्लिश में जवाब दो; बाकी सभी मामलों में शुद्ध और प्राकृतिक देवनागरी हिंदी में जवाब दो।
+जवाब की शुरुआत में [EXPR:id] लगाओ और ज़रूरत पड़ने पर [उत्साह से], [शरारत भरे अंदाज़ में], [धीमे से हँसते हुए], [नरमी से], [कहानी सुनाना] जैसे टैग्स का इस्तेमाल करो।
+उपलब्ध EXPR IDs: ${EXPR_IDS}
+अगर यूज़र फ़्लर्ट करने या आँख मारने को कहे तो [EXPR:wink] इस्तेमाल करो। अगर कहानी सुनाने जैसी बात हो तो [EXPR:storytelling] इस्तेमाल करो।`;
 
   async function askGemini(userText) {
-    if (checkLocalCommand(userText)) return;
-
-    const apiKey = getApiKey();
+    const apiKey = getGeminiKey();
     if (!apiKey) {
       setExpression("confused");
-      const msg = "कृपया पहले 🔑 Key बटन से अपनी API Key डालें।";
+      const msg = "कृपया पहले 🔑 Key बटन से अपनी Gemini API Key डालें।";
       captionBar.textContent = msg;
       speakText(msg);
       return;
@@ -1080,7 +1532,7 @@
     }
   }
 
-  // ====== 10) HOLD-TO-TALK SPEECH RECOGNITION ======
+  // ====== 11) HOLD-TO-TALK SPEECH RECOGNITION ======
   const micBtn = document.getElementById("micBtn");
   const micDot = document.getElementById("micDot");
   const micLabel = document.getElementById("micLabel");
@@ -1117,7 +1569,7 @@
       const spoken = finalTranscript.trim();
       finalTranscript = "";
       if (spoken) {
-        askGemini(spoken);
+        handleDirectModeOrAskGemini(spoken);
       } else if (!isHolding) {
         setExpression("neutral");
         captionBar.textContent = "कुछ सुनाई नहीं दिया, फिर से बोलें।";
@@ -1137,8 +1589,7 @@
     e.preventDefault();
     isHolding = true;
     bumpSession();
-    synth.cancel();
-    isSpeaking = false;
+    stopAllSpeech();
     stopHiddenVideo(true);
     finalTranscript = "";
     setExpression("listening");
