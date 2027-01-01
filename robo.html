@@ -48,7 +48,7 @@
       left: 50%;
       top: calc(10px + env(safe-area-inset-top));
       transform: translateX(-50%);
-      max-width: 88vw;
+      max-width: 90vw;
       background: var(--p);
       color: var(--i);
       padding: 7px 14px;
@@ -283,42 +283,56 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     // =========================================================================
-    // 1) MEDIA & LINK CONFIG (6 SINGING LINKS + RADIO LINKS + CLOUDINARY TV + ANTIVIRUS)
+    // 1) MEDIA & LINK CATALOG (RADIO PLAYBACK + SINGING + BACHKANA + POEM + PAPA)
     // =========================================================================
     const GEMINI_MODEL = "gemini-3.5-flash-lite";
     const CLOUDINARY_TV_URL = "https://res.cloudinary.com/vijvpsmy/video/upload/v1797093388/vawzqj2vjp6o5ytsd0qs.mp4";
-
-    // यहाँ अपना एंटीवायरस लिंक डालें (उदाहरण के लिए खाली/प्लेसहोल्डर रखा गया है)
     const ANTIVIRUS_LINK = "";
 
-    // 6 गाने वाले लिंक्स (बच्चे जैसी आवाज़ में गाने के लिए — बैठकर गिटार लेने के बाद चलेंगे)
-    const SINGING_LINKS = [
-      { title: "बाल गीत 1 — नन्ही चिड़िया", urlOrId: "PPKoHYf3D-k" },
-      { title: "बाल गीत 2 — चंदा मामा", urlOrId: "2Vv-BfVoq4g" },
-      { title: "बाल गीत 3 — तितली रानी", urlOrId: "3Cp2QTBZAFQ" },
-      { title: "बाल गीत 4 — बारिश आई", urlOrId: "230Z9WC-7nk" },
-      { title: "बाल गीत 5 — गुड़िया की शादी", urlOrId: "IpFX2vq8HKw" },
-      { title: "बाल गीत 6 — गोलू का गाना", urlOrId: "JGwWNGJdvx8" }
+    // रेडियो से बजाने वाले रिकॉर्डेड गाने (बिना गिटार — रेडियो के पास जाकर बजेगा और गाना खत्म होने तक डांस लूप चलेगा)
+    const RADIO_SONGS = [
+      { id: "2Vv-BfVoq4g", title: "Perfect — Ed Sheeran", aliases: ["perfect", "ed sheeran", "परफेक्ट"] },
+      { id: "IpFX2vq8HKw", title: "blue — yung kai", aliases: ["blue", "yung kai", "ब्लू"] },
+      { id: "3Cp2QTBZAFQ", title: "Finding Her — Kushagra", aliases: ["finding her", "kushagra", "फाइंडिंग हर"] },
+      { id: "-Y4TYhbP2zc", title: "Aaj Dil Shaayraana — Arijit Singh", aliases: ["aaj dil shaayraana", "arijit singh", "आज दिल शायराना"] },
+      { id: "udgrClXV26Y", title: "Dil Ka Jo Haal Hai — Besharam", aliases: ["dil ka jo haal hai", "besharam", "दिल का जो हाल है"] },
+      { id: "5gwy0gcjIkI", title: "Tere Sang Yaara — Rustom", aliases: ["tere sang yaara", "rustom", "तेरे संग यारा"] },
+      { id: "b4b1cMVZOUU", title: "रेडियो गाना 7", aliases: ["गाना 7", "track 7"] },
+      { id: "230Z9WC-7nk", title: "Bumble Bee — Bambee", aliases: ["bumble bee", "bambee", "बम्बल बी"] },
+      { id: "GvXDq-P1NB8", title: "Akhiyaan Gulaab — Mitraz", aliases: ["akhiyaan gulaab", "mitraz", "अखियाँ गुलाब"] },
+      { id: "Y9ozt29tzgs", title: "Naino Ne Baandhi — Gold", aliases: ["naino ne baandhi", "gold", "नैनो ने बाँधी"] },
+      { id: "oafxkMv4xnc", title: "Bairan — Banjaare", aliases: ["bairan", "banjaare", "बैरन"] },
+      { id: "AX6OrbgS8lI", title: "Tu Hai Kahan — AUR", aliases: ["tu hai kahan", "aur", "तू है कहाँ"] },
+      { id: "_4Ft9UIKzwk", title: "Yeh Dil Deewana — Pardes", aliases: ["yeh dil deewana", "pardes", "ये दिल दीवाना"] },
+      { id: "JGwWNGJdvx8", title: "Shape of You — Ed Sheeran", aliases: ["shape of you", "शेप ऑफ यू"] }
     ];
 
-    // रेडियो से बजाने वाले लिंक्स (पहले रेडियो के पास जाकर ऑन होगा, फिर ये चलेंगे)
-    const RADIO_LINKS = [
-      { title: "रेडियो ट्रैक 1 — Aaj Dil Shaayraana", urlOrId: "-Y4TYhbP2zc" },
-      { title: "रेडियो ट्रैक 2 — Dil Ka Jo Haal Hai", urlOrId: "udgrClXV26Y" },
-      { title: "रेडियो ट्रैक 3 — Tere Sang Yaara", urlOrId: "5gwy0gcjIkI" },
-      { title: "रेडियो ट्रैक 4 — Akhiyaan Gulaab", urlOrId: "GvXDq-P1NB8" },
-      { title: "रेडियो ट्रैक 5 — Naino Ne Baandhi", urlOrId: "Y9ozt29tzgs" },
-      { title: "रेडियो ट्रैक 6 — Tu Hai Kahan", urlOrId: "AX6OrbgS8lI" },
-      { title: "रेडियो ट्रैक 7 — Yeh Dil Deewana", urlOrId: "_4Ft9UIKzwk" },
-      { title: "रेडियो ट्रैक 8 — Bairan", urlOrId: "oafxkMv4xnc" }
+    // गाने वाले लिंक्स (सोफ़े पर बैठकर गिटार लेकर गाएगा — हिंदी/इंग्लिश मिक्स, भोजपुरी, बेबी, बचकाना, पोएम, पापा)
+    const SINGING_SONGS = [
+      { id: "-B-Hlk6za2M", title: "हिंदी-इंग्लिश मिक्स गाना 1", tag: "mix" },
+      { id: "Jx84t12b49g", title: "हिंदी-इंग्लिश मिक्स गाना 2", tag: "mix" },
+      { id: "IVbM30s3P68", title: "हिंदी-इंग्लिश मिक्स गाना 3", tag: "mix" },
+      { id: "65_Kfr8SQ9I", title: "हिंदी-इंग्लिश मिक्स गाना 4", tag: "mix" },
+      { id: "tmOgghBdocA", title: "हिंदी-इंग्लिश मिक्स गाना 5", tag: "mix" },
+      { id: "7-sRKjxGW8Y", title: "भोजपुरी गाना", tag: "bhojpuri" },
+      { id: "f0JZ6wmzBi4", title: "बेबी के लिए गाना", tag: "baby" }
     ];
+
+    const SPECIAL_CLIPS = {
+      bachkanaClip: { id: "PPKoHYf3D-k", title: "बचकाना हरकत क्लिप" },
+      poems: [
+        { id: "_0puMlcd-I4", title: "बेबी कविता 1" },
+        { id: "Fjx-pc0IZig", title: "कविता 2" }
+      ],
+      papaClip: { id: "pQTBFiO7HbA", title: "पापा बोलना / सिखाना" }
+    };
 
     const STORAGE = {
-      gemKey: "golu_3d_gemini_key_v1",
-      elKey: "golu_3d_eleven_key_v1",
-      elVoice: "golu_3d_eleven_voice_v1",
-      ttsEngine: "golu_3d_tts_engine_v1",
-      tone: "golu_3d_voice_tone_v1"
+      gemKey: "golu_3d_gemini_key_v2",
+      elKey: "golu_3d_eleven_key_v2",
+      elVoice: "golu_3d_eleven_voice_v2",
+      ttsEngine: "golu_3d_tts_engine_v2",
+      tone: "golu_3d_voice_tone_v2"
     };
 
     const getGemKey = () => (localStorage.getItem(STORAGE.gemKey) || "").trim();
@@ -386,7 +400,7 @@
       return g;
     };
 
-    // घर और फर्नीचर[span_1](start_span)[span_1](end_span)
+    // घर और फर्नीचर
     for (let i = 0; i < 12; i++) box(1, 0.1, 9, i % 2 ? "#b9804f" : "#c78f5c", sc, i - 5.5, -0.05, 0);
     box(12, 6, 0.2, "#f1d9b5", sc, 0, 3, -4.4);
     box(0.2, 6, 9, "#e8c9a0", sc, -6.1, 3, 0);
@@ -460,7 +474,7 @@
     const fish = [0, 1, 2].map((i) => ball(0.08, ["#ff8a1f", "#ffd23c", "#ff4f6d"][i], sc, -1.9, 0.95 + i * 0.17, -3.75));
     fish.forEach((f) => f.scale.set(1.5, 0.9, 0.6));
 
-    // कैरेक्टर गोलू[span_2](start_span)[span_2](end_span)
+    // कैरेक्टर गोलू
     const skin = M("#f2ab7c", 0.55), shirt = M("#ffb820"), pant = M("#2d5fa8"), dark = M("#2a1a14", 0.35), shoe = M("#d9443b", 0.4);
     const hero = grp(), body = grp(hero), hips = grp(body, 0, 1, 0), torso = grp(hips);
     ball(0.3, pant, hips, 0, 0.05, 0).scale.set(1.15, 0.8, 0.9);
@@ -507,7 +521,7 @@
     [aL, aR].forEach((a) => ball(0.12, skin, a[2], 0, 0, 0));
     [lL, lR].forEach((l) => ball(0.15, shoe, l[2], 0, 0, 0.08).scale.set(1, 0.65, 1.6));
 
-    // प्रॉप्स[span_3](start_span)[span_3](end_span)
+    // प्रॉप्स (गिटार, कागज़/पर्ची, पोएम माइक, गुलाब, आदि)
     const prop = {};
     const P = (n, p, x, y, z) => {
       const g = grp(p, x, y, z);
@@ -525,8 +539,14 @@
     const rp = grp(g);
     tor(1.35, 0.025, "#e33", rp, 0, 0, 0, PI).rotation.z = PI;
 
+    // हाथ में पकड़ने वाला कागज़/पर्ची (सूची देखते हुए बताने के लिए)
     g = P("paper", aR[2], 0, -0.1, 0.15);
-    box(0.4, 0.5, 0.02, "#fffdf0", g, 0, 0, 0);
+    box(0.42, 0.52, 0.02, "#fffdf0", g, 0, 0, 0);
+
+    // कविता सुनाते समय हाथ में आने वाला माइक
+    g = P("poemMic", aR[2], 0, -0.1, 0.08);
+    cyl(0.03, 0.025, 0.22, "#222", g, 0, -0.08, 0);
+    ball(0.06, "#555", g, 0, 0.05, 0);
 
     g = P("cup", aR[2], 0, -0.12, 0.05);
     cyl(0.09, 0.07, 0.18, "#fff", g, 0, 0, 0);
@@ -549,9 +569,14 @@
     const notes = [0, 1, 2].map(() => ball(0.07, "#7b3fe4", sc, -4.4, 1.4, 0.4));
 
     // =========================================================================
-    // 3) AUDIO, YOUTUBE BACKGROUND & TV PLAYBACK
+    // 3) AUDIO, YOUTUBE BACKGROUND & TRACK END LOOP
     // =========================================================================
     let ac = null, radioOn = false, tvOn = false, broken = false, note = 0;
+    let staySeatedPose = false, staySleepingPose = false;
+    let activeTrackMode = "none"; // "none" | "radio" | "singing" | "poem" | "bachkana" | "papa"
+    let currentSingIndex = 0, currentRadioIndex = 0, currentPoemIndex = 0;
+    let interruptedByMic = false;
+
     function ensureAudioCtx() {
       if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
     }
@@ -582,27 +607,21 @@
           onReady: () => {
             ytReady = true;
             if (pendingYtId) {
-              playMediaId(pendingYtId);
+              playYouTubeId(pendingYtId);
               pendingYtId = null;
+            }
+          },
+          onStateChange: (ev) => {
+            if (ev.data === YT.PlayerState.ENDED) {
+              onTrackFinished();
             }
           }
         }
       });
     };
 
-    function extractYtId(val) {
-      if (!val) return "";
-      const m = val.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-      return m ? m[1] : val.trim();
-    }
-
-    function playMediaId(idOrUrl) {
-      if (!idOrUrl) return;
-      if (/^https?:\/\//i.test(idOrUrl) && !idOrUrl.includes("youtu")) {
-        window.open(idOrUrl, "_blank", "noopener,noreferrer");
-        return;
-      }
-      const id = extractYtId(idOrUrl);
+    function playYouTubeId(id) {
+      if (!id) return;
       if (!ytReady || !ytPlayer || typeof ytPlayer.loadVideoById !== "function") {
         pendingYtId = id;
         return;
@@ -619,6 +638,7 @@
 
     function stopMediaPlayback() {
       pendingYtId = null;
+      activeTrackMode = "none";
       if (ytReady && ytPlayer && typeof ytPlayer.stopVideo === "function") {
         try { ytPlayer.stopVideo(); } catch (_) {}
       }
@@ -628,8 +648,24 @@
         tvVideo.load();
       } catch (_) {}
       tvOn = false;
+      radioOn = false;
       tvScreenMat.map = canvasTex;
       tvScreenMat.needsUpdate = true;
+    }
+
+    function onTrackFinished() {
+      const mode = activeTrackMode;
+      activeTrackMode = "none";
+      if (mode === "radio") {
+        radioOn = false;
+        cur = null;
+        Object.values(prop).forEach((x) => (x.visible = false));
+        $("say").textContent = "गाना खत्म हो गया, रेडियो बंद।";
+      } else if (mode === "singing" || mode === "poem" || mode === "bachkana" || mode === "papa") {
+        prop.guitar.visible = false;
+        prop.poemMic.visible = false;
+        $("say").textContent = "पूरा हो गया!";
+      }
     }
 
     function playCloudinaryOnTv(onFinishedCallback) {
@@ -658,7 +694,7 @@
     }
 
     // =========================================================================
-    // 4) TTS (GOOGLE & ELEVENLABS) + SPEAKING ANIMATION STATE
+    // 4) TTS (GOOGLE & ELEVENLABS) + SPEAKING STATE
     // =========================================================================
     const synth = window.speechSynthesis;
     const elAudio = $("elAudio");
@@ -745,7 +781,7 @@
     }
 
     // =========================================================================
-    // 5) POSES, EXPRESSIONS, ACTIONS & MULTI-STEP TASK QUEUE
+    // 5) POSES, CONTINUOUS DANCE LOOP, GUITAR, POEM MIC & TASK QUEUE
     // =========================================================================
     const base = () => ({
       aL: [0, 0.12, -0.15], aR: [0, 0.12, -0.15],
@@ -769,17 +805,48 @@
       p.lR = [-1.55, 0.05, 1.55];
       both(p, -0.5, 0.15, -0.6);
     };
-    const guitarStrum = (p, t) => {
+
+    // अलग-अलग डांस स्टाइल्स जो गाना खत्म होने तक लूप में चलते रहते हैं
+    const multiDanceLoop = (p, t) => {
+      const cycle = Math.floor(t / 2.2) % 3;
+      p.sm = 1;
+      if (cycle === 0) {
+        p.ry = S(t * 2.5) * 0.85;
+        p.tz = S(t * 6) * 0.18;
+        p.aL = [0, 1.5 + S(t * 6), -1];
+        p.aR = [0, 1.5 - S(t * 6), -1];
+        p.lL = [0, 0, Math.max(0, S(t * 6))];
+        p.lR = [0, 0, Math.max(0, -S(t * 6))];
+      } else if (cycle === 1) {
+        both(p, 0, 2.5 + S(t * 10) * 0.25, -0.5);
+        p.y = Math.abs(S(t * 5)) * 0.15;
+        const s = S(t * 5) > 0;
+        p[s ? "lL" : "lR"] = [-1, 0, 1.4];
+      } else {
+        p.y = Math.abs(S(t * 6)) * 0.35;
+        p.ry = t * 4;
+        both(p, 0, 1.8 + S(t * 8) * 0.4, -0.4);
+      }
+    };
+
+    // गिटार बजाते हुए सुर में खोया हुआ भाव
+    const guitarSingingPose = (p, t) => {
+      sit(p, 0.7);
       p.aR = [-0.5, 0.15, -1.5 + S(t * 11) * 0.25];
       p.aL = [-0.9, 0.35, -1.2];
-      p.hz = S(t * 3) * 0.15;
-      if (t * 4 > note) { note = Math.ceil(t * 4); beep(N[note % 8] / 2, 0.35, 0.1); }
+      p.hz = S(t * 2.2) * 0.18;
+      p.hx = -0.12 + S(t * 1.6) * 0.08;
+      p.ey = 0.22;
+      p.op = 0.4 + Math.abs(S(t * 7)) * 0.5;
+      p.sm = 0.85;
+      if (t * 4 > note) { note = Math.ceil(t * 4); beep(N[note % 8] / 2, 0.35, 0.08); }
     };
-    const singPose = (p, t) => {
-      p.op = 0.45 + Math.abs(S(t * 7)) * 0.55;
-      p.hz = S(t * 2.5) * 0.2;
-      p.ey = 0.3;
-      if (t * 3 > note) { note = Math.ceil(t * 3); beep(N[note % 8], 0.28); }
+
+    const poemWithMicPose = (p, t) => {
+      p.aR = [-0.85, -0.1, -1.9];
+      p.hz = S(t * 2.5) * 0.12;
+      p.op = 0.35 + Math.abs(S(t * 8)) * 0.55;
+      p.sm = 0.8;
     };
 
     const spots = {
@@ -834,29 +901,31 @@
       p.lL = [-1 + S(t * 11), 0, 1];
       p.lR = [-1 - S(t * 11), 0, 1];
     }, { d: 5 });
-    add("गाना गाना", singPose, { d: 6 });
-    add("गिटार बजाना", guitarStrum, { on: show("guitar"), off: hide("guitar"), d: 6 });
-    add("बैठकर गिटार और गाना", (p, t) => {
-      sit(p, 0.7);
-      guitarStrum(p, t);
-      p.op = 0.45 + Math.abs(S(t * 7)) * 0.5;
-    }, { at: "sofa", on: show("guitar"), off: hide("guitar"), d: 8 });
-    add("नाचना", (p, t) => {
-      p.ry = S(t * 2) * 0.8;
-      p.tz = S(t * 6) * 0.18;
-      p.aL = [0, 1.5 + S(t * 6), -1];
-      p.aR = [0, 1.5 - S(t * 6), -1];
-      p.lL = [0, 0, Math.max(0, S(t * 6))];
-      p.lR = [0, 0, Math.max(0, -S(t * 6))];
+    add("कागज़ देखकर बताना", (p, t) => {
+      p.aR = [-0.75, -0.1, -1.7];
+      p.hx = 0.28 + S(t * 2) * 0.08;
+      p.hy = S(t * 1.4) * 0.25;
+      p.op = 0.3 + Math.abs(S(t * 8)) * 0.45;
+    }, { on: show("paper"), off: hide("paper"), d: 8 });
+    add("गाना गाना", (p, t) => { guitarSingingPose(p, t); }, { at: "sofa", on: show("guitar"), off: hide("guitar"), d: 1e9, loopWhileTrack: true });
+    add("गिटार बजाना", (p, t) => { guitarSingingPose(p, t); }, { at: "sofa", on: show("guitar"), off: hide("guitar"), d: 1e9, loopWhileTrack: true });
+    add("कविता सुनाना", poemWithMicPose, { on: show("poemMic"), off: hide("poemMic"), d: 1e9, loopWhileTrack: true });
+    add("बचकाना हरकत", (p, t) => {
+      p.y = Math.abs(S(t * 7)) * 0.45;
+      p.ry = S(t * 5) * 0.9;
+      both(p, -0.3, 2.1 + S(t * 9) * 0.4, -0.5);
       p.sm = 1;
-    }, { d: 6 });
-    add("भांगड़ा", (p, t) => {
-      both(p, 0, 2.5 + S(t * 10) * 0.25, -0.5);
-      p.y = Math.abs(S(t * 5)) * 0.15;
-      const s = S(t * 5) > 0;
-      p[s ? "lL" : "lR"] = [-1, 0, 1.4];
+      p.op = 0.6;
+    }, { d: 1e9, loopWhileTrack: true });
+    add("पापा बोलना", (p, t) => {
+      p.aR = [-0.8, 0.2, -1.6];
+      p.hx = -0.15 + S(t * 4) * 0.1;
       p.sm = 1;
-    }, { d: 6 });
+      p.op = 0.4 + Math.abs(S(t * 9)) * 0.5;
+    }, { d: 1e9, loopWhileTrack: true });
+    add("रेडियो पर डांस", multiDanceLoop, { at: "radio", d: 1e9, loopWhileTrack: true });
+    add("नाचना", multiDanceLoop, { d: 6 });
+    add("भांगड़ा", multiDanceLoop, { d: 6 });
     add("घूमना", (p, t) => { p.ry = t * 5; both(p, 0, 1.5, 0); }, { d: 4 });
     add("दौड़ना", (p, t) => walk(p, t, 13), { run: 1, d: 6 });
     add("टहलना", (p, t) => walk(p, t, 7), { run: 0.45, d: 6 });
@@ -871,52 +940,13 @@
       p.y = Math.max(0, -Math.cos(t * 8)) * 0.35;
       both(p, -0.2, 0.8, -0.6);
     }, { on: show("rope"), off: hide("rope"), d: 6 });
-    add("जंपिंग जैक", (p, t) => {
-      const j = (S(t * 7) + 1) / 2;
-      both(p, 0, 0.2 + j * 2.6, 0);
-      p.lL = [0, -j * 0.5, 0];
-      p.lR = [0, j * 0.5, 0];
-      p.y = Math.abs(S(t * 7)) * 0.15;
-    }, { d: 5 });
-    add("उठक-बैठक", (p, t) => {
-      const j = (1 - Math.cos(t * 4)) / 2;
-      p.y = -j * 0.4;
-      p.lL = p.lR = [-j * 1.2, 0, j * 2];
-      both(p, -1.5, 0.1, 0);
-    }, { d: 5 });
-    add("बॉक्सिंग", (p, t) => {
-      const s = S(t * 10);
-      p.aL = [s > 0 ? -1.5 : -0.5, 0.2, s > 0 ? 0 : -2];
-      p.aR = [s < 0 ? -1.5 : -0.5, 0.2, s < 0 ? 0 : -2];
-      p.ba = 0.4;
-    }, { d: 4 });
-    add("किक मारना", (p, t) => {
-      const k = Math.max(0, S(t * 5));
-      p.lR = [-k * 1.6, 0, 0];
-      p.tx = -k * 0.2;
-      both(p, 0, 0.9, -0.5);
-    }, { d: 4 });
     add("हाथ हिलाना", (p, t) => { p.aR = [0, 2.5 + S(t * 10) * 0.35, -0.3]; p.sm = 1; }, { d: 3.5 });
     add("ताली बजाना", (p, t) => {
       both(p, -1.1, -0.25 + Math.abs(S(t * 10)) * 0.4, -0.8);
       if (t * 3 > note) { note = Math.ceil(t * 3); beep(900, 0.05, 0.1); }
     }, { d: 3.5 });
     add("नमस्ते", (p) => { both(p, -0.6, -0.35, -1.8); p.hx = 0.25; p.tx = 0.15; }, { d: 3 });
-    add("सलाम", (p) => { p.aR = [-0.4, 1.5, -2.2]; p.sm = 0.4; }, { d: 3 });
-    add("झुककर प्रणाम", (p) => { p.tx = 1.1; both(p, -1, 0, 0); p.ey = 0.2; }, { d: 3 });
-    add("आँखें बंद करना", (p) => { p.ey = 0.05; }, { d: 4 });
     add("आँख मारना", (p) => { p.wink = 1; p.sm = 1; p.hz = 0.2; }, { d: 3 });
-    add("घूरना", (p) => { p.ba = 0.25; p.ey = 1.35; p.sm = 0; p.hx = 0.15; p.tx = 0.15; }, { d: 4 });
-    add("तैरना", (p, t) => {
-      p.tx = 1.2;
-      p.aL = [-(t * 5 % 6.28), 0.2, 0];
-      p.aR = [-((t * 5 + PI) % 6.28), 0.2, 0];
-      p.lL = [S(t * 9) * 0.4, 0, 0];
-      p.lR = [-S(t * 9) * 0.4, 0, 0];
-      p.hx = -1;
-    }, { d: 5 });
-    add("उड़ना", (p, t) => { p.y = 1.2 + S(t * 3) * 0.2; both(p, 0, 1.6 + S(t * 9) * 0.6, 0); p.sm = 1; }, { d: 5 });
-    add("योग", (p) => { both(p, 0, 2.9, -0.3); p.lR = [-0.4, 0.7, 2.3]; p.ey = 0.05; }, { d: 5 });
     add("खाना खाना", (p, t) => { p.aR = [-0.8, 0.1, -1.5 - (S(t * 5) + 1) * 0.4]; p.op = S(t * 10) > 0 ? 0.4 : 0.05; }, { on: show("cup"), off: hide("cup"), d: 4.5 });
     add("पानी पीना", (p, t) => {
       p.aR = t % 3 < 2 ? [-1.3, -0.15, -1.7] : [-0.8, 0.1, -1.3];
@@ -924,12 +954,16 @@
       p.ey = 0.4;
       wat.scale.y = Math.max(0.05, 1 - t / 6);
     }, { on: show("glass"), off: hide("glass"), d: 4.5 });
-    add("फ़ोन पर बात", (p, t) => { p.aR = [-0.3, 0.7, -2.5]; p.op = Math.abs(S(t * 8)) * 0.5; p.hz = -0.15; }, { on: show("phone"), off: hide("phone"), d: 4.5 });
     add("किताब पढ़ना", (p, t) => { sit(p, 0.6); both(p, -0.7, -0.1, -1.3); p.hx = 0.3; p.hy = S(t * 1.5) * 0.15; }, { at: "chair", on: show("book"), off: hide("book"), d: 6 });
-    add("कुर्सी पर बैठना", (p) => sit(p, 0.6), { at: "chair", d: 5 });
-    add("सोफ़े पर बैठना", (p) => sit(p, 0.7), { at: "sofa", d: 5 });
 
-    // उठाने-रखने वाले एक्शन[span_4](start_span)[span_4](end_span)
+    // बैठे रहने या सोए रहने पर उठने न वाला व्यवहार
+    add("सोफ़े पर बैठना", (p) => sit(p, 0.7), { at: "sofa", d: 1e9, holdSeated: true });
+    add("कुर्सी पर बैठना", (p) => sit(p, 0.6), { at: "chair", d: 1e9, holdSeated: true });
+    add("बेड पर सोना", (p, t) => { p.rx = -PI / 2; p.y = 0.98; p.ey = 0.05; p.op = 0.15 + S(t * 2) * 0.12; p.sm = 0.2; }, { at: "bed", d: 1e9, holdSleeping: true });
+    add("बेड के नीचे छुपना", (p) => { p.rx = -PI / 2; p.y = 0.2; p.ey = 1.3; p.sm = 0; }, { at: "under", small: true, d: 6 });
+    add("डरकर छुपना", (p, t) => { p.rx = -PI / 2; p.y = 0.2; p.ey = 1.4; p.hz = S(t * 14) * 0.12; p.sm = -0.6; }, { at: "under", small: true, d: 6 });
+
+    // उठाने-रखने व टीवी/रेडियो एक्शन
     add("सोफ़ा उठाना", (p) => { both(p, 0, 2.9, -0.2); p.ba = 0.4; p.sm = -0.5; }, {
       at: "sofa",
       liftSofa: true,
@@ -942,30 +976,36 @@
       off: () => tv.position.set(0, 0.6, -3.8),
       d: 4.5
     });
-
-    // सोने और छुपने वाले एक्शन[span_5](start_span)[span_5](end_span)
-    add("बेड पर सोना", (p, t) => { p.rx = -PI / 2; p.y = 0.98; p.ey = 0.05; p.op = 0.15 + S(t * 2) * 0.12; p.sm = 0.2; }, { at: "bed", d: 6 });
-    add("बेड के नीचे छुपना", (p) => { p.rx = -PI / 2; p.y = 0.2; p.ey = 1.3; p.sm = 0; }, { at: "under", small: true, d: 5.5 });
-    add("डरकर छुपना", (p, t) => { p.rx = -PI / 2; p.y = 0.2; p.ey = 1.4; p.hz = S(t * 14) * 0.12; p.sm = -0.6; }, { at: "under", small: true, d: 5.5 });
-
-    // टीवी व रेडियो एक्शन[span_6](start_span)[span_6](end_span)
     add("टीवी चालू करना", (p) => { p.aR = [-1.5, 0.1, 0]; }, {
       at: "tv",
-      d: 2,
+      d: 1.8,
       off: () => {
         if (!broken) playCloudinaryOnTv(() => {
-          enqueueStep({ action: "टीवी उठाना", sayText: "वीडियो खत्म हो गया, लो टीवी उठा देता हूँ!" });
+          enqueueSteps([{ action: "टीवी उठाना", sayText: "वीडियो खत्म हो गया, टीवी उठा देता हूँ!" }]);
         });
       }
     });
-    add("टीवी बंद करना", (p) => { p.aR = [-1.5, 0.1, 0]; }, { at: "tv", d: 1.8, off: () => stopMediaPlayback() });
-    add("रेडियो बजाना", (p) => { p.aR = [-1.2, 0.1, -0.3]; }, { at: "radio", d: 2, off: () => { radioOn = true; } });
-    add("रेडियो बंद करना", (p) => { p.aR = [-1.2, 0.1, -0.3]; }, { at: "radio", d: 1.8, off: () => { radioOn = false; stopMediaPlayback(); } });
+    add("रेडियो चालू करना", (p) => { p.aR = [-1.2, 0.1, -0.3]; }, {
+      at: "radio",
+      d: 1.5,
+      off: () => { radioOn = true; }
+    });
+    add("रेडियो बंद करना", (p) => { p.aR = [-1.2, 0.1, -0.3]; }, {
+      at: "radio",
+      d: 1.5,
+      off: () => { radioOn = false; stopMediaPlayback(); }
+    });
     add("खुशी से उछलना", (p, t) => { p.y = Math.abs(S(t * 6)) * 0.5; both(p, 0, 2.6, -0.2); p.sm = 1; p.op = 0.7; }, { d: 4 });
-    add("शरमा जाना", (p, t) => { p.blush = 1; both(p, -0.75, -0.25, -2.2); p.hx = 0.35; p.hy = S(t * 3) * 0.3; p.ey = 0.3; p.tz = S(t * 3) * 0.1; p.sm = 0.8; }, { d: 4 });
-    add("फ़्लाइंग किस", (p, t) => { p.aR = t % 2 < 1 ? [-0.9, -0.25, -2.3] : [-1.5, 0.3, -0.1]; p.wink = 1; p.sm = 0.4; }, { d: 3.5 });
+    add("लोटपोट", (p, t) => {
+      laugh(p, t, 1.2);
+      p.rx = -PI / 2;
+      p.y = 0.4;
+      p.ry = S(t * 5) * 0.8;
+      p.lL = [-1 + S(t * 11), 0, 1];
+      p.lR = [-1 - S(t * 11), 0, 1];
+    }, { d: 5 });
 
-    // 34 भाव × 3 स्तर[span_7](start_span)[span_7](end_span)
+    // 34 भाव × 3 स्तर
     const E = `खुश,1,.2,0,.03,.8,0,0,0
 गुस्सा,-1,.1,.5,-.04,.9,.15,0,1
 उदास,-1,0,-.4,0,.6,.35,0,0
@@ -1024,12 +1064,12 @@
       });
     });
 
-    // Task Queue (2, 3, 4 या उससे ज़्यादा स्टेप्स एक के बाद एक चलाने के लिए)
+    // Task Queue
     const taskQueue = [];
     let runningStep = null;
     let cur = null, t = 0, walking = false, idle = null, idleT = 3, blink = 2;
 
-    function clearQueueAndCurrent() {
+    function clearQueueAndCurrent(keepHoldPose = false) {
       taskQueue.length = 0;
       runningStep = null;
       if (cur && cur.off) cur.off();
@@ -1039,15 +1079,14 @@
       tpaper.visible = true;
       sofa.position.set(-3.6, 0, -2.4);
       tv.position.set(0, 0.6, -3.8);
+      if (!keepHoldPose) {
+        staySeatedPose = false;
+        staySleepingPose = false;
+      }
     }
 
-    function enqueueStep(step) {
-      taskQueue.push(step);
-      if (!runningStep) processNextStep();
-    }
-
-    function enqueueSteps(steps) {
-      clearQueueAndCurrent();
+    function enqueueSteps(steps, keepHoldPose = false) {
+      clearQueueAndCurrent(keepHoldPose);
       steps.forEach((s) => taskQueue.push(s));
       processNextStep();
     }
@@ -1075,6 +1114,8 @@
         Object.values(prop).forEach((x) => (x.visible = false));
         tpaper.visible = true;
         cur = A[step.action];
+        staySeatedPose = !!cur.holdSeated;
+        staySleepingPose = !!cur.holdSleeping;
         t = 0;
         note = 0;
         walking = true;
@@ -1096,9 +1137,9 @@
     }
 
     // =========================================================================
-    // 6) 3D TIC-TAC-TOE ON TABLE[span_8](start_span)[span_8](end_span)
+    // 6) 3D TIC-TAC-TOE ON TABLE
     // =========================================================================
-    let B = [], over = false, busy = false, gid = 0, hand = null;
+    let B = [], over = false, busy = false, gid = 0, hand = null, tttCommented = false;
     const W = ["012", "345", "678", "036", "147", "258", "048", "246"];
     const gb = grp(tb, 0, 0.82, 0);
     gb.visible = false;
@@ -1137,7 +1178,7 @@
           ? "मैच बराबर रहा!"
           : s === "X"
             ? "गोलू सोच रहा है…"
-            : "आपकी बारी: बोर्ड के खाने पर टैप करें";
+            : "आपकी बारी: खाने पर टैप करें";
       $("st").textContent = msg;
       if (w) speak(msg);
     }
@@ -1145,6 +1186,7 @@
     function openGame() {
       B = Array(9).fill("");
       over = busy = false;
+      tttCommented = false;
       gid++;
       hand = null;
       marks.clear();
@@ -1173,6 +1215,10 @@
         }
       };
       const m = find("O") ?? find("X") ?? (B[4] ? free[(Math.random() * free.length) | 0] : 4);
+      if (!tttCommented && B.filter(Boolean).length >= 3) {
+        tttCommented = true;
+        speak("भाई तुम तो चालाक निकले! देखता हूँ अगली चाल में।");
+      }
       setTimeout(() => { if (id === gid) hand = m; }, 800);
       setTimeout(() => { if (id === gid) place(m, "O"); }, 1600);
       setTimeout(() => { if (id === gid) { hand = null; busy = false; } }, 2050);
@@ -1209,123 +1255,118 @@
     });
 
     // =========================================================================
-    // 7) GEMINI INTEGRATION, MULTI-ACTION PARSER & COMMAND ROUTER
+    // 7) RADIO PLAYBACK, GUITAR SINGING, PAPER LIST & GEMINI ROUTER
     // =========================================================================
     const chatHistory = [];
     const actionNames = Object.keys(A);
+    let fastListMode = false;
 
-    function getCapabilitiesSummary() {
-      return [
-        "मैं 3D घर ('गोलू का घर') में रहने वाला गोलू हूँ।",
-        "मैं चल-फिर सकता हूँ, बैठ सकता हूँ, सोफ़ा और टीवी उठा सकता हूँ, बेड पर सो सकता हूँ या बेड के नीचे छुप सकता हूँ।",
-        `मेरे पास गाने के लिए ${SINGING_LINKS.length} बाल गीत लिंक्स हैं (मैं बैठकर गिटार लेकर गाता हूँ)।`,
-        `रेडियो से बजाने के लिए मेरे पास ${RADIO_LINKS.length} गाने हैं।`,
-        "टीवी पर वीडियो चला सकता हूँ, टिक-टैक-टो खेल सकता हूँ, और कई कामों या भावों को एक के बाद एक कर सकता हूँ।"
-      ].join(" ");
+    function startRadioSongByIndex(idx) {
+      const safeIdx = ((idx % RADIO_SONGS.length) + RADIO_SONGS.length) % RADIO_SONGS.length;
+      currentRadioIndex = safeIdx;
+      const song = RADIO_SONGS[safeIdx];
+      activeTrackMode = "radio";
+
+      enqueueSteps([
+        {
+          action: "रेडियो चालू करना",
+          sayText: `रेडियो के पास जाकर "${song.title}" बजा रहा हूँ।`,
+          waitForSpeech: true,
+          after: () => {
+            radioOn = true;
+            playYouTubeId(song.id);
+          }
+        },
+        {
+          action: "रेडियो पर डांस",
+          sayText: `♪ ${song.title}`
+        }
+      ]);
+    }
+
+    function startSingingClip(songObj, modeName = "singing", actionName = "गाना गाना") {
+      activeTrackMode = modeName;
+      enqueueSteps([
+        {
+          action: "सोफ़े पर बैठना",
+          sayText: "ठीक है, पहले मुझे सोफ़े में बैठने दो।",
+          waitForSpeech: true
+        },
+        {
+          action: "सोफ़े पर बैठना",
+          sayText: "बस थोड़ी देर और रुक जाओ, गिटार अच्छे से लेने दो… फिर गाना गाता हूँ।",
+          waitForSpeech: true
+        },
+        {
+          action: actionName,
+          sayText: `♪ ${songObj.title}`,
+          after: () => {
+            playYouTubeId(songObj.id);
+          }
+        }
+      ]);
+    }
+
+    function tellCapabilitiesFromPaper(fast = false) {
+      const items = [
+        "मैं 3D घर में गोलू हूँ और बोलने पर रिएक्ट करता हूँ।",
+        `रेडियो पर बजाने के लिए मेरे पास ${RADIO_SONGS.length} गाने हैं।`,
+        `गिटार लेकर गाने के लिए मेरे पास ${SINGING_SONGS.length} गाने हैं, जिनमें हिंदी-इंग्लिश मिक्स, भोजपुरी गाना और बेबी सॉन्ग शामिल हैं।`,
+        "मेरे पास बचकाना हरकत क्लिप, कविता सुनाने के लिए माइक व 2 पोएम लिंक्स, और 'पापा' वाला क्लिप भी है।",
+        "मैं टीवी पर वीडियो चला सकता हूँ, सोफ़ा या टीवी उठा सकता हूँ, बेड पर सो सकता हूँ या छुप सकता हूँ, और टिक-टैक-टो खेल सकता हूँ।"
+      ];
+
+      if (fast) {
+        const fastText = "उप्स सॉरी! यह लो लगातार सुन लो: " + items.join(" ");
+        enqueueSteps([{ action: "बोलना", sayText: fastText }]);
+        return;
+      }
+
+      const steps = items.map((line, i) => ({
+        action: "कागज़ देखकर बताना",
+        sayText: i === 0 ? `रुको, अपनी पर्ची निकालकर देखता हूँ… ${line}` : line,
+        waitForSpeech: true
+      }));
+      enqueueSteps(steps);
     }
 
     function buildSystemPrompt() {
-      const singingList = SINGING_LINKS.map((s, i) => `${i + 1}. ${s.title}`).join(", ");
-      const radioList = RADIO_LINKS.map((r, i) => `${i + 1}. ${r.title}`).join(", ");
-      return `तुम एक 3D वर्ल्ड ("गोलू का घर") के कैरेक्टर 'गोलू' हो। लोग तुमसे बोलते हैं और तुम बोलकर, भाव दिखाकर और 3D एक्शन करके उनका मनोरंजन करते हो।
-तुम्हारी क्षमताएँ:
+      const radioNames = RADIO_SONGS.map((s, i) => `${i + 1}. ${s.title}`).join(" | ");
+      const singNames = SINGING_SONGS.map((s, i) => `${i + 1}. ${s.title}`).join(" | ");
+      return `तुम एक 3D वर्ल्ड ("गोलू का घर") का कैरेक्टर 'गोलू' हो। तुम लोगों से बात करते हो, भाव दिखाते हो और 3D एक्शन से मनोरंजन करते हो।
 - जब तुम जवाब ढूँढ रहे हो या सोच रहे हो, तो [ACTION:सोचना] दिखाओ।
-- जब तुम बोल रहे हो, तो बोलने वाला भाव/एक्शन दिखाओ।
-- जब कोई चुटकुला या मज़ेदार बात हो, तो [ACTION:हँसना], [ACTION:ठहाका लगाना] या [ACTION:लोटपोट होना] दिखाओ।
+- जब तुम बोल रहे हो, तो बोलने वाला भाव दिखाओ।
+- जब हँसी या चुटकुले की बात हो, तो [ACTION:हँसना], [ACTION:ठहाका लगाना] या [ACTION:लोटपोट] दिखाओ।
 - जब कोई डराए या अलर्ट हो, तो [ACTION:डरकर छुपना] या [ACTION:बेड के नीचे छुपना] दिखाओ।
-- गाने वाले (6) गाने: ${singingList}। जब यूज़र गाना गवाए, तो [ACTION:बैठकर गिटार और गाना] और [SING:1..6] दो।
-- रेडियो से बजाने वाले गाने: ${radioList}। जब यूज़र गाना बजाने को कहे, तो [ACTION:रेडियो बजाना] और [RADIO:1..8] दो।
-- टीवी पर वीडियो दिखाने पर [ACTION:टीवी चालू करना] दो।
-- सोफ़ा उठाने पर [ACTION:सोफ़ा उठाना] और सोने पर [ACTION:बेड पर सोना] दो।
-- यदि यूज़र एक साथ कई काम कहे या तुम 2, 3 या 4 भाव/एक्शन क्रम से दिखाना चाहो, तो उन्हें इसी क्रम में [ACTION:...] टैग्स के रूप में लिखो; कोड उन्हें एक-एक करके पूरा करेगा।
-- यदि यूज़र पूछे कि तुम्हारे पास क्या-क्या है या कौन-से गाने हैं, तो स्पष्ट रूप से बताओ।
-उपलब्ध एक्शन नाम: ${actionNames.slice(0, 65).join(", ")}।`;
-    }
-
-    function executeSingWithGuitar(idxZeroBased) {
-      const item = SINGING_LINKS[((idxZeroBased % SINGING_LINKS.length) + SINGING_LINKS.length) % SINGING_LINKS.length];
-      enqueueSteps([
-        { action: "सोफ़े पर बैठना", sayText: `मैं सोफ़े के पास बैठकर गिटार ले रहा हूँ, फिर "${item.title}" गाऊँगा!`, waitForSpeech: true },
-        {
-          action: "बैठकर गिटार और गाना",
-          sayText: `गा रहा हूँ: ${item.title}`,
-          after: () => playMediaId(item.urlOrId)
-        }
-      ]);
-    }
-
-    function executeRadioSong(idxZeroBased) {
-      const item = RADIO_LINKS[((idxZeroBased % RADIO_LINKS.length) + RADIO_LINKS.length) % RADIO_LINKS.length];
-      enqueueSteps([
-        { action: "रेडियो बजाना", sayText: `रेडियो के पास जाकर "${item.title}" बजा रहा हूँ।`, waitForSpeech: true },
-        {
-          action: "नाचना",
-          sayText: `♪ ${item.title}`,
-          after: () => playMediaId(item.urlOrId)
-        }
-      ]);
-    }
-
-    function executeBachkanaHarkat() {
-      const choices = [
-        () => enqueueSteps([
-          { action: "लोटपोट होना", sayText: "हीहीही! लो मैं तो लोटपोट हो गया!" },
-          { action: "खुशी से उछलना", sayText: "उछल-कूद मस्ती!" }
-        ]),
-        () => executeSingWithGuitar(Math.floor(Math.random() * SINGING_LINKS.length)),
-        () => enqueueSteps([
-          { action: "सोफ़ा उठाना", sayText: "बचकाना हरकत! लो सोफ़ा उठा दिया!" },
-          { action: "बेड के नीचे छुपना", sayText: "अब बेड के नीचे छुप जाता हूँ!" }
-        ]),
-        () => enqueueSteps([
-          { action: "बेड पर सोना", sayText: "अचानक नींद आ गई, सो जाता हूँ!" }
-        ])
-      ];
-      choices[Math.floor(Math.random() * choices.length)]();
+- रेडियो से बजाने वाले गाने: ${radioNames}।
+- सोफ़े पर बैठकर गिटार से गाने वाले गाने: ${singNames}।
+- यदि यूज़र एक साथ कई काम कहे या तुम 2, 3 या 4 भाव/एक्शन क्रम से दिखाना चाहो, तो उन्हें इसी क्रम में [ACTION:...] टैग्स में दो; कोड उन्हें एक-एक करके पूरा करेगा।`;
     }
 
     function runParsedGeminiResponse(rawText) {
       const steps = [];
-      const tagRegex = /\[(ACTION|SING|RADIO):([^\]]+)\]/gi;
-      let match;
-      while ((match = tagRegex.exec(rawText)) !== null) {
-        const kind = match[1].toUpperCase();
-        const val = match[2].trim();
-        if (kind === "ACTION") {
-          const exact = actionNames.find((n) => n === val) || actionNames.find((n) => n.includes(val));
-          if (exact) steps.push({ action: exact });
-        } else if (kind === "SING") {
-          const n = parseInt(val, 10);
-          if (!Number.isNaN(n)) {
-            const item = SINGING_LINKS[((n - 1) % SINGING_LINKS.length + SINGING_LINKS.length) % SINGING_LINKS.length];
-            steps.push({ action: "बैठकर गिटार और गाना", after: () => playMediaId(item.urlOrId) });
-          }
-        } else if (kind === "RADIO") {
-          const n = parseInt(val, 10);
-          if (!Number.isNaN(n)) {
-            const item = RADIO_LINKS[((n - 1) % RADIO_LINKS.length + RADIO_LINKS.length) % RADIO_LINKS.length];
-            steps.push({ action: "रेडियो बजाना", after: () => playMediaId(item.urlOrId) });
-          }
-        }
+      const regex = /\[ACTION:([^\]]+)\]/gi;
+      let m;
+      while ((m = regex.exec(rawText)) !== null) {
+        const target = m[1].trim();
+        const found = actionNames.find((n) => n === target) || actionNames.find((n) => n.includes(target));
+        if (found) steps.push({ action: found });
       }
-
-      const cleanSpeech = rawText.replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
+      const clean = rawText.replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
       if (steps.length > 0) {
-        if (cleanSpeech) steps[0].sayText = cleanSpeech;
+        if (clean) steps[0].sayText = clean;
         enqueueSteps(steps);
-      } else if (cleanSpeech) {
-        enqueueSteps([{ action: "बोलना", sayText: cleanSpeech }]);
+      } else if (clean) {
+        enqueueSteps([{ action: "बोलना", sayText: clean }]);
       }
     }
 
     async function askGemini(userText) {
       const key = getGemKey();
       if (!key) {
-        const msg = "कृपया 🔑 Key बटन से Gemini API Key डालें।";
-        enqueueSteps([{ action: "उलझन", sayText: msg }]);
+        enqueueSteps([{ action: "उलझन", sayText: "कृपया 🔑 Key बटन से Gemini API Key डालें।" }]);
         return;
       }
-
       enqueueSteps([{ action: "सोचना", sayText: "सोच रहा हूँ…" }]);
       chatHistory.push({ role: "user", parts: [{ text: userText }] });
       if (chatHistory.length > 10) chatHistory.splice(0, chatHistory.length - 10);
@@ -1356,69 +1397,71 @@
       ensureAudioCtx();
       const t = text.toLowerCase();
 
-      // 1) Multi-step sequence ("पहले ... फिर ...")
-      if (t.includes("पहले") && t.includes("फिर")) {
-        const parts = text.split(/फिर\s*(?:से)?/i).map((s) => s.trim()).filter(Boolean);
-        const built = [];
-        parts.forEach((part) => {
-          const p = part.toLowerCase();
-          if (p.includes("सोफा") && p.includes("उठा")) built.push({ action: "सोफ़ा उठाना" });
-          else if (p.includes("टीवी") && p.includes("उठा")) built.push({ action: "टीवी उठाना" });
-          else if (p.includes("गाना") && (p.includes("बंद") || p.includes("रोक"))) built.push({ action: "रेडियो बंद करना", after: stopMediaPlayback });
-          else if (p.includes("गाना") && p.includes("बजा")) {
-            const item = RADIO_LINKS[Math.floor(Math.random() * RADIO_LINKS.length)];
-            built.push({ action: "रेडियो बजाना", after: () => playMediaId(item.urlOrId) });
-          } else if (p.includes("गाना") && p.includes("गा")) {
-            const item = SINGING_LINKS[Math.floor(Math.random() * SINGING_LINKS.length)];
-            built.push({ action: "बैठकर गिटार और गाना", after: () => playMediaId(item.urlOrId) });
-          } else if (p.includes("टीवी") && (p.includes("चालू") || p.includes("वीडियो") || p.includes("दिखा"))) {
-            built.push({ action: "टीवी चालू करना" });
-          } else if (p.includes("नाच") || p.includes("डांस")) {
-            built.push({ action: "नाचना" });
-          } else if (p.includes("सो")) {
-            built.push({ action: "बेड पर सोना" });
-          }
-        });
-        if (built.length > 0) {
-          built[0].sayText = `ठीक है, क्रम से काम शुरू करता हूँ: ${text}`;
-          enqueueSteps(built);
-          return;
-        }
+      // 1) "लगातार बताओ" / "क्या-क्या कर सकते हो" / "कौन-कौन से गाने हैं"
+      if (t.includes("लगातार बता") || t.includes("एक साथ बता")) {
+        fastListMode = true;
+        tellCapabilitiesFromPaper(true);
+        return;
       }
-
-      // 2) What do you have / available items
-      if (t.includes("क्या-क्या") || t.includes("क्या क्या") || t.includes("क्या चीज़") || t.includes("कौन-कौन से गाने")) {
-        const sList = SINGING_LINKS.map((s) => s.title).join(", ");
-        const rList = RADIO_LINKS.map((r) => r.title).join(", ");
-        const info = `${getCapabilitiesSummary()} गाने वाले 6 गाने: ${sList}। रेडियो गाने: ${rList}।`;
-        enqueueSteps([{ action: "बोलना", sayText: info }]);
+      if (t.includes("क्या-क्या") || t.includes("क्या क्या") || t.includes("क्या चीज़") || t.includes("कौन-कौन से गाने") || t.includes("गाने बता")) {
+        fastListMode = false;
+        tellCapabilitiesFromPaper(false);
         return;
       }
 
-      // 3) Bachkana harkat / sleeping / scaring & hiding
+      // 2) कविता / पोएम (हाथ में माइक के साथ)
+      if (t.includes("कविता") || t.includes("poem") || t.includes("पोएम")) {
+        currentPoemIndex = (currentPoemIndex + 1) % SPECIAL_CLIPS.poems.length;
+        const pClip = SPECIAL_CLIPS.poems[currentPoemIndex];
+        activeTrackMode = "poem";
+        enqueueSteps([
+          { action: "कविता सुनाना", sayText: `लो, माइक लेकर "${pClip.title}" सुनाता हूँ!`, after: () => playYouTubeId(pClip.id) }
+        ]);
+        return;
+      }
+
+      // 3) पापा बोलना / सिखाना
+      if (t.includes("पापा") || t.includes("papa")) {
+        activeTrackMode = "papa";
+        enqueueSteps([
+          { action: "पापा बोलना", sayText: "लो, पापा बोलकर और सिखाकर दिखाता हूँ!", after: () => playYouTubeId(SPECIAL_CLIPS.papaClip.id) }
+        ]);
+        return;
+      }
+
+      // 4) बचकाना हरकत
       if (t.includes("बचकाना")) {
-        executeBachkanaHarkat();
+        activeTrackMode = "bachkana";
+        enqueueSteps([
+          { action: "बचकाना हरकत", sayText: "हीहीही! लो बचकाना हरकत शुरू!", after: () => playYouTubeId(SPECIAL_CLIPS.bachkanaClip.id) }
+        ]);
         return;
       }
-      if (t.includes("डरा") || t.includes("भूत") || t.includes("डर")) {
-        enqueueSteps([{ action: "डरकर छुपना", sayText: "अरे बाप रे! डर लग गया, मैं बेड के नीचे छुप रहा हूँ!" }]);
+
+      // 5) डराना / छुपना / सोना / बैठना
+      if (t.includes("डरा") || t.includes("डर") || t.includes("भूत")) {
+        enqueueSteps([{ action: "डरकर छुपना", sayText: "अरे बाप रे! डर लग गया, छुप रहा हूँ!" }]);
         return;
       }
       if (t.includes("सो जा") || t.includes("सोना") || t.includes("सो जाओ")) {
-        enqueueSteps([{ action: "बेड पर सोना", sayText: "अच्छा ठीक है, बेड पर जाकर सो जाता हूँ… गुड नाइट।" }]);
+        enqueueSteps([{ action: "बेड पर सोना", sayText: "अच्छा ठीक है, बेड पर सो जाता हूँ…" }]);
+        return;
+      }
+      if (t.includes("बैठ जा") || t.includes("बैठो")) {
+        enqueueSteps([{ action: "सोफ़े पर बैठना", sayText: "ठीक है, सोफ़े पर बैठ गया हूँ।" }]);
         return;
       }
 
-      // 4) TV video / Antivirus / Lift TV / Lift Sofa
+      // 6) टीवी वीडियो / सोफ़ा उठाना / टीवी उठाना / एंटीवायरस
       if (t.includes("एंटीवायरस") || t.includes("antivirus")) {
         if (ANTIVIRUS_LINK) {
-          enqueueSteps([{ action: "सोचना", sayText: "एंटीवायरस लिंक खोल रहा हूँ।", after: () => playMediaId(ANTIVIRUS_LINK) }]);
+          enqueueSteps([{ action: "सोचना", sayText: "एंटीवायरस लिंक चला रहा हूँ।", after: () => playYouTubeId(ANTIVIRUS_LINK) }]);
         } else {
-          enqueueSteps([{ action: "उलझन", sayText: "एंटीवायरस लिंक अभी सेट नहीं है, कृपया ANTIVIRUS_LINK में लिंक डालें।" }]);
+          enqueueSteps([{ action: "उलझन", sayText: "एंटीवायरस लिंक अभी कॉन्फ़िग में खाली है।" }]);
         }
         return;
       }
-      if (t.includes("वीडियो") || (t.includes("टीवी") && (t.includes("चालू") || t.includes("खोल") || t.includes("दिखा")))) {
+      if (t.includes("वीडियो") || (t.includes("टीवी") && (t.includes("चालू") || t.includes("दिखा") || t.includes("खोल")))) {
         enqueueSteps([{ action: "टीवी चालू करना", sayText: "टीवी के पास जाकर वीडियो चला रहा हूँ!" }]);
         return;
       }
@@ -1431,33 +1474,45 @@
         return;
       }
 
-      // 5) Singing (6 links with guitar sitting) vs Playing via Radio (recorded songs)
-      const matchedSingIdx = SINGING_LINKS.findIndex((s) => s.title.toLowerCase().includes(t));
-      if (matchedSingIdx !== -1 || (t.includes("गाना") && t.includes("गा")) || t.includes("गिटार")) {
-        const idx = matchedSingIdx !== -1 ? matchedSingIdx : Math.floor(Math.random() * SINGING_LINKS.length);
-        executeSingWithGuitar(idx);
+      // 7) गाने वाले लिंक्स (भोजपुरी, बेबी, हिंदी-इंग्लिश मिक्स — सोफ़े पर बैठकर गिटार लेकर)
+      if (t.includes("भोजपुरी") || t.includes("bhojpuri")) {
+        const bSong = SINGING_SONGS.find((s) => s.tag === "bhojpuri") || SINGING_SONGS[5];
+        startSingingClip(bSong, "singing", "गाना गाना");
+        return;
+      }
+      if (t.includes("बेबी") || t.includes("baby") || t.includes("बच्चे")) {
+        const babySong = SINGING_SONGS.find((s) => s.tag === "baby") || SINGING_SONGS[6];
+        startSingingClip(babySong, "singing", "गाना गाना");
+        return;
+      }
+      if (t.includes("गाना गा") || t.includes("गाना बदलो") || t.includes("दूसरा गाना गा") || t.includes("गिटार")) {
+        currentSingIndex = (currentSingIndex + 1) % SINGING_SONGS.length;
+        startSingingClip(SINGING_SONGS[currentSingIndex], "singing", "गिटार बजाना");
         return;
       }
 
-      const matchedRadioIdx = RADIO_LINKS.findIndex((r) => r.title.toLowerCase().includes(t));
-      if (matchedRadioIdx !== -1 || (t.includes("गाना") && t.includes("बजा")) || t.includes("रेडियो")) {
-        const idx = matchedRadioIdx !== -1 ? matchedRadioIdx : Math.floor(Math.random() * RADIO_LINKS.length);
-        executeRadioSong(idx);
+      // 8) रेडियो से बजाने वाले गाने (सटीक नाम या कोई गाना बजाना)
+      const matchedRadioIdx = RADIO_SONGS.findIndex((s) =>
+        s.title.toLowerCase().includes(t) || s.aliases.some((a) => t.includes(a.toLowerCase()))
+      );
+      if (matchedRadioIdx !== -1 || t.includes("गाना बजा") || t.includes("रेडियो") || t.includes("बजा दो")) {
+        const idx = matchedRadioIdx !== -1 ? matchedRadioIdx : (currentRadioIndex + 1) % RADIO_SONGS.length;
+        startRadioSongByIndex(idx);
         return;
       }
 
-      // 6) Tic-Tac-Toe
+      // 9) टिक-टैक-टो
       if (t.includes("टिक") || t.includes("tic")) {
         runSingleAction("टिक टैक टो");
         return;
       }
 
-      // 7) Fallback to Gemini
+      // 10) जेमिनाई
       askGemini(text);
     }
 
     // =========================================================================
-    // 8) UI CONTROLS, MIC & MENU
+    // 8) UI CONTROLS, MIC (SPEECH VS SILENT RELEASE) & MENU
     // =========================================================================
     $("capToggleBtn").onclick = () => {
       document.body.classList.toggle("captions-off");
@@ -1529,7 +1584,13 @@
     $("q").oninput = (e) => fillMenu(e.target.value.trim());
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let rec = null, finalTxt = "";
+    let rec = null, finalTxt = "", userSpokeWhileMicOpen = false, silentPromptIdx = 0;
+    const SILENT_PROMPTS = [
+      "क्या हुआ? क्यों बंद कर दिया?",
+      "अरे, माइक दबाकर छोड़ दिया—कुछ गड़बड़ हो गई क्या?",
+      "क्या हुआ भाई, कुछ बोलना था क्या?"
+    ];
+
     if (SpeechRecognition) {
       rec = new SpeechRecognition();
       rec.lang = "hi-IN";
@@ -1538,8 +1599,10 @@
       rec.onresult = (ev) => {
         let interim = "";
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
-          if (ev.results[i].isFinal) finalTxt += ev.results[i][0].transcript;
-          else interim += ev.results[i][0].transcript;
+          const chunk = ev.results[i][0].transcript;
+          if (chunk.trim()) userSpokeWhileMicOpen = true;
+          if (ev.results[i].isFinal) finalTxt += chunk;
+          else interim += chunk;
         }
         $("say").textContent = (finalTxt + interim) || "सुन रहा हूँ…";
       };
@@ -1547,8 +1610,17 @@
         $("mic").classList.remove("listening");
         const spoken = finalTxt.trim();
         finalTxt = "";
-        if (spoken) handleUserInput(spoken);
-        else $("say").textContent = "कुछ सुनाई नहीं दिया, फिर से बोलें।";
+        if (spoken) {
+          handleUserInput(spoken);
+        } else if (interruptedByMic && !userSpokeWhileMicOpen) {
+          interruptedByMic = false;
+          const q = SILENT_PROMPTS[silentPromptIdx % SILENT_PROMPTS.length];
+          silentPromptIdx += 1;
+          enqueueSteps([{ action: "बोलना", sayText: q }]);
+        } else {
+          interruptedByMic = false;
+          $("say").textContent = "सुन रहा हूँ…";
+        }
       };
     }
 
@@ -1556,12 +1628,14 @@
     micBtn.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       ensureAudioCtx();
+      interruptedByMic = activeTrackMode !== "none" || runningStep !== null || isSpeaking;
+      userSpokeWhileMicOpen = false;
       stopSpeech();
-      clearQueueAndCurrent();
+      clearQueueAndCurrent(true);
       stopMediaPlayback();
       finalTxt = "";
       micBtn.classList.add("listening");
-      $("say").textContent = "सुन रहा हूँ… बोलिए";
+      $("say").textContent = "सुन रहा हूँ…";
       try { if (rec) rec.start(); } catch (_) {}
     });
     const releaseMic = (e) => {
@@ -1623,7 +1697,9 @@
             h.x += (nx - h.x) * k;
             h.z += (nz - h.z) * k;
           }
-          if (t > cur.d) {
+          const keepLooping = cur.loopWhileTrack && activeTrackMode !== "none";
+          const holdIndefinitely = cur.holdSeated || cur.holdSleeping;
+          if (!keepLooping && !holdIndefinitely && t > cur.d) {
             const finishedAction = cur;
             const onDone = finishedAction._onComplete;
             cur = null;
@@ -1632,6 +1708,14 @@
             if (onDone) onDone();
           }
         }
+      } else if (staySleepingPose) {
+        const [sx, sz] = spots.bed;
+        h.x = sx; h.z = sz;
+        p.rx = -PI / 2; p.y = 0.98; p.ey = 0.05; p.op = 0.15 + S(tm * 2) * 0.12; p.sm = 0.2;
+      } else if (staySeatedPose) {
+        const [sx, sz] = spots.sofa;
+        h.x = sx; h.z = sz;
+        sit(p, 0.7);
       } else {
         idleT -= dt;
         if (idleT < 0) {
@@ -1643,7 +1727,6 @@
         hero.rotation.y *= 0.9;
       }
 
-      // जब गोलू बोल रहा हो तो बोलने वाला एनीमेशन (मुँह और सिर की हरकत) चले[span_9](start_span)[span_9](end_span)
       if (isSpeaking) {
         p.op = Math.max(p.op, 0.25 + Math.abs(S(tm * 12)) * 0.65);
         p.hy += S(tm * 3.2) * 0.14;
