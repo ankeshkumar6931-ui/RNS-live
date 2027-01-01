@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gemini Robot Face — 50+ Expressions</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #000;
+      color: #e6f7ff;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+    canvas { display: block; width: 100vw; height: 100vh; }
+
+    /* Top Status Bar */
+    .topbar {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 20;
+      font-size: 12px;
+    }
+    .badge {
+      background: rgba(15, 25, 35, 0.78);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-ind { width: 8px; height: 8px; border-radius: 50%; background: #00e5ff; }
+    .dot-ind.red { background: #ff4757; box-shadow: 0 0 8px #ff4757; }
+    .dot-ind.yellow { background: #ffd43b; box-shadow: 0 0 8px #ffd43b; }
+    .dot-ind.green { background: #2ed573; box-shadow: 0 0 8px #2ed573; }
+
+    /* Bottom Caption Bar */
+    .caption-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%);
+      max-width: 88vw;
+      background: rgba(10, 15, 22, 0.82);
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      color: #dff8ff;
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.4;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      z-index: 20;
+      pointer-events: none;
+      min-height: 36px;
+    }
+
+    /* Controls */
+    .controls {
+      position: fixed;
+      bottom: 18px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      z-index: 25;
+    }
+    .mic-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 2px solid #00e5ff;
+      background: radial-gradient(circle at 30% 30%, #0d3a47, #05131a);
+      color: #00e5ff;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+      touch-action: none;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .mic-btn.listening {
+      transform: scale(1.12);
+      border-color: #ff4757;
+      color: #ff4757;
+      box-shadow: 0 0 28px rgba(255, 71, 87, 0.75);
+    }
+
+    .text-btn {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(20, 28, 38, 0.8);
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Glowing Yellow Dot Button */
+    .yellow-dot-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 24px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff3a1, #ffd43b 60%, #e0a800);
+      border: none;
+      box-shadow: 0 0 18px rgba(255, 212, 59, 0.8);
+      z-index: 30;
+      cursor: pointer;
+    }
+
+    /* Expressions Drawer */
+    .drawer {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.94);
+      backdrop-filter: blur(12px);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      padding: 16px;
+    }
+    .drawer.open { display: flex; }
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .drawer-header h2 { font-size: 16px; color: #ffd43b; }
+    .close-btn {
+      background: #222b36;
+      color: #fff;
+      border: 1px solid #445;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #2b3a4a;
+      background: #0d131a;
+      color: #fff;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .expr-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+      padding-bottom: 20px;
+    }
+    .expr-card {
+      background: #101924;
+      border: 1px solid #1f3347;
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 12px;
+      color: #d8f3ff;
+      cursor: pointer;
+      text-align: left;
+    }
+    .expr-card.active {
+      border-color: #ffd43b;
+      background: #1e2810;
+    }
+    .expr-card span { display: block; font-size: 10px; color: #7fa7bc; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+  <canvas id="faceCanvas"></canvas>
+
+  <div class="topbar">
+    <div class="badge"><span class="dot-ind" id="stateDot"></span><span id="stateLabel">IDLE • neutral</span></div>
+    <div class="badge"><span class="dot-ind" id="micDot"></span><span id="micLabel">Mic Ready</span></div>
+  </div>
+
+  <div class="caption-bar" id="captionBar">माइक बटन दबाकर बोलें (बोलने के बाद छोड़ दें)।</div>
+
+  <div class="controls">
+    <button class="text-btn" id="unlockAudioBtn">🔊 TTS टेस्ट</button>
+    <button class="mic-btn" id="micBtn" aria-label="Hold to Talk">🎤</button>
+  </div>
+
+  <button class="yellow-dot-btn" id="yellowDotBtn" title="Expressions"></button>
+
+  <div class="drawer" id="drawer">
+    <div class="drawer-header">
+      <h2>सभी एक्सप्रेशंस (50+)</h2>
+      <button class="close-btn" id="closeDrawerBtn">बंद करें ✕</button>
+    </div>
+    <input type="text" class="search-input" id="searchInput" placeholder="खोजें (जैसे: happy, anger, stop, sleep...)" />
+    <div class="expr-grid" id="exprGrid"></div>
+  </div>
+
+<script>
+  // ====== 1) GEMINI CONFIG ======
+  const GEMINI_API_KEY = "AIzaSyBe44Eb6n8eabBnprMb5UOQBiwHnC5zCUw";
+  const GEMINI_MODEL = "gemini-3.5-flash-lite";
+
+  // ====== 2) 50 EXPRESSIONS LIST ======
+  const EXPRESSIONS = [
+    { id: "neutral", hi: "सामान्य / शांत", en: "Neutral", cat: "base", color: "#00e5ff" },
+    { id: "ecstatic", hi: "अत्यधिक खुशी", en: "Ecstatic", cat: "happy", color: "#00ffcc" },
+    { id: "affectionate", hi: "प्यार भरा भाव", en: "Affectionate", cat: "happy", color: "#ff6b9d" },
+    { id: "mischievous", hi: "शरारती मुस्कान", en: "Mischievous", cat: "happy", color: "#ffd43b" },
+    { id: "excited", hi: "उत्साह / उत्सुकता", en: "Excited", cat: "happy", color: "#00ffcc" },
+    { id: "content", hi: "संतुष्टि / सुकून", en: "Content", cat: "happy", color: "#69f0ae" },
+    { id: "laughing", hi: "हँसी / ठहाका", en: "Laughing", cat: "happy", color: "#ffea00" },
+    { id: "proud", hi: "गर्व का भाव", en: "Proud", cat: "happy", color: "#40c4ff" },
+    { id: "impressed", hi: "प्रशंसा / वाहवाही", en: "Impressed", cat: "happy", color: "#80d8ff" },
+    { id: "groovy", hi: "मस्ती भरा नाच", en: "Groovy / Playful", cat: "happy", color: "#e040fb" },
+    { id: "welcoming", hi: "स्वागत / नमस्ते", en: "Welcoming", cat: "happy", color: "#00e5ff" },
+
+    { id: "sad", hi: "गहरी उदासी", en: "Deeply Sad", cat: "anger", color: "#5c9ce6" },
+    { id: "sulky", hi: "रूठा हुआ", en: "Sulky", cat: "anger", color: "#7986cb" },
+    { id: "disappointed", hi: "निराशा", en: "Disappointed", cat: "anger", color: "#64b5f6" },
+    { id: "furious", hi: "तीखा गुस्सा", en: "Furious", cat: "anger", color: "#ff3b30" },
+    { id: "irritated", hi: "चिड़चिड़ापन", en: "Irritated", cat: "anger", color: "#ff6e40" },
+    { id: "disapproving", hi: "अस्वीकार / नापसंद", en: "Disapproving", cat: "anger", color: "#ff5252" },
+    { id: "bored", hi: "थकावट / ऊब", en: "Bored / Tired", cat: "anger", color: "#90a4ae" },
+    { id: "farewell_sad", hi: "दुखी अलविदा", en: "Farewell Sad", cat: "anger", color: "#6ea8fe" },
+    { id: "complaining", hi: "शिकायत भरा भाव", en: "Complaining", cat: "anger", color: "#ffb74d" },
+    { id: "stern", hi: "रूखा / गंभीर", en: "Stern", cat: "anger", color: "#cfd8dc" },
+
+    { id: "startled", hi: "अचानक चौंकना", en: "Startled", cat: "fear", color: "#fff176" },
+    { id: "nervous", hi: "घबराहट", en: "Jittery / Nervous", cat: "fear", color: "#ffd54f" },
+    { id: "fear_heights", hi: "ऊँचाई का डर", en: "Fear of Heights", cat: "fear", color: "#ffab40" },
+    { id: "afraid_dark", hi: "अंधेरे का डर", en: "Afraid of Dark", cat: "fear", color: "#9575cd" },
+    { id: "obstacle_alert", hi: "रुकावट से बचाव", en: "Obstacle Alert", cat: "fear", color: "#ff5252" },
+    { id: "collision_dodge", hi: "टकराव से बचाव", en: "Collision Dodge", cat: "fear", color: "#ff1744" },
+    { id: "warning", hi: "खतरे की चेतावनी", en: "Caution / Warning", cat: "fear", color: "#ff9100" },
+    { id: "retreating", hi: "पीछे हटना", en: "Retreating", cat: "fear", color: "#ffab91" },
+    { id: "uneasy", hi: "असहजता", en: "Uneasy", cat: "fear", color: "#ffd180" },
+    { id: "freeze", hi: "अचानक रुकना", en: "Sudden Freeze", cat: "fear", color: "#84ffff" },
+
+    { id: "listening", hi: "ध्यान से सुनना", en: "Listening", cat: "think", color: "#00e5ff" },
+    { id: "thinking", hi: "गहरी सोच", en: "Deep Thinking", cat: "think", color: "#ffd43b" },
+    { id: "confused", hi: "उलझन / कन्फ्यूज़न", en: "Confused", cat: "think", color: "#b388ff" },
+    { id: "curious", hi: "जिज्ञासा", en: "Curious", cat: "think", color: "#18ffff" },
+    { id: "aha", hi: "समझ आ जाना (Aha!)", en: "Aha! Moment", cat: "think", color: "#ffea00" },
+    { id: "skeptical", hi: "संदेह / शक", en: "Skeptical", cat: "think", color: "#a7ffeb" },
+    { id: "searching", hi: "खोजबीन / स्कैनिंग", en: "Searching", cat: "think", color: "#00e5ff" },
+    { id: "confirming", hi: "पुष्टि / हाँ का भाव", en: "Confirming", cat: "think", color: "#00e676" },
+    { id: "waiting", hi: "प्रतीक्षा करना", en: "Waiting", cat: "think", color: "#80cbc4" },
+    { id: "explaining", hi: "स्पष्टीकरण देना", en: "Explaining", cat: "think", color: "#40c4ff" },
+
+    { id: "stop_hand", hi: "रुकने का हाथ", en: "Stop Hand Icon", cat: "hand", color: "#ff3b30" },
+    { id: "wave_hand", hi: "हाय / अभिवादन हाथ", en: "Wave / Hello", cat: "hand", color: "#00e5ff" },
+    { id: "goodbye_hand", hi: "बाय / अलविदा हाथ", en: "Goodbye Hand", cat: "hand", color: "#64b5f6" },
+    { id: "pointing", hi: "इशारा / दिशा संकेत", en: "Pointing Gesture", cat: "hand", color: "#ffd43b" },
+    { id: "deep_sleep", hi: "गहरी नींद", en: "Deep Sleep", cat: "mode", color: "#546e7a" },
+    { id: "drowsy", hi: "झपकी / ऊँघना", en: "Drowsy", cat: "mode", color: "#78909c" },
+    { id: "waking_up", hi: "जागना / अलार्म", en: "Waking Up", cat: "mode", color: "#00e5ff" },
+    { id: "weather", hi: "मौसम प्रतिक्रिया", en: "Weather Reaction", cat: "mode", color: "#4fc3f7" },
+    { id: "game_mode", hi: "गेम मोड", en: "Game Mode", cat: "mode", color: "#76ff03" },
+    { id: "loading", hi: "सिस्टम अपडेट / लोडिंग", en: "Processing / Sync", cat: "mode", color: "#00e5ff" }
+  ];
+
+  // ====== 3) CANVAS & FIXED-POINT STATE MACHINE ======
+  const canvas = document.getElementById("faceCanvas");
+  const ctx = canvas.getContext("2d");
+  const stateLabel = document.getElementById("stateLabel");
+  const stateDot = document.getElementById("stateDot");
+  const captionBar = document.getElementById("captionBar");
+
+  let W = window.innerWidth, H = window.innerHeight;
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  let currentExpr = "neutral";
+  let targetExpr = "neutral";
+  let phase = "ACTIVE";
+  let phaseStart = performance.now();
+  let isSpeaking = false;
+  let blinkTimer = 0;
+  let blinkAmt = 0;
+  let curParams = { eyeH: 1, eyeW: 1, offsetX: 0, offsetY: 0, tilt: 0 };
+
+  function setExpression(id) {
+    if (!EXPRESSIONS.find(e => e.id === id)) id = "neutral";
+    if (id === currentExpr && phase === "ACTIVE") return;
+    targetExpr = id;
+    phase = "RESETTING";
+    phaseStart = performance.now();
+    updateUI();
+  }
+
+  function updateUI() {
+    stateLabel.textContent = `${phase} • ${targetExpr}`;
+    stateDot.className = "dot-ind " + (targetExpr === "thinking" ? "yellow" : (targetExpr === "listening" ? "red" : (isSpeaking ? "green" : "")));
+    document.querySelectorAll(".expr-card").forEach(c => {
+      c.classList.toggle("active", c.dataset.id === targetExpr);
+    });
+  }
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function getExprColor(id) {
+    const found = EXPRESSIONS.find(e => e.id === id);
+    return found ? found.color : "#00e5ff";
+  }
+
+  function drawRoundedRect(x, y, w, h, r) {
+    r = Math.min(r, Math.abs(w)/2, Math.abs(h)/2);
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+  }
+
+  function drawHand(cx, cy, t, type, color) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 4;
+    if (type === "thinking") {
+      ctx.translate(0, Math.sin(t * 2.5) * 4);
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.fill();
+      drawRoundedRect(-22, -4, 14, 34, 7);
+    } else if (type === "stop_hand") {
+      ctx.globalAlpha = 0.9;
+      drawRoundedRect(-24, -18, 48, 42, 10);
+      for (let i = -18; i <= 18; i += 12) {
+        drawRoundedRect(i - 4, -46, 8, 30, 4);
+      }
+    } else if (type === "wave_hand" || type === "goodbye_hand") {
+      ctx.rotate(Math.sin(t * 7) * 0.35);
+      drawRoundedRect(-20, -16, 40, 36, 9);
+      for (let i = -15; i <= 15; i += 10) {
+        drawRoundedRect(i - 3, -38, 6, 24, 3);
+      }
+    } else if (type === "pointing") {
+      ctx.rotate(-0.3 + Math.sin(t * 4) * 0.1);
+      drawRoundedRect(-14, -10, 36, 24, 8);
+      drawRoundedRect(16, -8, 30, 8, 4);
+    }
+    ctx.restore();
+  }
+
+  function render(now) {
+    const t = now / 1000;
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, W, H);
+
+    if (phase === "RESETTING") {
+      const p = Math.min(1, (now - phaseStart) / 220);
+      curParams.eyeH = lerp(curParams.eyeH, 1, p);
+      curParams.eyeW = lerp(curParams.eyeW, 1, p);
+      curParams.offsetX = lerp(curParams.offsetX, 0, p);
+      curParams.offsetY = lerp(curParams.offsetY, 0, p);
+      curParams.tilt = lerp(curParams.tilt, 0, p);
+      if (p >= 1) { phase = "HOLDING"; phaseStart = now; updateUI(); }
+    } else if (phase === "HOLDING") {
+      if (now - phaseStart >= 55) {
+        currentExpr = targetExpr;
+        phase = "ACTIVE";
+        updateUI();
+      }
+    }
+
+    blinkTimer -= 0.016;
+    if (blinkTimer <= 0) {
+      blinkTimer = 2.5 + Math.random() * 3.5;
+      blinkAmt = 1;
+    }
+    blinkAmt = Math.max(0, blinkAmt - 0.12);
+    const blinkFactor = currentExpr === "deep_sleep" ? 0.08 : (blinkAmt > 0.5 ? 0.1 : 1);
+
+    let eH = 1, eW = 1, ox = 0, oy = 0, tilt = 0, jitterX = 0, jitterY = 0;
+    if (phase === "ACTIVE") {
+      if (currentExpr === "thinking") { ox = 28; oy = -34; eH = 0.82; tilt = 0.08; }
+      else if (currentExpr === "listening") { eH = 1.15; eW = 1.08; oy = -6 + Math.sin(t * 5) * 4; }
+      else if (["ecstatic", "excited", "impressed", "aha"].includes(currentExpr)) { eH = 1.25; eW = 1.12; oy = Math.sin(t * 8) * 5; }
+      else if (currentExpr === "laughing") { eH = 0.35; oy = Math.sin(t * 14) * 10; }
+      else if (currentExpr === "groovy") { ox = Math.sin(t * 6) * 20; oy = Math.abs(Math.sin(t * 6)) * -14; tilt = Math.sin(t * 6) * 0.15; }
+      else if (["furious", "irritated", "disapproving", "stern"].includes(currentExpr)) { eH = 0.65; tilt = 0.25; }
+      else if (["sad", "disappointed", "farewell_sad", "sulky", "complaining"].includes(currentExpr)) { eH = 0.72; oy = 18; tilt = -0.22; }
+      else if (["nervous", "uneasy", "fear_heights", "collision_dodge", "obstacle_alert", "warning"].includes(currentExpr)) {
+        eH = 1.18; jitterX = (Math.random() - 0.5) * 6; jitterY = (Math.random() - 0.5) * 6;
+      }
+      else if (currentExpr === "startled" || currentExpr === "freeze") { eH = 1.32; eW = 1.2; }
+      else if (currentExpr === "bored" || currentExpr === "drowsy") { eH = 0.42; oy = 10; }
+      else if (currentExpr === "deep_sleep") { eH = 0.08; oy = 12; }
+      else if (currentExpr === "searching" || currentExpr === "loading") { ox = Math.sin(t * 3.5) * 45; }
+      else if (currentExpr === "confused" || currentExpr === "skeptical") { tilt = 0.18; oy = -4; }
+    }
+
+    curParams.eyeH = lerp(curParams.eyeH, eH, 0.18);
+    curParams.eyeW = lerp(curParams.eyeW, eW, 0.18);
+    curParams.offsetX = lerp(curParams.offsetX, ox, 0.15);
+    curParams.offsetY = lerp(curParams.offsetY, oy, 0.15);
+    curParams.tilt = lerp(curParams.tilt, tilt, 0.15);
+
+    const color = getExprColor(currentExpr);
+    const cx = W / 2 + curParams.offsetX + jitterX;
+    const cy = H / 2 - 22 + curParams.offsetY + jitterY;
+    const gap = Math.min(W * 0.26, 130);
+    const baseW = Math.min(W * 0.18, 92) * curParams.eyeW;
+    const baseH = Math.min(H * 0.22, 118) * curParams.eyeH * blinkFactor;
+
+    ctx.save();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 24;
+    ctx.fillStyle = color;
+
+    [-1, 1].forEach(side => {
+      ctx.save();
+      ctx.translate(cx + side * gap, cy);
+      const localTilt = currentExpr === "mischievous" && side === 1 ? 0.2 : side * curParams.tilt;
+      ctx.rotate(localTilt);
+      if (currentExpr === "affectionate") {
+        ctx.font = `${Math.max(46, baseW * 1.1)}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("♥", 0, 0);
+      } else {
+        drawRoundedRect(-baseW / 2, -baseH / 2, baseW, Math.max(8, baseH), Math.min(34, baseW / 2));
+      }
+      ctx.restore();
+    });
+
+    const mouthY = cy + Math.min(H * 0.16, 105);
+    if (isSpeaking) {
+      const mH = 8 + Math.abs(Math.sin(t * 18)) * 18;
+      const mW = 46 + Math.sin(t * 10) * 8;
+      drawRoundedRect(cx - mW / 2, mouthY - mH / 2, mW, mH, mH / 2);
+    } else if (["ecstatic", "content", "laughing", "welcoming", "proud"].includes(currentExpr)) {
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 5;
+      ctx.arc(cx, mouthY - 8, 22, 0.2 * Math.PI, 0.8 * Math.PI);
+      ctx.stroke();
+    }
+
+    if (["thinking", "stop_hand", "wave_hand", "goodbye_hand", "pointing"].includes(currentExpr)) {
+      drawHand(cx + gap + 55, cy + 90, t, currentExpr, color);
+    }
+
+    ctx.restore();
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+
+  // ====== 4) DRAWER (YELLOW DOT) ======
+  const drawer = document.getElementById("drawer");
+  const exprGrid = document.getElementById("exprGrid");
+  const searchInput = document.getElementById("searchInput");
+
+  function renderGrid(filter = "") {
+    const q = filter.toLowerCase();
+    exprGrid.innerHTML = "";
+    EXPRESSIONS.filter(e =>
+      e.id.includes(q) || e.en.toLowerCase().includes(q) || e.hi.includes(q)
+    ).forEach(e => {
+      const btn = document.createElement("button");
+      btn.className = "expr-card" + (e.id === targetExpr ? " active" : "");
+      btn.dataset.id = e.id;
+      btn.innerHTML = `<strong>${e.hi}</strong><span>${e.id}</span>`;
+      btn.onclick = () => {
+        setExpression(e.id);
+        drawer.classList.remove("open");
+      };
+      exprGrid.appendChild(btn);
+    });
+  }
+  renderGrid();
+
+  document.getElementById("yellowDotBtn").onclick = () => drawer.classList.add("open");
+  document.getElementById("closeDrawerBtn").onclick = () => drawer.classList.remove("open");
+  searchInput.oninput = (e) => renderGrid(e.target.value);
+
+  // ====== 5) TTS (VOICE OUTPUT) ======
+  const synth = window.speechSynthesis;
+  let preferredVoice = null;
+
+  function loadVoices() {
+    const voices = synth.getVoices();
+    preferredVoice =
+      voices.find(v => v.lang.startsWith("hi-IN") && v.name.toLowerCase().includes("google")) ||
+      voices.find(v => v.lang.startsWith("hi")) ||
+      voices.find(v => v.lang.startsWith("en-IN")) ||
+      voices[0] || null;
+  }
+  loadVoices();
+  if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
+
+  function speakText(text, onDone) {
+    if (!text || !text.trim()) { if (onDone) onDone(); return; }
+    synth.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "hi-IN";
+    if (preferredVoice) utter.voice = preferredVoice;
+    utter.rate = 1.05;
+    utter.pitch = 1.05;
+    utter.onstart = () => { isSpeaking = true; updateUI(); };
+    utter.onend = () => { isSpeaking = false; updateUI(); if (onDone) onDone(); };
+    utter.onerror = () => { isSpeaking = false; updateUI(); if (onDone) onDone(); };
+    synth.speak(utter);
+  }
+
+  document.getElementById("unlockAudioBtn").onclick = () => {
+    setExpression("welcoming");
+    captionBar.textContent = "नमस्ते! आवाज़ और एक्सप्रेशन तैयार हैं।";
+    speakText("नमस्ते! आवाज़ और एक्सप्रेशन तैयार हैं।");
+  };
+
+  // ====== 6) GEMINI CALL + MEMORY ======
+  const chatHistory = [];
+  const EXPR_IDS = EXPRESSIONS.map(e => e.id).join(", ");
+  const SYSTEM_PROMPT = `तुम एक दोस्ताना, स्मार्ट रोबोट हो। बहुत छोटे, सीधा और प्राकृतिक हिंदी (या Hinglish) में जवाब दो (1 से 2 छोटे वाक्य)।
+हर जवाब की शुरुआत में सही एक्सप्रेशन कोड [EXPR:id] जरूर लगाओ।
+उपलब्ध एक्सप्रेशन IDs: ${EXPR_IDS}
+अगर यूज़र पूछे कि कौन-कौन से एक्सप्रेशन कर सकते हो, तो कुछ मुख्य नाम बताओ। अगर यूज़र कोई एक्सप्रेशन दिखाने को कहे, तो उस [EXPR:id] को भेजकर पूछो कि ये ठीक है कि नहीं।`;
+
+  async function askGemini(userText) {
+    setExpression("thinking");
+    captionBar.textContent = "सोच रहा हूँ...";
+
+    chatHistory.push({ role: "user", parts: [{ text: userText }] });
+    if (chatHistory.length > 10) chatHistory.splice(0, chatHistory.length - 10);
+
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: chatHistory
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || "API Error");
+
+      let reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "माफ़ करना, जवाब नहीं मिला।";
+      chatHistory.push({ role: "model", parts: [{ text: reply }] });
+
+      const match = reply.match(/\[EXPR:([a-z0-9_]+)\]/i);
+      const exprId = match ? match[1].toLowerCase() : "explaining";
+      const cleanText = reply.replace(/\[EXPR:[a-z0-9_]+\]/gi, "").trim();
+
+      setExpression(exprId);
+      captionBar.textContent = cleanText;
+      speakText(cleanText);
+    } catch (err) {
+      setExpression("confused");
+      const msg = "कनेक्शन या API key चेक करें।";
+      captionBar.textContent = msg + " (" + err.message + ")";
+      speakText(msg);
+    }
+  }
+
+  // ====== 7) HOLD-TO-TALK SPEECH RECOGNITION ======
+  const micBtn = document.getElementById("micBtn");
+  const micDot = document.getElementById("micDot");
+  const micLabel = document.getElementById("micLabel");
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  let recognition = null;
+  let finalTranscript = "";
+  let isHolding = false;
+
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = "hi-IN";
+    recognition.interimResults = true;
+    recognition.continuous = false;
+
+    recognition.onstart = () => {
+      micDot.className = "dot-ind red";
+      micLabel.textContent = "Listening...";
+    };
+
+    recognition.onresult = (event) => {
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript;
+        else interim += event.results[i][0].transcript;
+      }
+      captionBar.textContent = (finalTranscript + interim) || "सुन रहा हूँ...";
+    };
+
+    recognition.onend = () => {
+      micDot.className = "dot-ind";
+      micLabel.textContent = "Mic Ready";
+      micBtn.classList.remove("listening");
+      const spoken = finalTranscript.trim();
+      finalTranscript = "";
+      if (spoken) {
+        askGemini(spoken);
+      } else if (!isHolding) {
+        setExpression("neutral");
+        captionBar.textContent = "कुछ सुनाई नहीं दिया, फिर से बोलें।";
+      }
+    };
+
+    recognition.onerror = (e) => {
+      micDot.className = "dot-ind yellow";
+      micLabel.textContent = "Mic: " + e.error;
+      micBtn.classList.remove("listening");
+    };
+  } else {
+    micLabel.textContent = "No Speech API";
+  }
+
+  function startHold(e) {
+    e.preventDefault();
+    isHolding = true;
+    synth.cancel();
+    isSpeaking = false;
+    finalTranscript = "";
+    setExpression("listening");
+    micBtn.classList.add("listening");
+    captionBar.textContent = "सुन रहा हूँ... बोलिए";
+    try { if (recognition) recognition.start(); } catch (_) {}
+  }
+
+  function endHold(e) {
+    e.preventDefault();
+    isHolding = false;
+    micBtn.classList.remove("listening");
+    try { if (recognition) recognition.stop(); } catch (_) {}
+  }
+
+  micBtn.addEventListener("pointerdown", startHold);
+  micBtn.addEventListener("pointerup", endHold);
+  micBtn.addEventListener("pointercancel", endHold);
+
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ audio: true })
+      .then(s => s.getTracks().forEach(t => t.stop()))
+      .catch(() => { micLabel.textContent = "Mic Blocked"; });
+  }
+</script>
+</body>
+</html>
