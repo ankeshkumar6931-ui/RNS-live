@@ -75,12 +75,14 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 18px;
+      gap: 12px;
       z-index: 25;
+      padding: 0 76px 0 12px;
     }
     .mic-btn {
-      width: 66px;
-      height: 66px;
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
       border-radius: 50%;
       border: 2px solid #00e5ff;
       background: radial-gradient(circle at 30% 30%, #0d3a47, #05131a);
@@ -102,19 +104,59 @@
     }
 
     .text-btn {
-      padding: 10px 14px;
+      padding: 9px 12px;
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(20, 28, 38, 0.8);
+      background: rgba(20, 28, 38, 0.85);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Key Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #0d1520;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .modal-card h3 { font-size: 15px; color: #ffd43b; margin-bottom: 6px; }
+    .modal-card p { font-size: 12px; color: #9ec0d4; margin-bottom: 12px; line-height: 1.4; }
+    .key-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #2b3f54;
+      background: #060b11;
       color: #fff;
       font-size: 13px;
-      cursor: pointer;
+      margin-bottom: 12px;
+      user-select: text;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
     }
 
     /* Glowing Yellow Dot Button */
     .yellow-dot-btn {
       position: fixed;
-      right: 20px;
+      right: 18px;
       bottom: 24px;
       width: 44px;
       height: 44px;
@@ -162,6 +204,7 @@
       color: #fff;
       margin-bottom: 10px;
       font-size: 14px;
+      user-select: text;
     }
     .expr-grid {
       flex: 1;
@@ -193,19 +236,35 @@
   <canvas id="faceCanvas"></canvas>
 
   <div class="topbar">
-    <div class="badge"><span class="dot-ind" id="stateDot"></span><span id="stateLabel">IDLE • neutral</span></div>
+    <div class="badge"><span class="dot-ind" id="stateDot"></span><span id="stateLabel">ACTIVE • neutral</span></div>
     <div class="badge"><span class="dot-ind" id="micDot"></span><span id="micLabel">Mic Ready</span></div>
   </div>
 
-  <div class="caption-bar" id="captionBar">माइक बटन दबाकर बोलें (बोलने के बाद छोड़ दें)।</div>
+  <div class="caption-bar" id="captionBar">पहले 🔑 Key से अपनी API Key डालें, फिर माइक दबाकर बोलें।</div>
 
   <div class="controls">
-    <button class="text-btn" id="unlockAudioBtn">🔊 TTS टेस्ट</button>
+    <button class="text-btn" id="openKeyBtn">🔑 Key</button>
+    <button class="text-btn" id="unlockAudioBtn">🔊 TTS</button>
     <button class="mic-btn" id="micBtn" aria-label="Hold to Talk">🎤</button>
   </div>
 
   <button class="yellow-dot-btn" id="yellowDotBtn" title="Expressions"></button>
 
+  <!-- API Key Modal (Saved only in browser localStorage, not in code/GitHub) -->
+  <div class="modal-backdrop" id="keyModal">
+    <div class="modal-card">
+      <h3>Gemini API Key (लोकल ब्राउज़र)</h3>
+      <p>यह key सिर्फ़ आपके इसी ब्राउज़र में सेव होगी और कोड/GitHub फ़ाइल में नहीं लिखी जाएगी।</p>
+      <input type="password" class="key-input" id="keyInput" placeholder="यहाँ अपनी Gemini API Key पेस्ट करें..." autocomplete="off" />
+      <div class="modal-actions">
+        <button class="text-btn" id="clearKeyBtn">हटाएँ</button>
+        <button class="text-btn" id="cancelKeyBtn">बंद करें</button>
+        <button class="text-btn" id="saveKeyBtn" style="border-color:#00e5ff;color:#00e5ff;">सेव करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expressions Drawer -->
   <div class="drawer" id="drawer">
     <div class="drawer-header">
       <h2>सभी एक्सप्रेशंस (50+)</h2>
@@ -216,9 +275,39 @@
   </div>
 
 <script>
-  // ====== 1) GEMINI CONFIG ======
-  const GEMINI_API_KEY = "AIzaSyBe44Eb6n8eabBnprMb5UOQBiwHnC5zCUw";
+  // ====== 1) GEMINI CONFIG (No hardcoded key in file) ======
+  const STORAGE_KEY = "gemini_robot_api_key_v1";
   const GEMINI_MODEL = "gemini-3.5-flash-lite";
+
+  function getApiKey() {
+    return (localStorage.getItem(STORAGE_KEY) || "").trim();
+  }
+
+  const keyModal = document.getElementById("keyModal");
+  const keyInput = document.getElementById("keyInput");
+
+  document.getElementById("openKeyBtn").onclick = () => {
+    keyInput.value = getApiKey();
+    keyModal.classList.add("open");
+    keyInput.focus();
+  };
+  document.getElementById("cancelKeyBtn").onclick = () => keyModal.classList.remove("open");
+  document.getElementById("saveKeyBtn").onclick = () => {
+    const val = keyInput.value.trim();
+    if (val) {
+      localStorage.setItem(STORAGE_KEY, val);
+      captionBar.textContent = "API Key इस ब्राउज़र में सेव हो गई। अब माइक दबाकर बोलें।";
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
+      captionBar.textContent = "API Key खाली है।";
+    }
+    keyModal.classList.remove("open");
+  };
+  document.getElementById("clearKeyBtn").onclick = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    keyInput.value = "";
+    captionBar.textContent = "सेव की गई API Key हटा दी गई।";
+  };
 
   // ====== 2) 50 EXPRESSIONS LIST ======
   const EXPRESSIONS = [
@@ -543,6 +632,15 @@
 अगर यूज़र पूछे कि कौन-कौन से एक्सप्रेशन कर सकते हो, तो कुछ मुख्य नाम बताओ। अगर यूज़र कोई एक्सप्रेशन दिखाने को कहे, तो उस [EXPR:id] को भेजकर पूछो कि ये ठीक है कि नहीं।`;
 
   async function askGemini(userText) {
+    const apiKey = getApiKey();
+    if (!apiKey) {
+      setExpression("confused");
+      const msg = "कृपया पहले 🔑 Key बटन से अपनी API Key डालें।";
+      captionBar.textContent = msg;
+      speakText(msg);
+      return;
+    }
+
     setExpression("thinking");
     captionBar.textContent = "सोच रहा हूँ...";
 
@@ -550,7 +648,7 @@
     if (chatHistory.length > 10) chatHistory.splice(0, chatHistory.length - 10);
 
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
