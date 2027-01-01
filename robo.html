@@ -7,13 +7,14 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      background: #000;
+      background: #000000;
       color: #e6f7ff;
       font-family: system-ui, -apple-system, sans-serif;
       overflow: hidden;
       height: 100vh;
       width: 100vw;
       user-select: none;
+      transition: background-color 0.25s ease;
     }
     canvas { display: block; width: 100vw; height: 100vh; }
 
@@ -46,7 +47,7 @@
       flex-wrap: wrap;
     }
     .badge {
-      background: rgba(15, 25, 35, 0.82);
+      background: rgba(15, 25, 35, 0.84);
       border: 1px solid rgba(0, 229, 255, 0.35);
       padding: 5px 10px;
       border-radius: 999px;
@@ -56,7 +57,7 @@
       gap: 6px;
     }
     body.light-ui .badge {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       color: #0e1726;
       border-color: rgba(14, 23, 38, 0.25);
     }
@@ -72,7 +73,7 @@
       bottom: 92px;
       transform: translateX(-50%);
       max-width: 90vw;
-      background: rgba(10, 15, 22, 0.86);
+      background: rgba(10, 15, 22, 0.88);
       border: 1px solid rgba(0, 229, 255, 0.28);
       color: #dff8ff;
       padding: 8px 14px;
@@ -86,7 +87,7 @@
       min-height: 36px;
     }
     body.light-ui .caption-bar {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       color: #0e1726;
       border-color: rgba(14, 23, 38, 0.25);
     }
@@ -100,19 +101,20 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       z-index: 25;
-      padding: 0 76px 0 12px;
+      padding: 0 72px 0 10px;
+      flex-wrap: nowrap;
     }
     .mic-btn {
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
       flex-shrink: 0;
       border-radius: 50%;
       border: 2px solid #00e5ff;
       background: radial-gradient(circle at 30% 30%, #0d3a47, #05131a);
       color: #00e5ff;
-      font-size: 26px;
+      font-size: 24px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -129,13 +131,18 @@
     }
 
     .text-btn {
-      padding: 9px 12px;
+      padding: 8px 10px;
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(20, 28, 38, 0.88);
+      background: rgba(20, 28, 38, 0.9);
       color: #fff;
-      font-size: 12px;
+      font-size: 11px;
       cursor: pointer;
+      white-space: nowrap;
+    }
+    .text-btn.active-engine {
+      border-color: #2ed573;
+      color: #69f0ae;
     }
 
     /* Settings Modal */
@@ -275,15 +282,16 @@
   <div class="topbar">
     <div class="badge"><span class="dot-ind" id="stateDot"></span><span id="stateLabel">ACTIVE • neutral</span></div>
     <div class="badge"><span class="dot-ind" id="modeDot"></span><span id="modeLabel">Mode: Normal</span></div>
-    <div class="badge"><span class="dot-ind" id="ttsDot"></span><span id="ttsLabel">TTS: Browser</span></div>
+    <div class="badge"><span class="dot-ind" id="ttsDot"></span><span id="ttsLabel">TTS: Google</span></div>
     <div class="badge"><span class="dot-ind" id="micDot"></span><span id="micLabel">Mic Ready</span></div>
   </div>
 
-  <div class="caption-bar" id="captionBar">🔑 Key से Gemini और ElevenLabs की सेटिंग डालें, फिर माइक दबाकर बोलें।</div>
+  <div class="caption-bar" id="captionBar">🔑 Key से सेटिंग डालें, या Google / ElevenLabs बटन चुनकर माइक से बोलें।</div>
 
   <div class="controls">
     <button class="text-btn" id="openKeyBtn">🔑 Key</button>
-    <button class="text-btn" id="unlockAudioBtn">🔊 TTS</button>
+    <button class="text-btn active-engine" id="googleTtsBtn">Google TTS</button>
+    <button class="text-btn" id="elevenTtsBtn">ElevenLabs</button>
     <button class="mic-btn" id="micBtn" aria-label="Hold to Talk">🎤</button>
   </div>
 
@@ -303,6 +311,14 @@
 
       <label class="field-label" for="elevenVoiceInput">ElevenLabs Voice ID (बच्चे / क्यूट आवाज़)</label>
       <input type="text" class="key-input" id="elevenVoiceInput" placeholder="Voice ID यहाँ पेस्ट करें..." autocomplete="off" />
+
+      <label class="field-label" for="voiceThemeSelect">आवाज़ की थीम / टोन</label>
+      <select class="key-input" id="voiceThemeSelect">
+        <option value="cute_kid">क्यूट / बच्चे जैसी आवाज़</option>
+        <option value="playful">शरारती / मस्ती भरी आवाज़</option>
+        <option value="calm">शांत / नरम आवाज़</option>
+        <option value="energetic">जोशीली आवाज़</option>
+      </select>
 
       <div class="modal-actions">
         <button class="text-btn" id="clearKeyBtn">हटाएँ</button>
@@ -327,18 +343,25 @@
   const GEMINI_STORAGE_KEY = "gemini_robot_api_key_v1";
   const ELEVEN_KEY_STORAGE = "elevenlabs_robot_api_key_v1";
   const ELEVEN_VOICE_STORAGE = "elevenlabs_robot_voice_id_v1";
+  const TTS_ENGINE_STORAGE = "robot_tts_engine_v1";
+  const VOICE_THEME_STORAGE = "robot_voice_theme_v1";
   const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
   function getGeminiKey() { return (localStorage.getItem(GEMINI_STORAGE_KEY) || "").trim(); }
   function getElevenKey() { return (localStorage.getItem(ELEVEN_KEY_STORAGE) || "").trim(); }
   function getElevenVoice() { return (localStorage.getItem(ELEVEN_VOICE_STORAGE) || "").trim(); }
+  function getTtsEngine() { return localStorage.getItem(TTS_ENGINE_STORAGE) || "google"; }
+  function getVoiceTheme() { return localStorage.getItem(VOICE_THEME_STORAGE) || "cute_kid"; }
 
   const keyModal = document.getElementById("keyModal");
   const keyInput = document.getElementById("keyInput");
   const elevenKeyInput = document.getElementById("elevenKeyInput");
   const elevenVoiceInput = document.getElementById("elevenVoiceInput");
+  const voiceThemeSelect = document.getElementById("voiceThemeSelect");
   const ttsDot = document.getElementById("ttsDot");
   const ttsLabel = document.getElementById("ttsLabel");
+  const googleTtsBtn = document.getElementById("googleTtsBtn");
+  const elevenTtsBtn = document.getElementById("elevenTtsBtn");
   const modeDot = document.getElementById("modeDot");
   const modeLabel = document.getElementById("modeLabel");
 
@@ -350,17 +373,44 @@
   }
   refreshModeBadge();
 
-  function refreshTtsBadge() {
-    const activeEleven = Boolean(getElevenKey() && getElevenVoice());
-    ttsDot.className = "dot-ind " + (activeEleven ? "green" : "");
-    ttsLabel.textContent = activeEleven ? "TTS: ElevenLabs" : "TTS: Browser";
+  function refreshTtsUI() {
+    const engine = getTtsEngine();
+    const hasEleven = Boolean(getElevenKey() && getElevenVoice());
+    googleTtsBtn.classList.toggle("active-engine", engine === "google");
+    elevenTtsBtn.classList.toggle("active-engine", engine === "elevenlabs");
+    if (engine === "elevenlabs") {
+      ttsDot.className = "dot-ind " + (hasEleven ? "green" : "yellow");
+      ttsLabel.textContent = hasEleven ? "TTS: ElevenLabs" : "TTS: ElevenLabs (Key?)";
+    } else {
+      ttsDot.className = "dot-ind";
+      ttsLabel.textContent = "TTS: Google";
+    }
   }
-  refreshTtsBadge();
+  refreshTtsUI();
+
+  googleTtsBtn.onclick = () => {
+    localStorage.setItem(TTS_ENGINE_STORAGE, "google");
+    refreshTtsUI();
+    captionBar.textContent = "Google TTS चुना गया है।";
+    speakText("गूगल टीटीएस चालू है।");
+  };
+
+  elevenTtsBtn.onclick = () => {
+    localStorage.setItem(TTS_ENGINE_STORAGE, "elevenlabs");
+    refreshTtsUI();
+    if (!getElevenKey() || !getElevenVoice()) {
+      captionBar.textContent = "ElevenLabs के लिए 🔑 Key में API Key और Voice ID डालें।";
+    } else {
+      captionBar.textContent = "ElevenLabs TTS चुना गया है।";
+      speakText("इलेवनलैब्स टीटीएस चालू है।");
+    }
+  };
 
   document.getElementById("openKeyBtn").onclick = () => {
     keyInput.value = getGeminiKey();
     elevenKeyInput.value = getElevenKey();
     elevenVoiceInput.value = getElevenVoice();
+    voiceThemeSelect.value = getVoiceTheme();
     keyModal.classList.add("open");
     keyInput.focus();
   };
@@ -369,6 +419,7 @@
     const gVal = keyInput.value.trim();
     const eKey = elevenKeyInput.value.trim();
     const eVoice = elevenVoiceInput.value.trim();
+    const vTheme = voiceThemeSelect.value;
 
     if (gVal) localStorage.setItem(GEMINI_STORAGE_KEY, gVal);
     else localStorage.removeItem(GEMINI_STORAGE_KEY);
@@ -379,7 +430,8 @@
     if (eVoice) localStorage.setItem(ELEVEN_VOICE_STORAGE, eVoice);
     else localStorage.removeItem(ELEVEN_VOICE_STORAGE);
 
-    refreshTtsBadge();
+    localStorage.setItem(VOICE_THEME_STORAGE, vTheme);
+    refreshTtsUI();
     captionBar.textContent = "सेटिंग्स लोकल ब्राउज़र में सेव हो गई हैं।";
     keyModal.classList.remove("open");
   };
@@ -390,7 +442,7 @@
     keyInput.value = "";
     elevenKeyInput.value = "";
     elevenVoiceInput.value = "";
-    refreshTtsBadge();
+    refreshTtsUI();
     captionBar.textContent = "सेव की गई Keys और Voice ID हटा दी गई हैं।";
   };
 
@@ -464,7 +516,6 @@
     { id: "loading", hi: "सिस्टम अपडेट / लोडिंग", en: "Processing / Sync", cat: "mode", color: "#00e5ff" }
   ];
 
-  // Maps bracket tags (used only for animation, never spoken or shown in text) to expression IDs
   const BRACKET_TAG_TO_EXPR = [
     { match: ["मुस्कुरा", "smile", "smiling"], expr: "smiling" },
     { match: ["हँस", "हंस", "laugh", "giggle", "chuckle"], expr: "laughing" },
@@ -477,7 +528,7 @@
     { match: ["कमज़ोर", "weak", "फुसफुस", "whisper", "नरम", "soft"], expr: "content" },
     { match: ["नींद", "sleepy", "drowsy"], expr: "drowsy" },
     { match: ["कहानी", "story"], expr: "storytelling" },
-    { match: ["आँख मार", "wink", "flirt"], expr: "wink" },
+    { match: ["आँख मार", "आंख मार", "wink", "flirt"], expr: "wink" },
     { match: ["सीटी", "whistle"], expr: "whistle" },
     { match: ["राहत", "relieved"], expr: "relieved" }
   ];
@@ -501,7 +552,6 @@
       }
     }
 
-    // Remove all [ ... ] tags so neither UI caption nor TTS ever sees or speaks them
     const cleanText = rawReply
       .replace(/\[[^\]]*\]/g, " ")
       .replace(/\s+/g, " ")
@@ -720,7 +770,7 @@
     return empty[0];
   }
 
-  function startTicTacToe(robotStartsFirst = true) {
+  function startTicTacToe(robotStartsFirst = null) {
     stopHiddenVideo(true);
     ttt.prevBg = uiTheme.bgColor;
     ttt.active = true;
@@ -729,13 +779,16 @@
     ttt.board = Array(9).fill(null);
     ttt.winner = null;
     ttt.gridProgress = 0;
-    ttt.turn = robotStartsFirst ? "R" : "H";
+
+    // Default: user goes first so user can tap center/any cell; occasionally robot takes first move
+    const decidedRobotFirst = robotStartsFirst !== null ? robotStartsFirst : (Math.random() < 0.25);
+    ttt.turn = decidedRobotFirst ? "R" : "H";
     applyBackground("#ffffff");
     setExpression("game_mode");
 
-    const intro = robotStartsFirst
+    const intro = decidedRobotFirst
       ? "ठीक है, खेलते हैं! मैं पहली चाल चल रहा हूँ, फिर तुम्हारी बारी।"
-      : "ठीक है, खेलते हैं! तुम्हारी पाली है, पहले तुम चाल चलो।";
+      : "ठीक है, खेलते हैं! तुम्हारी चाल है, पहले तुम किसी भी खाने पर टैप करो।";
     captionBar.textContent = intro;
 
     speakText(intro, () => {
@@ -770,7 +823,7 @@
     }
 
     ttt.turn = "H";
-    const line = "तुम्हारी पाली!";
+    const line = "तुम्हारी चाल!";
     captionBar.textContent = line;
     speakText(line);
   }
@@ -1132,10 +1185,11 @@
       ctx.save();
       ctx.translate(cx + side * gap, cy);
       if (currentExpr === "wink" && side === 1) {
+        const winkOpen = 0.5 + 0.5 * Math.sin(t * 8);
         ctx.strokeStyle = color;
         ctx.lineWidth = 7;
         ctx.beginPath();
-        ctx.arc(0, 0, baseW * 0.42, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.arc(0, 0, baseW * 0.45, 0.1 * Math.PI, (0.9 + winkOpen * 0.1) * Math.PI);
         ctx.stroke();
       } else {
         const localTilt = currentExpr === "mischievous" && side === 1 ? 0.2 : side * curParams.tilt;
@@ -1253,10 +1307,17 @@
   document.getElementById("closeDrawerBtn").onclick = () => drawer.classList.remove("open");
   searchInput.oninput = (e) => renderGrid(e.target.value);
 
-  // ====== 8) ELEVENLABS + BROWSER TTS ======
+  // ====== 8) GOOGLE & ELEVENLABS TTS + VOICE THEMES ======
   const synth = window.speechSynthesis;
   const elevenAudio = document.getElementById("elevenAudio");
   let preferredVoice = null;
+
+  const VOICE_THEMES = {
+    cute_kid: { rate: 1.08, pitch: 1.25 },
+    playful: { rate: 1.12, pitch: 1.18 },
+    calm: { rate: 0.94, pitch: 1.0 },
+    energetic: { rate: 1.15, pitch: 1.12 }
+  };
 
   function loadVoices() {
     const voices = synth.getVoices();
@@ -1279,13 +1340,14 @@
     updateUI();
   }
 
-  function speakBrowserFallback(text, onDone) {
+  function speakGoogleTts(text, onDone) {
+    const themeCfg = VOICE_THEMES[getVoiceTheme()] || VOICE_THEMES.cute_kid;
     const utter = new SpeechSynthesisUtterance(text);
     const hasLatin = /[A-Za-z]/.test(text) && !/[\u0900-\u097F]/.test(text);
     utter.lang = hasLatin ? "en-US" : "hi-IN";
     if (!hasLatin && preferredVoice) utter.voice = preferredVoice;
-    utter.rate = 1.05;
-    utter.pitch = 1.12;
+    utter.rate = themeCfg.rate;
+    utter.pitch = themeCfg.pitch;
     let done = false;
     const finish = () => {
       if (done) return;
@@ -1301,15 +1363,15 @@
   }
 
   async function speakText(text, onDone) {
-    // Strip any bracket tags before speaking so tags are strictly for animation
     const spokenText = (text || "").replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
     if (!spokenText) { if (onDone) onDone(); return; }
 
     stopAllSpeech();
+    const engine = getTtsEngine();
     const eKey = getElevenKey();
     const eVoice = getElevenVoice();
 
-    if (eKey && eVoice) {
+    if (engine === "elevenlabs" && eKey && eVoice) {
       try {
         isSpeaking = true;
         updateUI();
@@ -1337,24 +1399,18 @@
         };
         elevenAudio.onerror = () => {
           URL.revokeObjectURL(url);
-          speakBrowserFallback(spokenText, onDone);
+          speakGoogleTts(spokenText, onDone);
         };
         await elevenAudio.play();
         return;
       } catch (_) {
-        speakBrowserFallback(spokenText, onDone);
+        speakGoogleTts(spokenText, onDone);
         return;
       }
     }
 
-    speakBrowserFallback(spokenText, onDone);
+    speakGoogleTts(spokenText, onDone);
   }
-
-  document.getElementById("unlockAudioBtn").onclick = () => {
-    setExpression("welcoming");
-    captionBar.textContent = "नमस्ते! आवाज़ और एक्सप्रेशन तैयार हैं।";
-    speakText("नमस्ते! आवाज़ और एक्सप्रेशन तैयार हैं।");
-  };
 
   // ====== 9) MEDIA TRIGGERS & COMPLETION FLOW ======
   function pickNextSongIndex(preferredLang = null, forceDifferent = false) {
@@ -1442,22 +1498,31 @@
   function parseColorFromText(text) {
     const t = text.toLowerCase();
     const map = [
-      { keys: ["white", "सफेद", "सफ़ेद"], hex: "#ffffff" },
-      { keys: ["black", "काला", "काली"], hex: "#000000" },
-      { keys: ["red", "लाल"], hex: "#ff3b30" },
-      { keys: ["blue", "नीला", "नीली"], hex: "#00a8ff" },
-      { keys: ["green", "हरा", "हरी"], hex: "#2ed573" },
-      { keys: ["yellow", "पीला", "पीली"], hex: "#ffd43b" },
-      { keys: ["pink", "गुलाबी"], hex: "#ff6b9d" },
-      { keys: ["purple", "बैंगनी"], hex: "#b388ff" },
+      { keys: ["white", "सफेद", "सफ़ेद", "वाइट"], hex: "#ffffff" },
+      { keys: ["black", "काला", "काली", "ब्लैक"], hex: "#000000" },
+      { keys: ["red", "लाल", "रेड"], hex: "#ff3b30" },
+      { keys: ["blue", "नीला", "नीली", "ब्लू"], hex: "#00a8ff" },
+      { keys: ["green", "हरा", "हरी", "ग्रीन"], hex: "#2ed573" },
+      { keys: ["yellow", "पीला", "पीली", "येलो"], hex: "#ffd43b" },
+      { keys: ["pink", "गुलाबी", "पिंक"], hex: "#ff6b9d" },
+      { keys: ["purple", "बैंगनी", "पर्पल"], hex: "#b388ff" },
       { keys: ["cyan", "सियान", "आसमानी"], hex: "#00e5ff" },
-      { keys: ["orange", "नारंगी"], hex: "#ff9100" }
+      { keys: ["orange", "नारंगी", "ऑरेंज"], hex: "#ff9100" }
     ];
     for (const item of map) {
       if (item.keys.some(k => t.includes(k))) return item.hex;
     }
     const hexMatch = t.match(/#[0-9a-f]{6}/i);
     return hexMatch ? hexMatch[0] : null;
+  }
+
+  function parseVoiceThemeFromText(text) {
+    const t = text.toLowerCase();
+    if (t.includes("क्यूट") || t.includes("बच्चे") || t.includes("cute") || t.includes("kid")) return "cute_kid";
+    if (t.includes("शरारत") || t.includes("मस्ती") || t.includes("playful")) return "playful";
+    if (t.includes("शांत") || t.includes("नरम") || t.includes("calm")) return "calm";
+    if (t.includes("जोश") || t.includes("energetic")) return "energetic";
+    return null;
   }
 
   function handleDirectModeOrAskGemini(userText) {
@@ -1482,6 +1547,27 @@
       return;
     }
 
+    // Voice theme change via speech
+    const voiceTheme = parseVoiceThemeFromText(t);
+    if (voiceTheme && (t.includes("आवाज़") || t.includes("आवाज") || t.includes("voice") || t.includes("थीम") || t.includes("टोन"))) {
+      localStorage.setItem(VOICE_THEME_STORAGE, voiceTheme);
+      setExpression("smiling");
+      const line = "ठीक है, मैंने अपनी आवाज़ की थीम बदल दी है।";
+      captionBar.textContent = line;
+      speakText(line);
+      return;
+    }
+
+    // Wink / Flirt command
+    if (t.includes("आँख मार") || t.includes("आंख मार") || t.includes("wink") || t.includes("फ्लर्ट") || t.includes("फ़्लर्ट") || t.includes("flirt")) {
+      setExpression("wink");
+      const line = "लो, आँख मार दी!";
+      captionBar.textContent = line;
+      speakText(line);
+      return;
+    }
+
+    // Tic-Tac-Toe controls
     if (ttt.active && (t.includes("नहीं खेलेंगे") || t.includes("बंद करो") || t.includes("stop game") || t.includes("quit game"))) {
       endTicTacToe();
       return;
@@ -1495,12 +1581,14 @@
       });
       return;
     }
-    if (t.includes("tic-tac-toe") || t.includes("tic tac toe") || (t.includes("खेलते हैं") && t.includes("गेम"))) {
-      const userFirst = t.includes("मैं पहले") || t.includes("मेरी बारी");
-      startTicTacToe(!userFirst);
+    if (t.includes("tic-tac-toe") || t.includes("tic tac toe") || t.includes("टिक टैग") || t.includes("टिक टैक") || (t.includes("खेलते हैं") && t.includes("गेम"))) {
+      const userFirst = t.includes("मैं पहले") || t.includes("मेरी बारी") || t.includes("मेरी चाल");
+      const robotFirst = t.includes("तुम पहले") || t.includes("तुम्हारी बारी") || t.includes("तुम्हारी चाल");
+      startTicTacToe(robotFirst ? true : (userFirst ? false : null));
       return;
     }
 
+    // Explicit eye / background color commands
     const detectedColor = parseColorFromText(t);
     if (detectedColor && (t.includes("आँख") || t.includes("आंख") || t.includes("eyes") || t.includes("eye"))) {
       uiTheme.eyeColorOverride = detectedColor;
@@ -1519,6 +1607,7 @@
       return;
     }
 
+    // Media requests
     if (t.includes("बादशाह") || t.includes("badshah") || t.includes("कोकैना") || t.includes("kokaina")) {
       startSong({ forceNext: true, specificTrack: TRACKS.badshah, showDisc: true });
       return;
