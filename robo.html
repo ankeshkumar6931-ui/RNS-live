@@ -161,9 +161,9 @@
       left: 8px;
       right: 8px;
       bottom: calc(92px + env(safe-area-inset-bottom));
-      max-height: 44%;
+      max-height: 46%;
       overflow: auto;
-      max-width: 700px;
+      max-width: 720px;
       margin: auto;
     }
     #list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -240,7 +240,7 @@
   </div>
 
   <div id="menu">
-    <input id="q" placeholder="कमांड खोजें, जैसे: गिटार, नाचना, सोफा उठाना..." />
+    <input id="q" placeholder="एक्सप्रेशन या कमांड खोजें, जैसे: दौड़ना, कुर्सी पर बैठना, खुश..." />
     <div id="list"></div>
   </div>
 
@@ -282,14 +282,10 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    // =========================================================================
-    // 1) MEDIA & LINK CATALOG (RADIO PLAYBACK + SINGING + BACHKANA + POEM + PAPA)
-    // =========================================================================
     const GEMINI_MODEL = "gemini-3.5-flash-lite";
     const CLOUDINARY_TV_URL = "https://res.cloudinary.com/vijvpsmy/video/upload/v1797093388/vawzqj2vjp6o5ytsd0qs.mp4";
     const ANTIVIRUS_LINK = "";
 
-    // रेडियो से बजाने वाले रिकॉर्डेड गाने (बिना गिटार — रेडियो के पास जाकर बजेगा और गाना खत्म होने तक डांस लूप चलेगा)
     const RADIO_SONGS = [
       { id: "2Vv-BfVoq4g", title: "Perfect — Ed Sheeran", aliases: ["perfect", "ed sheeran", "परफेक्ट"] },
       { id: "IpFX2vq8HKw", title: "blue — yung kai", aliases: ["blue", "yung kai", "ब्लू"] },
@@ -307,7 +303,6 @@
       { id: "JGwWNGJdvx8", title: "Shape of You — Ed Sheeran", aliases: ["shape of you", "शेप ऑफ यू"] }
     ];
 
-    // गाने वाले लिंक्स (सोफ़े पर बैठकर गिटार लेकर गाएगा — हिंदी/इंग्लिश मिक्स, भोजपुरी, बेबी, बचकाना, पोएम, पापा)
     const SINGING_SONGS = [
       { id: "-B-Hlk6za2M", title: "हिंदी-इंग्लिश मिक्स गाना 1", tag: "mix" },
       { id: "Jx84t12b49g", title: "हिंदी-इंग्लिश मिक्स गाना 2", tag: "mix" },
@@ -328,11 +323,11 @@
     };
 
     const STORAGE = {
-      gemKey: "golu_3d_gemini_key_v2",
-      elKey: "golu_3d_eleven_key_v2",
-      elVoice: "golu_3d_eleven_voice_v2",
-      ttsEngine: "golu_3d_tts_engine_v2",
-      tone: "golu_3d_voice_tone_v2"
+      gemKey: "golu_3d_gemini_key_v3",
+      elKey: "golu_3d_eleven_key_v3",
+      elVoice: "golu_3d_eleven_voice_v3",
+      ttsEngine: "golu_3d_tts_engine_v3",
+      tone: "golu_3d_voice_tone_v3"
     };
 
     const getGemKey = () => (localStorage.getItem(STORAGE.gemKey) || "").trim();
@@ -400,7 +395,6 @@
       return g;
     };
 
-    // घर और फर्नीचर
     for (let i = 0; i < 12; i++) box(1, 0.1, 9, i % 2 ? "#b9804f" : "#c78f5c", sc, i - 5.5, -0.05, 0);
     box(12, 6, 0.2, "#f1d9b5", sc, 0, 3, -4.4);
     box(0.2, 6, 9, "#e8c9a0", sc, -6.1, 3, 0);
@@ -474,7 +468,6 @@
     const fish = [0, 1, 2].map((i) => ball(0.08, ["#ff8a1f", "#ffd23c", "#ff4f6d"][i], sc, -1.9, 0.95 + i * 0.17, -3.75));
     fish.forEach((f) => f.scale.set(1.5, 0.9, 0.6));
 
-    // कैरेक्टर गोलू
     const skin = M("#f2ab7c", 0.55), shirt = M("#ffb820"), pant = M("#2d5fa8"), dark = M("#2a1a14", 0.35), shoe = M("#d9443b", 0.4);
     const hero = grp(), body = grp(hero), hips = grp(body, 0, 1, 0), torso = grp(hips);
     ball(0.3, pant, hips, 0, 0.05, 0).scale.set(1.15, 0.8, 0.9);
@@ -521,7 +514,6 @@
     [aL, aR].forEach((a) => ball(0.12, skin, a[2], 0, 0, 0));
     [lL, lR].forEach((l) => ball(0.15, shoe, l[2], 0, 0, 0.08).scale.set(1, 0.65, 1.6));
 
-    // प्रॉप्स (गिटार, कागज़/पर्ची, पोएम माइक, गुलाब, आदि)
     const prop = {};
     const P = (n, p, x, y, z) => {
       const g = grp(p, x, y, z);
@@ -539,11 +531,9 @@
     const rp = grp(g);
     tor(1.35, 0.025, "#e33", rp, 0, 0, 0, PI).rotation.z = PI;
 
-    // हाथ में पकड़ने वाला कागज़/पर्ची (सूची देखते हुए बताने के लिए)
     g = P("paper", aR[2], 0, -0.1, 0.15);
     box(0.42, 0.52, 0.02, "#fffdf0", g, 0, 0, 0);
 
-    // कविता सुनाते समय हाथ में आने वाला माइक
     g = P("poemMic", aR[2], 0, -0.1, 0.08);
     cyl(0.03, 0.025, 0.22, "#222", g, 0, -0.08, 0);
     ball(0.06, "#555", g, 0, 0.05, 0);
@@ -569,11 +559,12 @@
     const notes = [0, 1, 2].map(() => ball(0.07, "#7b3fe4", sc, -4.4, 1.4, 0.4));
 
     // =========================================================================
-    // 3) AUDIO, YOUTUBE BACKGROUND & TRACK END LOOP
+    // 3) AUDIO & YOUTUBE PLAYBACK
     // =========================================================================
     let ac = null, radioOn = false, tvOn = false, broken = false, note = 0;
     let staySeatedPose = false, staySleepingPose = false;
-    let activeTrackMode = "none"; // "none" | "radio" | "singing" | "poem" | "bachkana" | "papa"
+    let sofaHeld = false, tvHeld = false;
+    let activeTrackMode = "none";
     let currentSingIndex = 0, currentRadioIndex = 0, currentPoemIndex = 0;
     let interruptedByMic = false;
 
@@ -694,7 +685,7 @@
     }
 
     // =========================================================================
-    // 4) TTS (GOOGLE & ELEVENLABS) + SPEAKING STATE
+    // 4) TTS (GOOGLE & ELEVENLABS)
     // =========================================================================
     const synth = window.speechSynthesis;
     const elAudio = $("elAudio");
@@ -781,7 +772,7 @@
     }
 
     // =========================================================================
-    // 5) POSES, CONTINUOUS DANCE LOOP, GUITAR, POEM MIC & TASK QUEUE
+    // 5) POSES, ACTIONS & 34 EMOTIONS × 3 INTENSITIES
     // =========================================================================
     const base = () => ({
       aL: [0, 0.12, -0.15], aR: [0, 0.12, -0.15],
@@ -806,7 +797,6 @@
       both(p, -0.5, 0.15, -0.6);
     };
 
-    // अलग-अलग डांस स्टाइल्स जो गाना खत्म होने तक लूप में चलते रहते हैं
     const multiDanceLoop = (p, t) => {
       const cycle = Math.floor(t / 2.2) % 3;
       p.sm = 1;
@@ -829,7 +819,6 @@
       }
     };
 
-    // गिटार बजाते हुए सुर में खोया हुआ भाव
     const guitarSingingPose = (p, t) => {
       sit(p, 0.7);
       p.aR = [-0.5, 0.15, -1.5 + S(t * 11) * 0.25];
@@ -901,6 +890,140 @@
       p.lL = [-1 + S(t * 11), 0, 1];
       p.lR = [-1 - S(t * 11), 0, 1];
     }, { d: 5 });
+    add("लोटपोट", (p, t) => {
+      laugh(p, t, 1.2);
+      p.rx = -PI / 2;
+      p.y = 0.4;
+      p.ry = S(t * 5) * 0.8;
+      p.lL = [-1 + S(t * 11), 0, 1];
+      p.lR = [-1 - S(t * 11), 0, 1];
+    }, { d: 5 });
+
+    add("दौड़ना", (p, t) => walk(p, t, 13), { run: 1, d: 6 });
+    add("टहलना", (p, t) => walk(p, t, 7), { run: 0.45, d: 6 });
+    add("घूमना", (p, t) => { p.ry = t * 5; both(p, 0, 1.5, 0); }, { d: 4 });
+    add("कूदना", (p, t) => {
+      const j = Math.max(0, S(t * 5));
+      p.y = j * 0.9;
+      both(p, 0, 0.3 + j * 2.4, -0.2);
+      p.lL = p.lR = [-j * 0.5, 0, j];
+    }, { d: 4 });
+    add("रस्सी कूदना", (p, t) => {
+      rp.rotation.x = t * 8;
+      p.y = Math.max(0, -Math.cos(t * 8)) * 0.35;
+      both(p, -0.2, 0.8, -0.6);
+    }, { on: show("rope"), off: hide("rope"), d: 6 });
+    add("जंपिंग जैक", (p, t) => {
+      const j = (S(t * 7) + 1) / 2;
+      both(p, 0, 0.2 + j * 2.6, 0);
+      p.lL = [0, -j * 0.5, 0];
+      p.lR = [0, j * 0.5, 0];
+      p.y = Math.abs(S(t * 7)) * 0.15;
+    }, { d: 5 });
+    add("उठक-बैठक", (p, t) => {
+      const j = (1 - Math.cos(t * 4)) / 2;
+      p.y = -j * 0.4;
+      p.lL = p.lR = [-j * 1.2, 0, j * 2];
+      both(p, -1.5, 0.1, 0);
+    }, { d: 5 });
+    add("बॉक्सिंग", (p, t) => {
+      const s = S(t * 10);
+      p.aL = [s > 0 ? -1.5 : -0.5, 0.2, s > 0 ? 0 : -2];
+      p.aR = [s < 0 ? -1.5 : -0.5, 0.2, s < 0 ? 0 : -2];
+      p.ba = 0.4;
+    }, { d: 4 });
+    add("किक मारना", (p, t) => {
+      const k = Math.max(0, S(t * 5));
+      p.lR = [-k * 1.6, 0, 0];
+      p.tx = -k * 0.2;
+      both(p, 0, 0.9, -0.5);
+    }, { d: 4 });
+
+    add("कुर्सी पर बैठना", (p) => sit(p, 0.6), { at: "chair", d: 1e9, holdSeated: "chair" });
+    add("सोफ़े पर बैठना", (p) => sit(p, 0.7), { at: "sofa", d: 1e9, holdSeated: "sofa" });
+    add("बेड पर सोना", (p, t) => { p.rx = -PI / 2; p.y = 0.98; p.ey = 0.05; p.op = 0.15 + S(t * 2) * 0.12; p.sm = 0.2; }, { at: "bed", d: 1e9, holdSleeping: true });
+    add("बेड के नीचे छुपना", (p) => { p.rx = -PI / 2; p.y = 0.2; p.ey = 1.3; p.sm = 0; }, { at: "under", small: true, d: 6 });
+    add("डरकर छुपना", (p, t) => { p.rx = -PI / 2; p.y = 0.2; p.ey = 1.4; p.hz = S(t * 14) * 0.12; p.sm = -0.6; }, { at: "under", small: true, d: 6 });
+
+    // सोफ़ा व टीवी उठाना, रखना और फेंकना
+    add("सोफ़ा उठाना", (p) => { both(p, 0, 2.9, -0.2); p.ba = 0.4; p.sm = -0.5; }, {
+      at: "sofa",
+      d: 3.5,
+      off: () => { sofaHeld = true; }
+    });
+    add("सोफ़ा फेंकना", (p, t) => {
+      p.aL = [-1.4, 0.4, -0.4];
+      p.aR = [-1.4, 0.4, -0.4];
+      p.tx = -0.25;
+      sofa.position.x = -3.6 + Math.min(1, t * 2.5) * 4.2;
+      sofa.position.y = Math.max(0, Math.sin(Math.min(1, t * 2) * PI) * 2.2);
+      sofa.rotation.z = Math.min(1, t * 2) * 0.7;
+    }, {
+      d: 2.5,
+      off: () => {
+        sofaHeld = false;
+        setTimeout(() => { sofa.position.set(-3.6, 0, -2.4); sofa.rotation.z = 0; }, 1600);
+      }
+    });
+
+    add("टीवी उठाना", (p) => { both(p, 0, 2.8, -0.3); p.ba = 0.3; }, {
+      at: "tv",
+      d: 3,
+      off: () => { tvHeld = true; }
+    });
+    add("टीवी लेकर दौड़ना", (p, t) => {
+      walk(p, t, 12);
+      both(p, -1.4, -0.1, -0.3);
+    }, {
+      run: 0.9,
+      d: 5.5,
+      off: () => { tvHeld = true; tv.position.set(0, 0.6, -3.8); }
+    });
+    add("टीवी फेंकना", (p, t) => {
+      p.aL = [-1.3, 0.3, -0.3];
+      p.aR = [-1.3, 0.3, -0.3];
+      tv.position.z = -3.8 + Math.min(1, t * 2.5) * 3.5;
+      tv.position.y = 0.6 + Math.max(0, Math.sin(Math.min(1, t * 2) * PI) * 1.8);
+      tv.rotation.x = Math.min(1, t * 2) * 0.9;
+    }, {
+      d: 2.5,
+      off: () => {
+        tvHeld = false;
+        setTimeout(() => { tv.position.set(0, 0.6, -3.8); tv.rotation.x = 0; }, 1600);
+      }
+    });
+    add("टीवी तोड़ना", (p, t) => {
+      p.aR = [-1.5 + S(t * 12), 0.2, -0.4];
+      p.ba = 0.5;
+      p.sm = -1;
+    }, {
+      at: "tv",
+      d: 2.5,
+      off: () => { broken = true; tvOn = false; tv.rotation.z = 0.2; beep(80, 0.8, 0.3); }
+    });
+    add("टीवी ठीक करना", (p, t) => {
+      p.tx = 0.3;
+      p.aR = [-1.3 + S(t * 9) * 0.2, 0, -0.5];
+    }, {
+      at: "tv",
+      d: 3.5,
+      off: () => { broken = false; tv.rotation.z = 0; }
+    });
+
+    add("टीवी चालू करना", (p) => { p.aR = [-1.5, 0.1, 0]; }, {
+      at: "tv",
+      d: 1.8,
+      off: () => {
+        if (!broken) playCloudinaryOnTv(() => {
+          enqueueSteps([{ action: "टीवी उठाना", sayText: "वीडियो खत्म हो गया, टीवी उठा देता हूँ!" }]);
+        });
+      }
+    });
+    add("टीवी बंद करना", (p) => { p.aR = [-1.5, 0.1, 0]; }, { at: "tv", d: 1.5, off: () => stopMediaPlayback() });
+    add("रेडियो चालू करना", (p) => { p.aR = [-1.2, 0.1, -0.3]; }, { at: "radio", d: 1.5, off: () => { radioOn = true; } });
+    add("रेडियो बंद करना", (p) => { p.aR = [-1.2, 0.1, -0.3]; }, { at: "radio", d: 1.5, off: () => { radioOn = false; stopMediaPlayback(); } });
+    add("रेडियो पर डांस", multiDanceLoop, { at: "radio", d: 1e9, loopWhileTrack: true });
+
     add("कागज़ देखकर बताना", (p, t) => {
       p.aR = [-0.75, -0.1, -1.7];
       p.hx = 0.28 + S(t * 2) * 0.08;
@@ -923,30 +1046,30 @@
       p.sm = 1;
       p.op = 0.4 + Math.abs(S(t * 9)) * 0.5;
     }, { d: 1e9, loopWhileTrack: true });
-    add("रेडियो पर डांस", multiDanceLoop, { at: "radio", d: 1e9, loopWhileTrack: true });
+
     add("नाचना", multiDanceLoop, { d: 6 });
     add("भांगड़ा", multiDanceLoop, { d: 6 });
-    add("घूमना", (p, t) => { p.ry = t * 5; both(p, 0, 1.5, 0); }, { d: 4 });
-    add("दौड़ना", (p, t) => walk(p, t, 13), { run: 1, d: 6 });
-    add("टहलना", (p, t) => walk(p, t, 7), { run: 0.45, d: 6 });
-    add("कूदना", (p, t) => {
-      const j = Math.max(0, S(t * 5));
-      p.y = j * 0.9;
-      both(p, 0, 0.3 + j * 2.4, -0.2);
-      p.lL = p.lR = [-j * 0.5, 0, j];
-    }, { d: 4 });
-    add("रस्सी कूदना", (p, t) => {
-      rp.rotation.x = t * 8;
-      p.y = Math.max(0, -Math.cos(t * 8)) * 0.35;
-      both(p, -0.2, 0.8, -0.6);
-    }, { on: show("rope"), off: hide("rope"), d: 6 });
     add("हाथ हिलाना", (p, t) => { p.aR = [0, 2.5 + S(t * 10) * 0.35, -0.3]; p.sm = 1; }, { d: 3.5 });
     add("ताली बजाना", (p, t) => {
       both(p, -1.1, -0.25 + Math.abs(S(t * 10)) * 0.4, -0.8);
       if (t * 3 > note) { note = Math.ceil(t * 3); beep(900, 0.05, 0.1); }
     }, { d: 3.5 });
     add("नमस्ते", (p) => { both(p, -0.6, -0.35, -1.8); p.hx = 0.25; p.tx = 0.15; }, { d: 3 });
+    add("सलाम", (p) => { p.aR = [-0.4, 1.5, -2.2]; p.sm = 0.4; }, { d: 3 });
+    add("झुककर प्रणाम", (p) => { p.tx = 1.1; both(p, -1, 0, 0); p.ey = 0.2; }, { d: 3 });
+    add("आँखें बंद करना", (p) => { p.ey = 0.05; }, { d: 4 });
     add("आँख मारना", (p) => { p.wink = 1; p.sm = 1; p.hz = 0.2; }, { d: 3 });
+    add("घूरना", (p) => { p.ba = 0.25; p.ey = 1.35; p.sm = 0; p.hx = 0.15; p.tx = 0.15; }, { d: 4 });
+    add("तैरना", (p, t) => {
+      p.tx = 1.2;
+      p.aL = [-(t * 5 % 6.28), 0.2, 0];
+      p.aR = [-((t * 5 + PI) % 6.28), 0.2, 0];
+      p.lL = [S(t * 9) * 0.4, 0, 0];
+      p.lR = [-S(t * 9) * 0.4, 0, 0];
+      p.hx = -1;
+    }, { d: 5 });
+    add("उड़ना", (p, t) => { p.y = 1.2 + S(t * 3) * 0.2; both(p, 0, 1.6 + S(t * 9) * 0.6, 0); p.sm = 1; }, { d: 5 });
+    add("योग", (p) => { both(p, 0, 2.9, -0.3); p.lR = [-0.4, 0.7, 2.3]; p.ey = 0.05; }, { d: 5 });
     add("खाना खाना", (p, t) => { p.aR = [-0.8, 0.1, -1.5 - (S(t * 5) + 1) * 0.4]; p.op = S(t * 10) > 0 ? 0.4 : 0.05; }, { on: show("cup"), off: hide("cup"), d: 4.5 });
     add("पानी पीना", (p, t) => {
       p.aR = t % 3 < 2 ? [-1.3, -0.15, -1.7] : [-0.8, 0.1, -1.3];
@@ -954,58 +1077,12 @@
       p.ey = 0.4;
       wat.scale.y = Math.max(0.05, 1 - t / 6);
     }, { on: show("glass"), off: hide("glass"), d: 4.5 });
+    add("फ़ोन पर बात", (p, t) => { p.aR = [-0.3, 0.7, -2.5]; p.op = Math.abs(S(t * 8)) * 0.5; p.hz = -0.15; }, { on: show("phone"), off: hide("phone"), d: 4.5 });
     add("किताब पढ़ना", (p, t) => { sit(p, 0.6); both(p, -0.7, -0.1, -1.3); p.hx = 0.3; p.hy = S(t * 1.5) * 0.15; }, { at: "chair", on: show("book"), off: hide("book"), d: 6 });
-
-    // बैठे रहने या सोए रहने पर उठने न वाला व्यवहार
-    add("सोफ़े पर बैठना", (p) => sit(p, 0.7), { at: "sofa", d: 1e9, holdSeated: true });
-    add("कुर्सी पर बैठना", (p) => sit(p, 0.6), { at: "chair", d: 1e9, holdSeated: true });
-    add("बेड पर सोना", (p, t) => { p.rx = -PI / 2; p.y = 0.98; p.ey = 0.05; p.op = 0.15 + S(t * 2) * 0.12; p.sm = 0.2; }, { at: "bed", d: 1e9, holdSleeping: true });
-    add("बेड के नीचे छुपना", (p) => { p.rx = -PI / 2; p.y = 0.2; p.ey = 1.3; p.sm = 0; }, { at: "under", small: true, d: 6 });
-    add("डरकर छुपना", (p, t) => { p.rx = -PI / 2; p.y = 0.2; p.ey = 1.4; p.hz = S(t * 14) * 0.12; p.sm = -0.6; }, { at: "under", small: true, d: 6 });
-
-    // उठाने-रखने व टीवी/रेडियो एक्शन
-    add("सोफ़ा उठाना", (p) => { both(p, 0, 2.9, -0.2); p.ba = 0.4; p.sm = -0.5; }, {
-      at: "sofa",
-      liftSofa: true,
-      off: () => sofa.position.set(-3.6, 0, -2.4),
-      d: 4.5
-    });
-    add("टीवी उठाना", (p) => { both(p, 0, 2.8, -0.3); p.ba = 0.3; }, {
-      at: "tv",
-      liftTv: true,
-      off: () => tv.position.set(0, 0.6, -3.8),
-      d: 4.5
-    });
-    add("टीवी चालू करना", (p) => { p.aR = [-1.5, 0.1, 0]; }, {
-      at: "tv",
-      d: 1.8,
-      off: () => {
-        if (!broken) playCloudinaryOnTv(() => {
-          enqueueSteps([{ action: "टीवी उठाना", sayText: "वीडियो खत्म हो गया, टीवी उठा देता हूँ!" }]);
-        });
-      }
-    });
-    add("रेडियो चालू करना", (p) => { p.aR = [-1.2, 0.1, -0.3]; }, {
-      at: "radio",
-      d: 1.5,
-      off: () => { radioOn = true; }
-    });
-    add("रेडियो बंद करना", (p) => { p.aR = [-1.2, 0.1, -0.3]; }, {
-      at: "radio",
-      d: 1.5,
-      off: () => { radioOn = false; stopMediaPlayback(); }
-    });
     add("खुशी से उछलना", (p, t) => { p.y = Math.abs(S(t * 6)) * 0.5; both(p, 0, 2.6, -0.2); p.sm = 1; p.op = 0.7; }, { d: 4 });
-    add("लोटपोट", (p, t) => {
-      laugh(p, t, 1.2);
-      p.rx = -PI / 2;
-      p.y = 0.4;
-      p.ry = S(t * 5) * 0.8;
-      p.lL = [-1 + S(t * 11), 0, 1];
-      p.lR = [-1 - S(t * 11), 0, 1];
-    }, { d: 5 });
+    add("शरमा जाना", (p, t) => { p.blush = 1; both(p, -0.75, -0.25, -2.2); p.hx = 0.35; p.hy = S(t * 3) * 0.3; p.ey = 0.3; p.tz = S(t * 3) * 0.1; p.sm = 0.8; }, { d: 4 });
+    add("फ़्लाइंग किस", (p, t) => { p.aR = t % 2 < 1 ? [-0.9, -0.25, -2.3] : [-1.5, 0.3, -0.1]; p.wink = 1; p.sm = 0.4; }, { d: 3.5 });
 
-    // 34 भाव × 3 स्तर
     const E = `खुश,1,.2,0,.03,.8,0,0,0
 गुस्सा,-1,.1,.5,-.04,.9,.15,0,1
 उदास,-1,0,-.4,0,.6,.35,0,0
@@ -1060,14 +1137,14 @@
     };
     E.forEach((e) => {
       [["थोड़ा ", 0.6], ["", 1], ["बहुत ", 1.4]].forEach(([w, k]) => {
-        add(w + e[0], (p, t) => { face(p, e, k, 1); p.y = S(t * (k * 5)) * 0.015 * k; }, { d: 3.5, ex: 1 });
+        add(w + e[0], (p, t) => { face(p, e, k, 1); p.y = S(t * (k * 5)) * 0.015 * k; }, { d: 4, ex: 1 });
       });
     });
 
     // Task Queue
     const taskQueue = [];
     let runningStep = null;
-    let cur = null, t = 0, walking = false, idle = null, idleT = 3, blink = 2;
+    let cur = null, t = 0, walking = false, blink = 2;
 
     function clearQueueAndCurrent(keepHoldPose = false) {
       taskQueue.length = 0;
@@ -1077,8 +1154,8 @@
       walking = false;
       Object.values(prop).forEach((x) => (x.visible = false));
       tpaper.visible = true;
-      sofa.position.set(-3.6, 0, -2.4);
-      tv.position.set(0, 0.6, -3.8);
+      if (!sofaHeld) sofa.position.set(-3.6, 0, -2.4);
+      if (!tvHeld) tv.position.set(0, 0.6, -3.8);
       if (!keepHoldPose) {
         staySeatedPose = false;
         staySleepingPose = false;
@@ -1114,11 +1191,11 @@
         Object.values(prop).forEach((x) => (x.visible = false));
         tpaper.visible = true;
         cur = A[step.action];
-        staySeatedPose = !!cur.holdSeated;
+        staySeatedPose = cur.holdSeated || false;
         staySleepingPose = !!cur.holdSleeping;
         t = 0;
         note = 0;
-        walking = true;
+        walking = !cur.skipWalk;
         cur._onComplete = finishStep;
       };
 
@@ -1132,8 +1209,8 @@
       }
     }
 
-    function runSingleAction(name) {
-      if (A[name]) enqueueSteps([{ action: name, sayText: name }]);
+    function runSingleAction(name, sayOverride = null) {
+      if (A[name]) enqueueSteps([{ action: name, sayText: sayOverride || name }]);
     }
 
     // =========================================================================
@@ -1255,11 +1332,10 @@
     });
 
     // =========================================================================
-    // 7) RADIO PLAYBACK, GUITAR SINGING, PAPER LIST & GEMINI ROUTER
+    // 7) SINGING, RADIO, LISTING & GEMINI ROUTER
     // =========================================================================
     const chatHistory = [];
     const actionNames = Object.keys(A);
-    let fastListMode = false;
 
     function startRadioSongByIndex(idx) {
       const safeIdx = ((idx % RADIO_SONGS.length) + RADIO_SONGS.length) % RADIO_SONGS.length;
@@ -1286,61 +1362,60 @@
 
     function startSingingClip(songObj, modeName = "singing", actionName = "गाना गाना") {
       activeTrackMode = modeName;
+      const walkStep = {
+        action: "टहलना",
+        sayText: "ठीक है, पहले मुझे बैठने दो।",
+        after: () => { hero.position.set(...spots.sofa); }
+      };
+      walkStep.after = () => {
+        hero.position.set(...spots.sofa);
+        enqueueSteps([
+          {
+            action: "गाना गाना",
+            skipWalk: true,
+            sayText: "बस दो मिनट रुक जाओ, गिटार को अच्छे से पकड़ने दो…",
+            after: () => {
+              prop.guitar.visible = true;
+              playYouTubeId(songObj.id);
+            }
+          }
+        ], true);
+      };
+      // पहले सोफ़े की ओर चलते हुए बोलें, फिर बैठकर गिटार पकड़ें और गाना शुरू करें
       enqueueSteps([
         {
           action: "सोफ़े पर बैठना",
-          sayText: "ठीक है, पहले मुझे सोफ़े में बैठने दो।",
-          waitForSpeech: true
-        },
-        {
-          action: "सोफ़े पर बैठना",
-          sayText: "बस थोड़ी देर और रुक जाओ, गिटार अच्छे से लेने दो… फिर गाना गाता हूँ।",
-          waitForSpeech: true
+          sayText: "ठीक है, पहले मुझे बैठने दो।"
         },
         {
           action: actionName,
-          sayText: `♪ ${songObj.title}`,
+          skipWalk: true,
+          sayText: "बस दो मिनट रुक जाओ, गिटार को अच्छे से पकड़ने दो…",
           after: () => {
+            prop.guitar.visible = true;
             playYouTubeId(songObj.id);
           }
         }
-      ]);
+      ], true);
     }
 
-    function tellCapabilitiesFromPaper(fast = false) {
-      const items = [
-        "मैं 3D घर में गोलू हूँ और बोलने पर रिएक्ट करता हूँ।",
-        `रेडियो पर बजाने के लिए मेरे पास ${RADIO_SONGS.length} गाने हैं।`,
-        `गिटार लेकर गाने के लिए मेरे पास ${SINGING_SONGS.length} गाने हैं, जिनमें हिंदी-इंग्लिश मिक्स, भोजपुरी गाना और बेबी सॉन्ग शामिल हैं।`,
-        "मेरे पास बचकाना हरकत क्लिप, कविता सुनाने के लिए माइक व 2 पोएम लिंक्स, और 'पापा' वाला क्लिप भी है।",
-        "मैं टीवी पर वीडियो चला सकता हूँ, सोफ़ा या टीवी उठा सकता हूँ, बेड पर सो सकता हूँ या छुप सकता हूँ, और टिक-टैक-टो खेल सकता हूँ।"
-      ];
-
-      if (fast) {
-        const fastText = "उप्स सॉरी! यह लो लगातार सुन लो: " + items.join(" ");
-        enqueueSteps([{ action: "बोलना", sayText: fastText }]);
-        return;
-      }
-
-      const steps = items.map((line, i) => ({
-        action: "कागज़ देखकर बताना",
-        sayText: i === 0 ? `रुको, अपनी पर्ची निकालकर देखता हूँ… ${line}` : line,
-        waitForSpeech: true
-      }));
-      enqueueSteps(steps);
+    function tellSongListFromPaper() {
+      const radioList = RADIO_SONGS.map((s, i) => `${i + 1}. ${s.title}`).join(", ");
+      const singList = SINGING_SONGS.map((s, i) => `${i + 1}. ${s.title}`).join(", ");
+      const msg = `कागज़ देखकर बता रहा हूँ—रेडियो पर बजाने के गाने: ${radioList}। गिटार लेकर गाने के गाने: ${singList}। इनमें से जो नाम बोलोगे, वही चला दूँगा।`;
+      enqueueSteps([{ action: "कागज़ देखकर बताना", sayText: msg }]);
     }
 
     function buildSystemPrompt() {
       const radioNames = RADIO_SONGS.map((s, i) => `${i + 1}. ${s.title}`).join(" | ");
       const singNames = SINGING_SONGS.map((s, i) => `${i + 1}. ${s.title}`).join(" | ");
       return `तुम एक 3D वर्ल्ड ("गोलू का घर") का कैरेक्टर 'गोलू' हो। तुम लोगों से बात करते हो, भाव दिखाते हो और 3D एक्शन से मनोरंजन करते हो।
-- जब तुम जवाब ढूँढ रहे हो या सोच रहे हो, तो [ACTION:सोचना] दिखाओ।
-- जब तुम बोल रहे हो, तो बोलने वाला भाव दिखाओ।
-- जब हँसी या चुटकुले की बात हो, तो [ACTION:हँसना], [ACTION:ठहाका लगाना] या [ACTION:लोटपोट] दिखाओ।
-- जब कोई डराए या अलर्ट हो, तो [ACTION:डरकर छुपना] या [ACTION:बेड के नीचे छुपना] दिखाओ।
-- रेडियो से बजाने वाले गाने: ${radioNames}।
-- सोफ़े पर बैठकर गिटार से गाने वाले गाने: ${singNames}।
-- यदि यूज़र एक साथ कई काम कहे या तुम 2, 3 या 4 भाव/एक्शन क्रम से दिखाना चाहो, तो उन्हें इसी क्रम में [ACTION:...] टैग्स में दो; कोड उन्हें एक-एक करके पूरा करेगा।`;
+- जब तुम जवाब ढूँढ रहे हो या सोच रहे हो, तो [ACTION:सोचना] दो।
+- जब तुम बोल रहे हो, तो बोलने वाला भाव दो।
+- जो एक्शन या भाव ज़रूरी है, केवल वही [ACTION:नाम] टैग दो; बिना कहे कोई दूसरा एक्शन मत चलाओ।
+- रेडियो गाने: ${radioNames}।
+- गाने वाले गाने: ${singNames}।
+- उपलब्ध एक्शन: ${actionNames.join(", ")}।`;
     }
 
     function runParsedGeminiResponse(rawText) {
@@ -1397,103 +1472,112 @@
       ensureAudioCtx();
       const t = text.toLowerCase();
 
-      // 1) "लगातार बताओ" / "क्या-क्या कर सकते हो" / "कौन-कौन से गाने हैं"
-      if (t.includes("लगातार बता") || t.includes("एक साथ बता")) {
-        fastListMode = true;
-        tellCapabilitiesFromPaper(true);
-        return;
-      }
-      if (t.includes("क्या-क्या") || t.includes("क्या क्या") || t.includes("क्या चीज़") || t.includes("कौन-कौन से गाने") || t.includes("गाने बता")) {
-        fastListMode = false;
-        tellCapabilitiesFromPaper(false);
+      // 1) लिस्ट बताना
+      if (t.includes("लिस्ट") || t.includes("कौन-कौन") || t.includes("कौन कौन") || t.includes("गाने बता")) {
+        tellSongListFromPaper();
         return;
       }
 
-      // 2) कविता / पोएम (हाथ में माइक के साथ)
+      // 2) दौड़ना / टहलना / कुर्सी / सोफ़ा / सोना / छुपना
+      if (t.includes("दौड़") || t.includes("run")) {
+        runSingleAction("दौड़ना", "लो, दौड़ लगा रहा हूँ!");
+        return;
+      }
+      if (t.includes("टहल") || t.includes("walk")) {
+        runSingleAction("टहलना", "ठीक है, टहल रहा हूँ।");
+        return;
+      }
+      if (t.includes("कुर्सी")) {
+        runSingleAction("कुर्सी पर बैठना", "ठीक है, कुर्सी पर बैठ जाता हूँ।");
+        return;
+      }
+      if (t.includes("सोफा") && t.includes("फेंक")) {
+        runSingleAction("सोफ़ा फेंकना", sofaHeld ? "लो, उठाया हुआ सोफ़ा फेंक दिया!" : "लो, सोफ़ा फेंक दिया!");
+        return;
+      }
+      if (t.includes("सोफा") && t.includes("उठा")) {
+        runSingleAction("सोफ़ा उठाना", "सोफ़ा उठाकर पकड़े रखा है!");
+        return;
+      }
+      if (t.includes("टीवी") && t.includes("फेंक")) {
+        runSingleAction("टीवी फेंकना", tvHeld ? "लो, उठाया हुआ टीवी फेंक दिया!" : "लो, टीवी फेंक दिया!");
+        return;
+      }
+      if (t.includes("टीवी") && t.includes("दौड़")) {
+        runSingleAction("टीवी लेकर दौड़ना", "टीवी लेकर दौड़ रहा हूँ!");
+        return;
+      }
+      if (t.includes("टीवी") && t.includes("तोड़")) {
+        runSingleAction("टीवी तोड़ना", "लो, टीवी तोड़ दिया!");
+        return;
+      }
+      if (t.includes("टीवी") && t.includes("उठा")) {
+        runSingleAction("टीवी उठाना", "टीवी उठाकर पकड़े रखा है!");
+        return;
+      }
+      if (t.includes("वीडियो") || (t.includes("टीवी") && (t.includes("चालू") || t.includes("दिखा")))) {
+        runSingleAction("टीवी चालू करना", "टीवी चालू करके वीडियो चला रहा हूँ!");
+        return;
+      }
+      if (t.includes("डरा") || t.includes("डर")) {
+        runSingleAction("डरकर छुपना", "अरे बाप रे! डर लग गया, छुप रहा हूँ!");
+        return;
+      }
+      if (t.includes("सो जा") || t.includes("सोना")) {
+        runSingleAction("बेड पर सोना", "बेड पर सो जाता हूँ…");
+        return;
+      }
+
+      // 3) कविता / पापा / बचकाना
       if (t.includes("कविता") || t.includes("poem") || t.includes("पोएम")) {
         currentPoemIndex = (currentPoemIndex + 1) % SPECIAL_CLIPS.poems.length;
         const pClip = SPECIAL_CLIPS.poems[currentPoemIndex];
         activeTrackMode = "poem";
         enqueueSteps([
-          { action: "कविता सुनाना", sayText: `लो, माइक लेकर "${pClip.title}" सुनाता हूँ!`, after: () => playYouTubeId(pClip.id) }
+          { action: "कविता सुनाना", sayText: `लो, माइक से "${pClip.title}" सुनाता हूँ!`, after: () => playYouTubeId(pClip.id) }
         ]);
         return;
       }
-
-      // 3) पापा बोलना / सिखाना
       if (t.includes("पापा") || t.includes("papa")) {
         activeTrackMode = "papa";
         enqueueSteps([
-          { action: "पापा बोलना", sayText: "लो, पापा बोलकर और सिखाकर दिखाता हूँ!", after: () => playYouTubeId(SPECIAL_CLIPS.papaClip.id) }
+          { action: "पापा बोलना", sayText: "लो, पापा बोलकर दिखाता हूँ!", after: () => playYouTubeId(SPECIAL_CLIPS.papaClip.id) }
         ]);
         return;
       }
-
-      // 4) बचकाना हरकत
       if (t.includes("बचकाना")) {
         activeTrackMode = "bachkana";
         enqueueSteps([
-          { action: "बचकाना हरकत", sayText: "हीहीही! लो बचकाना हरकत शुरू!", after: () => playYouTubeId(SPECIAL_CLIPS.bachkanaClip.id) }
+          { action: "बचकाना हरकत", sayText: "हीहीही! बचकाना हरकत शुरू!", after: () => playYouTubeId(SPECIAL_CLIPS.bachkanaClip.id) }
         ]);
         return;
       }
 
-      // 5) डराना / छुपना / सोना / बैठना
-      if (t.includes("डरा") || t.includes("डर") || t.includes("भूत")) {
-        enqueueSteps([{ action: "डरकर छुपना", sayText: "अरे बाप रे! डर लग गया, छुप रहा हूँ!" }]);
+      // 4) गाने वाले लिंक्स (जो गाना बोलेंगे गाने के लिए, वही गाएगा)
+      const matchedSing = SINGING_SONGS.find((s) => t.includes(s.title.toLowerCase()));
+      if (matchedSing) {
+        startSingingClip(matchedSing, "singing", "गाना गाना");
         return;
       }
-      if (t.includes("सो जा") || t.includes("सोना") || t.includes("सो जाओ")) {
-        enqueueSteps([{ action: "बेड पर सोना", sayText: "अच्छा ठीक है, बेड पर सो जाता हूँ…" }]);
-        return;
-      }
-      if (t.includes("बैठ जा") || t.includes("बैठो")) {
-        enqueueSteps([{ action: "सोफ़े पर बैठना", sayText: "ठीक है, सोफ़े पर बैठ गया हूँ।" }]);
-        return;
-      }
-
-      // 6) टीवी वीडियो / सोफ़ा उठाना / टीवी उठाना / एंटीवायरस
-      if (t.includes("एंटीवायरस") || t.includes("antivirus")) {
-        if (ANTIVIRUS_LINK) {
-          enqueueSteps([{ action: "सोचना", sayText: "एंटीवायरस लिंक चला रहा हूँ।", after: () => playYouTubeId(ANTIVIRUS_LINK) }]);
-        } else {
-          enqueueSteps([{ action: "उलझन", sayText: "एंटीवायरस लिंक अभी कॉन्फ़िग में खाली है।" }]);
-        }
-        return;
-      }
-      if (t.includes("वीडियो") || (t.includes("टीवी") && (t.includes("चालू") || t.includes("दिखा") || t.includes("खोल")))) {
-        enqueueSteps([{ action: "टीवी चालू करना", sayText: "टीवी के पास जाकर वीडियो चला रहा हूँ!" }]);
-        return;
-      }
-      if (t.includes("टीवी") && t.includes("उठा")) {
-        enqueueSteps([{ action: "टीवी उठाना", sayText: "लो, टीवी उठा दिया!" }]);
-        return;
-      }
-      if (t.includes("सोफा") && t.includes("उठा")) {
-        enqueueSteps([{ action: "सोफ़ा उठाना", sayText: "लो, सोफ़ा उठा दिया!" }]);
-        return;
-      }
-
-      // 7) गाने वाले लिंक्स (भोजपुरी, बेबी, हिंदी-इंग्लिश मिक्स — सोफ़े पर बैठकर गिटार लेकर)
       if (t.includes("भोजपुरी") || t.includes("bhojpuri")) {
-        const bSong = SINGING_SONGS.find((s) => s.tag === "bhojpuri") || SINGING_SONGS[5];
-        startSingingClip(bSong, "singing", "गाना गाना");
+        startSingingClip(SINGING_SONGS.find((s) => s.tag === "bhojpuri"), "singing", "गाना गाना");
         return;
       }
-      if (t.includes("बेबी") || t.includes("baby") || t.includes("बच्चे")) {
-        const babySong = SINGING_SONGS.find((s) => s.tag === "baby") || SINGING_SONGS[6];
-        startSingingClip(babySong, "singing", "गाना गाना");
+      if (t.includes("बेबी") || t.includes("baby")) {
+        startSingingClip(SINGING_SONGS.find((s) => s.tag === "baby"), "singing", "गाना गाना");
         return;
       }
-      if (t.includes("गाना गा") || t.includes("गाना बदलो") || t.includes("दूसरा गाना गा") || t.includes("गिटार")) {
+      if (t.includes("गाना गा") || t.includes("गिटार")) {
         currentSingIndex = (currentSingIndex + 1) % SINGING_SONGS.length;
         startSingingClip(SINGING_SONGS[currentSingIndex], "singing", "गिटार बजाना");
         return;
       }
 
-      // 8) रेडियो से बजाने वाले गाने (सटीक नाम या कोई गाना बजाना)
+      // 5) रेडियो से बजाने वाले गाने (जो गाना बोलेंगे वही रेडियो से बजाएगा)
       const matchedRadioIdx = RADIO_SONGS.findIndex((s) =>
-        s.title.toLowerCase().includes(t) || s.aliases.some((a) => t.includes(a.toLowerCase()))
+        t.includes(s.title.toLowerCase()) ||
+        s.title.toLowerCase().split("—")[0].trim().length > 2 && t.includes(s.title.toLowerCase().split("—")[0].trim()) ||
+        s.aliases.some((a) => t.includes(a.toLowerCase()))
       );
       if (matchedRadioIdx !== -1 || t.includes("गाना बजा") || t.includes("रेडियो") || t.includes("बजा दो")) {
         const idx = matchedRadioIdx !== -1 ? matchedRadioIdx : (currentRadioIndex + 1) % RADIO_SONGS.length;
@@ -1501,18 +1585,18 @@
         return;
       }
 
-      // 9) टिक-टैक-टो
+      // 6) टिक-टैक-टो
       if (t.includes("टिक") || t.includes("tic")) {
         runSingleAction("टिक टैक टो");
         return;
       }
 
-      // 10) जेमिनाई
+      // 7) जेमिनाई
       askGemini(text);
     }
 
     // =========================================================================
-    // 8) UI CONTROLS, MIC (SPEECH VS SILENT RELEASE) & MENU
+    // 8) UI CONTROLS, MIC & MENU
     // =========================================================================
     $("capToggleBtn").onclick = () => {
       document.body.classList.toggle("captions-off");
@@ -1569,7 +1653,7 @@
     function fillMenu(q = "") {
       $("list").innerHTML = "";
       actionNames
-        .filter((n) => n.includes(q))
+        .filter((n) => n.toLowerCase().includes(q.toLowerCase()))
         .forEach((n) => {
           const b = document.createElement("button");
           b.textContent = n;
@@ -1587,7 +1671,6 @@
     let rec = null, finalTxt = "", userSpokeWhileMicOpen = false, silentPromptIdx = 0;
     const SILENT_PROMPTS = [
       "क्या हुआ? क्यों बंद कर दिया?",
-      "अरे, माइक दबाकर छोड़ दिया—कुछ गड़बड़ हो गई क्या?",
       "क्या हुआ भाई, कुछ बोलना था क्या?"
     ];
 
@@ -1713,17 +1796,12 @@
         h.x = sx; h.z = sz;
         p.rx = -PI / 2; p.y = 0.98; p.ey = 0.05; p.op = 0.15 + S(tm * 2) * 0.12; p.sm = 0.2;
       } else if (staySeatedPose) {
-        const [sx, sz] = spots.sofa;
+        const seatKey = staySeatedPose === "chair" ? "chair" : "sofa";
+        const [sx, sz] = spots[seatKey];
         h.x = sx; h.z = sz;
-        sit(p, 0.7);
+        sit(p, seatKey === "chair" ? 0.6 : 0.7);
       } else {
-        idleT -= dt;
-        if (idleT < 0) {
-          idle = idle ? null : E[(Math.random() * E.length) | 0];
-          idleT = idle ? 2 : 2 + Math.random() * 3;
-        }
-        if (idle) face(p, idle, 0.6, Math.floor(tm / 4) % 2);
-        p.hy = S(tm * 0.6) * 0.35;
+        p.hy = S(tm * 0.6) * 0.25;
         hero.rotation.y *= 0.9;
       }
 
@@ -1732,11 +1810,11 @@
         p.hy += S(tm * 3.2) * 0.14;
       }
 
-      if (cur && cur.liftSofa && !walking) {
-        sofa.position.lerp(new T.Vector3(h.x, 2.2, h.z + 0.4), 0.08);
+      if (sofaHeld) {
+        sofa.position.lerp(new T.Vector3(h.x, 2.1, h.z + 0.4), 0.12);
       }
-      if (cur && cur.liftTv && !walking) {
-        tv.position.lerp(new T.Vector3(h.x, 2.1, h.z + 0.4), 0.08);
+      if (tvHeld && !(cur && cur.at === "tv" && t > (cur.d - 0.5))) {
+        tv.position.lerp(new T.Vector3(h.x, 2.0, h.z + 0.4), 0.12);
       }
 
       blink -= dt;
