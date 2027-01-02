@@ -31,81 +31,6 @@
       z-index: 1;
     }
 
-    /* Foreground TV / Cloudinary Video Frame */
-    .tv-overlay {
-      position: fixed;
-      left: 50%;
-      top: 46%;
-      transform: translate(-50%, -50%) scale(0.2);
-      width: min(84vw, 420px);
-      background: #18202c;
-      border: 6px solid #39485d;
-      border-radius: 22px;
-      padding: 10px 10px 18px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
-      z-index: 28;
-      display: none;
-      opacity: 0;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-    }
-    .tv-overlay.visible {
-      display: block;
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-    }
-    .tv-overlay.kicked {
-      opacity: 0;
-      transform: translate(145vw, -95vh) rotate(36deg) scale(0.55);
-      transition: transform 0.55s cubic-bezier(0.32, 0, 0.67, 1), opacity 0.45s ease;
-    }
-    .tv-screen-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #090d14;
-    }
-    .tv-video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .tv-no-signal {
-      position: absolute;
-      inset: 0;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: repeating-linear-gradient(
-        90deg,
-        #f8fafc 0 14.28%,
-        #facc15 14.28% 28.56%,
-        #22d3ee 28.56% 42.84%,
-        #4ade80 42.84% 57.12%,
-        #e879f9 57.12% 71.4%,
-        #f87171 71.4% 85.68%,
-        #3b82f6 85.68% 100%
-      );
-      color: #090d14;
-      font-weight: 800;
-      font-size: 13px;
-      text-shadow: 0 1px 0 rgba(255,255,255,0.7);
-      z-index: 2;
-    }
-    .tv-no-signal.active {
-      display: flex;
-    }
-    .tv-stand-bar {
-      width: 46px;
-      height: 5px;
-      border-radius: 999px;
-      background: #64748b;
-      margin: 8px auto 0;
-    }
-
     /* Top Status Bar */
     .topbar {
       position: fixed;
@@ -354,14 +279,6 @@
   <div class="yt-hidden-host" id="ytPlayerHost"></div>
   <audio id="elevenAudio" style="display:none;"></audio>
 
-  <div class="tv-overlay" id="tvOverlay">
-    <div class="tv-screen-box">
-      <video class="tv-video" id="tvVideo" playsinline preload="metadata"></video>
-      <div class="tv-no-signal" id="tvNoSignal">NO SIGNAL • ठक-ठक</div>
-    </div>
-    <div class="tv-stand-bar"></div>
-  </div>
-
   <div class="topbar">
     <div class="badge"><span class="dot-ind" id="stateDot"></span><span id="stateLabel">ACTIVE • neutral</span></div>
     <div class="badge"><span class="dot-ind" id="modeDot"></span><span id="modeLabel">Mode: Normal</span></div>
@@ -429,7 +346,6 @@
   const TTS_ENGINE_STORAGE = "robot_tts_engine_v1";
   const VOICE_THEME_STORAGE = "robot_voice_theme_v1";
   const GEMINI_MODEL = "gemini-3.5-flash-lite";
-  const CLOUDINARY_VIDEO_URL = "https://res.cloudinary.com/vijvpsmy/video/upload/v1797093388/vawzqj2vjp6o5ytsd0qs.mp4";
 
   function getGeminiKey() { return (localStorage.getItem(GEMINI_STORAGE_KEY) || "").trim(); }
   function getElevenKey() { return (localStorage.getItem(ELEVEN_KEY_STORAGE) || "").trim(); }
@@ -448,9 +364,6 @@
   const elevenTtsBtn = document.getElementById("elevenTtsBtn");
   const modeDot = document.getElementById("modeDot");
   const modeLabel = document.getElementById("modeLabel");
-  const tvOverlay = document.getElementById("tvOverlay");
-  const tvVideo = document.getElementById("tvVideo");
-  const tvNoSignal = document.getElementById("tvNoSignal");
 
   let roastingMode = false;
 
@@ -654,23 +567,19 @@
     return { detectedExpr, cleanText };
   }
 
-  // ====== 3) CONFIRMED TRACKS & ANIMATION STATE ======
+  // ====== 3) MEDIA TRACKS & MEMORY ======
   const TRACKS = {
-    dudiClip: { id: "PPKoHYf3D-k", title: "didi dudi dum dum dum #shortvideo #dudidudidam #youtubeshorts", shortTitle: "डूडी डूडी डम डम", lang: "Kids" },
+    kidRandom: { id: "99sbJBd-zeo", title: "छोटे बच्चे की नकल", type: "kid", lang: "Kids" },
+    kidCute: { id: "PPKoHYf3D-k", title: "Didi Dudi Dum Dum Dum", type: "kid_cute", lang: "Kids" },
+    singMic: { id: "B6oc2kjP9JM", title: "Color Surprise Baby Song", type: "sing", lang: "Kids" },
+    badshah: { id: "yRWdchy43zY", title: "Kokaina / Lara Lappa", type: "song", lang: "Rap / Badshah" },
+    cuteSong: { id: "RD-Y4TYhbP2zc", title: "प्यारा सॉन्ग", type: "song", lang: "Cute" },
+    phonk: { id: "O7KTlC5R8ao", title: "Viral Phonk Mix", type: "phonk", lang: "Phonk" },
     songs: [
-      { id: "2Vv-BfVoq4g", title: "Ed Sheeran - Perfect (Official Music Video)", shortTitle: "Perfect — Ed Sheeran", lang: "English" },
-      { id: "IpFX2vq8HKw", title: "yung kai - blue (official music video)", shortTitle: "blue — yung kai", lang: "English" },
-      { id: "3Cp2QTBZAFQ", title: "Finding Her (Jana Mere Sawalon Ka Manzar Tu) : Kushagra | Vanshika | Bharath | Karan Maini |UR Debut", shortTitle: "Finding Her — Kushagra", lang: "Hindi" },
-      { id: "-Y4TYhbP2zc", title: "Arijit Singh - Aaj Dil Shaayraana | Holiday | Akshay Kumar & Sonakshi Sinha | Pritam", shortTitle: "Aaj Dil Shaayraana — Arijit Singh", lang: "Hindi" },
-      { id: "udgrClXV26Y", title: "Dil Ka Jo Haal Hai (Lyrical) | Besharam | Ranbir Kapoor | Abhijeet Bhattacharya, Shreya Ghoshal", shortTitle: "Dil Ka Jo Haal Hai — Besharam", lang: "Hindi" },
-      { id: "5gwy0gcjIkI", title: "Tere Sang Yaara - Rustom | Akshay Kumar & Ileana D'cruz | Arko | Manoj Muntashir", shortTitle: "Tere Sang Yaara — Rustom", lang: "Hindi" },
-      { id: "230Z9WC-7nk", title: "Bambee - Bumble Bee - Official Lyric Video", shortTitle: "Bumble Bee — Bambee", lang: "English" },
-      { id: "GvXDq-P1NB8", title: "Akhiyaan Gulaab (Song): Shahid Kapoor, Kriti Sanon | Mitraz | Teri Baaton Mein Aisa Uljha Jiya", shortTitle: "Akhiyaan Gulaab — Mitraz", lang: "Hindi" },
-      { id: "Y9ozt29tzgs", title: "Naino Ne Baandhi - Lyrical | Gold | Akshay Kumar | Mouni Roy | Arko | Yasser Desai", shortTitle: "Naino Ne Baandhi — Gold", lang: "Hindi" },
-      { id: "oafxkMv4xnc", title: "Bairan – Animated Love Story | Banjaare (Official Video)", shortTitle: "Bairan — Banjaare", lang: "Regional" },
-      { id: "AX6OrbgS8lI", title: "Tu Hai Kahan by AUR | تو ہے کہاں (Official Music Video)", shortTitle: "Tu Hai Kahan — AUR", lang: "Urdu / Hindi" },
-      { id: "_4Ft9UIKzwk", title: "Yeh Dil Deewana | Shah Rukh Khan | Sonu Nigam | Nadeem-Shravan | Pardes", shortTitle: "Yeh Dil Deewana — Pardes", lang: "Hindi" },
-      { id: "JGwWNGJdvx8", title: "Ed Sheeran - Shape of You (Official Music Video)", shortTitle: "Shape of You — Ed Sheeran", lang: "English" }
+      { id: "qpiZ1li18t8", title: "Lehnga Utha Deb Remote Se", lang: "Bhojpuri" },
+      { id: "Nd3PmNWqpPQ", title: "Tut Jai Palang Raja Ji", lang: "Bhojpuri" },
+      { id: "JocT0sl-gt8", title: "देवरा ढोढ़ी चटना बा", lang: "Bhojpuri" },
+      { id: "fcWr1Bd0Vuk", title: "Ransom", lang: "English" }
     ]
   };
 
@@ -689,32 +598,20 @@
   }
 
   let mediaState = {
-    mode: "none", // "none" | "song" | "singing_guitar" | "dudi_tv" | "cloud_tv"
-    currentSongIndex: -1,
-    lastSungIndex: -1,
-    hasSungOnce: false,
-    shyCount: 0,
-    guitarActive: false,
-    guitarPausedForShy: false,
-    guitarTimer: null,
-    tvPhase: "hidden", // "hidden" | "pulling" | "playing" | "kicking"
-    tvPullProgress: 0,
-    knockPulse: 0,
-    kickPulse: 0,
-    robotHiddenBehindTv: false,
+    mode: "none",
+    currentTrack: null,
+    songIndex: -1,
+    hasStartedRandomSong: false,
+    discPull: 0,
+    discTarget: 0,
+    hasMic: false,
+    changeBtnPulse: 0,
     sessionToken: 0
   };
 
   function bumpSession() {
     mediaState.sessionToken += 1;
     return mediaState.sessionToken;
-  }
-
-  function clearMediaTimers() {
-    if (mediaState.guitarTimer) {
-      clearTimeout(mediaState.guitarTimer);
-      mediaState.guitarTimer = null;
-    }
   }
 
   // ====== 4) YOUTUBE BACKGROUND PLAYER ======
@@ -758,7 +655,7 @@
   };
 
   function playHiddenVideo(videoId) {
-    if (!videoId) return;
+    if (!videoId || videoId.startsWith("RD-")) return;
     if (!ytReady || !ytPlayer || typeof ytPlayer.loadVideoById !== "function") {
       pendingVideoId = videoId;
       return;
@@ -773,49 +670,14 @@
     }
   }
 
-  function stopHiddenVideo() {
+  function stopHiddenVideo(retractDisc = true) {
     pendingVideoId = null;
     if (ytReady && ytPlayer && typeof ytPlayer.stopVideo === "function") {
       try { ytPlayer.stopVideo(); } catch (_) {}
     }
-  }
-
-  function hideTvOverlay(immediately = true) {
-    if (immediately) {
-      tvOverlay.classList.remove("visible", "kicked");
-      tvOverlay.style.display = "none";
-      tvNoSignal.classList.remove("active");
-      try { tvVideo.pause(); tvVideo.removeAttribute("src"); tvVideo.load(); } catch (_) {}
-      mediaState.tvPhase = "hidden";
-      mediaState.robotHiddenBehindTv = false;
-    }
-  }
-
-  function kickTvOverlayAway(onDone) {
-    mediaState.tvPhase = "kicking";
-    mediaState.kickPulse = 1;
-    setExpression("determined");
-    try { tvVideo.pause(); } catch (_) {}
-    tvOverlay.classList.remove("visible");
-    tvOverlay.classList.add("kicked");
-    setTimeout(() => {
-      hideTvOverlay(true);
-      mediaState.robotHiddenBehindTv = false;
-      mediaState.mode = "none";
-      setExpression("smiling");
-      if (onDone) onDone();
-    }, 580);
-  }
-
-  function resetAllMedia() {
-    clearMediaTimers();
-    stopHiddenVideo();
-    hideTvOverlay(true);
     mediaState.mode = "none";
-    mediaState.guitarActive = false;
-    mediaState.guitarPausedForShy = false;
-    mediaState.tvPullProgress = 0;
-    mediaState.robotHiddenBehindTv = false;
+    mediaState.hasMic = false;
+    if (retractDisc) mediaState.discTarget = 0;
   }
 
   // ====== 5) TIC-TAC-TOE STATE, STRATEGY & PACED ANIMATION ======
@@ -830,7 +692,7 @@
     closing: false,
     closeProgress: 0,
     board: Array(9).fill(null),
-    drawProgress: Array(9).fill(0),
+    drawProgress: Array(9).fill(0), // 0..1 smooth stroke draw for each cell
     turn: "R",
     easyMode: false,
     winner: null,
@@ -927,7 +789,7 @@
 
   function startTicTacToe(robotStartsFirst = null) {
     clearTttTimer();
-    resetAllMedia();
+    stopHiddenVideo(true);
     ttt.prevBg = uiTheme.bgColor;
     ttt.active = true;
     ttt.closing = false;
@@ -1021,7 +883,7 @@
     });
   }
 
-  // ====== 6) CANVAS, REALISTIC GUITAR, TV HANDS & STATE MACHINE ======
+  // ====== 6) CANVAS & FIXED-POINT STATE MACHINE ======
   const canvas = document.getElementById("faceCanvas");
   const ctx = canvas.getContext("2d");
   const stateLabel = document.getElementById("stateLabel");
@@ -1077,138 +939,24 @@
     ctx.fill();
   }
 
-  function drawRealisticGuitar(cx, cy, t, strumActive) {
+  function drawVirtualMic(x, y, angle, color) {
     ctx.save();
-    const tiltAngle = -0.34 + (strumActive ? Math.sin(t * 9) * 0.04 : 0);
-    ctx.translate(cx, cy);
-    ctx.rotate(tiltAngle);
-
-    // Neck & Fretboard
-    ctx.fillStyle = "#5c3317";
-    ctx.strokeStyle = "#d99b52";
-    ctx.lineWidth = 2;
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.strokeStyle = "#cfd8dc";
+    ctx.lineWidth = 7;
     ctx.beginPath();
-    ctx.roundRect(14, -10, 128, 20, 4);
-    ctx.fill();
+    ctx.moveTo(0, 12);
+    ctx.lineTo(0, 38);
     ctx.stroke();
 
-    // Frets & Headstock
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.lineWidth = 1.4;
-    for (let fx = 32; fx <= 128; fx += 16) {
-      ctx.beginPath();
-      ctx.moveTo(fx, -9);
-      ctx.lineTo(fx, 9);
-      ctx.stroke();
-    }
-    ctx.fillStyle = "#3b1f0e";
-    ctx.beginPath();
-    ctx.roundRect(138, -13, 30, 26, 6);
-    ctx.fill();
-
-    // Figure-8 Acoustic/Electric Guitar Body
-    const bodyGrad = ctx.createRadialGradient(-28, -8, 8, -28, 0, 68);
-    bodyGrad.addColorStop(0, "#e08a3c");
-    bodyGrad.addColorStop(0.65, "#b45309");
-    bodyGrad.addColorStop(1, "#6b2e06");
-    ctx.fillStyle = bodyGrad;
-    ctx.strokeStyle = "#fbbf24";
-    ctx.lineWidth = 2.5;
-
-    ctx.beginPath();
-    ctx.moveTo(16, -15);
-    ctx.bezierCurveTo(6, -28, -10, -26, -16, -16);
-    ctx.bezierCurveTo(-24, -14, -30, -34, -48, -34);
-    ctx.bezierCurveTo(-72, -34, -80, -16, -80, 0);
-    ctx.bezierCurveTo(-80, 16, -72, 34, -48, 34);
-    ctx.bezierCurveTo(-30, 34, -24, 14, -16, 16);
-    ctx.bezierCurveTo(-10, 26, 6, 28, 16, 15);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Soundhole & Rosette Ring
-    ctx.fillStyle = "#261004";
-    ctx.beginPath();
-    ctx.arc(-32, 0, 14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#fcd34d";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(-32, 0, 17, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Bridge
-    ctx.fillStyle = "#2b1407";
-    ctx.fillRect(-64, -12, 8, 24);
-
-    // 6 Vibrating Strings
-    for (let s = 0; s < 6; s++) {
-      const sy = -7.5 + s * 3;
-      const vib = strumActive ? Math.sin(t * 48 + s * 1.4) * 2.2 : 0;
-      ctx.strokeStyle = s < 3 ? "#f8fafc" : "#fbbf24";
-      ctx.lineWidth = s < 3 ? 0.9 : 1.3;
-      ctx.beginPath();
-      ctx.moveTo(-60, sy);
-      ctx.quadraticCurveTo(-24, sy + vib, 136, sy * 0.65);
-      ctx.stroke();
-    }
-
-    // Strumming Hand with Pick
-    const strumY = strumActive ? Math.sin(t * 14) * 14 : 4;
-    ctx.fillStyle = "#ffd43b";
-    ctx.beginPath();
-    ctx.roundRect(-42, strumY - 8, 22, 16, 7);
-    ctx.fill();
-    ctx.fillStyle = "#ff4757";
-    ctx.beginPath();
-    ctx.moveTo(-20, strumY - 3);
-    ctx.lineTo(-13, strumY);
-    ctx.lineTo(-20, strumY + 3);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function drawTvPullingHands(t, pull, knock, kick, color) {
-    if (pull <= 0.02 && knock <= 0.02 && kick <= 0.02) return;
-    ctx.save();
+    ctx.fillStyle = "#455a64";
     ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = 4;
-
-    if (pull > 0.02) {
-      const reachX = lerp(W * 0.88, W * 0.5, pull);
-      const reachY = lerp(H * 0.72, H * 0.56, pull) + Math.sin(t * 10) * 4;
-      [-1, 1].forEach(side => {
-        ctx.save();
-        ctx.translate(reachX + side * 150, reachY);
-        drawRoundedRect(-18, -12, 36, 24, 9);
-        ctx.restore();
-      });
-    }
-
-    if (knock > 0.02) {
-      const kx = W * 0.5 + 185 + Math.sin(t * 28) * 12;
-      const ky = H * 0.42 + Math.cos(t * 28) * 8;
-      ctx.save();
-      ctx.translate(kx, ky);
-      ctx.rotate(-0.4 + Math.sin(t * 24) * 0.25);
-      drawRoundedRect(-20, -14, 38, 28, 9);
-      ctx.restore();
-    }
-
-    if (kick > 0.02) {
-      const footX = W * 0.5 + 140 + Math.sin(t * 18) * 18;
-      const footY = H * 0.66 - Math.abs(Math.sin(t * 18)) * 14;
-      ctx.save();
-      ctx.translate(footX, footY);
-      ctx.rotate(-0.35);
-      drawRoundedRect(-24, -14, 48, 26, 10);
-      ctx.restore();
-    }
-
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -1232,16 +980,19 @@
       for (let i = -18; i <= 18; i += 12) {
         drawRoundedRect(i - 4, -46, 8, 30, 4);
       }
-    } else if (type === "wave_hand" || type === "goodbye_hand" || type === "celebrate") {
+    } else if (type === "wave_hand" || type === "goodbye_hand" || type === "kid_cute" || type === "celebrate") {
       ctx.rotate(Math.sin(t * 7) * 0.35);
       drawRoundedRect(-20, -16, 40, 36, 9);
       for (let i = -15; i <= 15; i += 10) {
         drawRoundedRect(i - 3, -38, 6, 24, 3);
       }
-    } else if (type === "pointing") {
+    } else if (type === "pointing" || type === "change_button") {
       ctx.rotate(-0.3 + Math.sin(t * 6) * 0.12);
       drawRoundedRect(-14, -10, 36, 24, 8);
       drawRoundedRect(16, -8, 30, 8, 4);
+    } else if (type === "sing_mic") {
+      drawRoundedRect(-16, -12, 32, 28, 8);
+      drawVirtualMic(0, -18, -0.35 + Math.sin(t * 6) * 0.08, color);
     } else if (type === "whistle") {
       drawRoundedRect(-16, -12, 34, 24, 8);
       ctx.strokeStyle = "#ffd43b";
@@ -1252,8 +1003,63 @@
     ctx.restore();
   }
 
+  function drawGoldSpinningDisc(cx, cy, pull, t) {
+    if (pull <= 0.01) return;
+    const offscreenX = W + 110;
+    const x = lerp(offscreenX, cx, pull);
+    const y = cy;
+    const r = 46;
+
+    ctx.save();
+    if (pull > 0.6 && ["song", "phonk"].includes(mediaState.mode)) {
+      ctx.strokeStyle = "rgba(255, 212, 59, 0.45)";
+      ctx.lineWidth = 2.5;
+      for (let i = 1; i <= 3; i++) {
+        const waveR = r + i * 12 + ((t * 28) % 12);
+        ctx.beginPath();
+        ctx.arc(x, y, waveR, -0.7, 0.7);
+        ctx.stroke();
+      }
+    }
+
+    const handX = x + r + 18 * (1 - pull);
+    const handY = y + 18;
+    ctx.fillStyle = "#ffd43b";
+    drawRoundedRect(handX - 10, handY - 10, 26, 20, 7);
+
+    ctx.translate(x, y);
+    ctx.rotate(t * 3.6);
+    const grad = ctx.createRadialGradient(0, 0, 6, 0, 0, r);
+    grad.addColorStop(0, "#fff6b3");
+    grad.addColorStop(0.55, "#ffd43b");
+    grad.addColorStop(0.85, "#b8860b");
+    grad.addColorStop(1, "#ffd43b");
+    ctx.fillStyle = grad;
+    ctx.shadowColor = "#ffd43b";
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(90, 60, 0, 0.45)";
+    ctx.lineWidth = 1.5;
+    [22, 31, 39].forEach(gr => {
+      ctx.beginPath();
+      ctx.arc(0, 0, gr, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    ctx.fillStyle = "#1a1200";
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
   function drawPulseWave(t, color) {
-    if (!["song", "singing_guitar"].includes(mediaState.mode) || mediaState.guitarPausedForShy) return;
+    if (!["song", "phonk", "sing", "kid", "kid_cute"].includes(mediaState.mode)) return;
     const bars = 24;
     const totalW = Math.min(W * 0.72, 340);
     const startX = (W - totalW) / 2;
@@ -1355,13 +1161,10 @@
       return;
     }
 
-    if (mediaState.tvPhase === "pulling") {
-      mediaState.tvPullProgress = Math.min(1, mediaState.tvPullProgress + 0.045);
-    } else if (mediaState.tvPhase === "hidden") {
-      mediaState.tvPullProgress = Math.max(0, mediaState.tvPullProgress - 0.08);
+    mediaState.discPull = lerp(mediaState.discPull, mediaState.discTarget, 0.12);
+    if (mediaState.changeBtnPulse > 0) {
+      mediaState.changeBtnPulse = Math.max(0, mediaState.changeBtnPulse - 0.03);
     }
-    if (mediaState.knockPulse > 0) mediaState.knockPulse = Math.max(0, mediaState.knockPulse - 0.025);
-    if (mediaState.kickPulse > 0) mediaState.kickPulse = Math.max(0, mediaState.kickPulse - 0.03);
 
     if (phase === "RESETTING") {
       const p = Math.min(1, (now - phaseStart) / 220);
@@ -1419,12 +1222,11 @@
     curParams.tilt = lerp(curParams.tilt, tilt, 0.15);
 
     const color = getExprColor(currentExpr);
-    const behindScale = mediaState.robotHiddenBehindTv ? 0.62 : 1;
-    const cx = W / 2 + (curParams.offsetX + jitterX) * behindScale;
-    const cy = H / 2 - (mediaState.robotHiddenBehindTv ? 150 : 26) + (curParams.offsetY + jitterY) * behindScale;
-    const gap = Math.min(W * 0.25, 125) * behindScale;
-    const baseW = Math.min(W * 0.17, 88) * curParams.eyeW * behindScale;
-    const baseH = Math.min(H * 0.2, 112) * curParams.eyeH * blinkFactor * behindScale;
+    const cx = W / 2 + curParams.offsetX + jitterX;
+    const cy = H / 2 - 26 + curParams.offsetY + jitterY;
+    const gap = Math.min(W * 0.25, 125);
+    const baseW = Math.min(W * 0.17, 88) * curParams.eyeW;
+    const baseH = Math.min(H * 0.2, 112) * curParams.eyeH * blinkFactor;
 
     ctx.save();
     ctx.shadowColor = color;
@@ -1437,7 +1239,7 @@
       if (currentExpr === "wink" && side === 1) {
         const winkOpen = 0.5 + 0.5 * Math.sin(t * 8);
         ctx.strokeStyle = color;
-        ctx.lineWidth = Math.max(4, 7 * behindScale);
+        ctx.lineWidth = 7;
         ctx.beginPath();
         ctx.arc(0, 0, baseW * 0.45, 0.1 * Math.PI, (0.9 + winkOpen * 0.1) * Math.PI);
         ctx.stroke();
@@ -1445,18 +1247,18 @@
         const localTilt = currentExpr === "mischievous" && side === 1 ? 0.2 : side * curParams.tilt;
         ctx.rotate(localTilt);
         if (currentExpr === "affectionate") {
-          ctx.font = `${Math.max(28, baseW * 1.1)}px sans-serif`;
+          ctx.font = `${Math.max(46, baseW * 1.1)}px sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText("♥", 0, 0);
         } else {
-          drawRoundedRect(-baseW / 2, -baseH / 2, baseW, Math.max(6, baseH), Math.min(34, baseW / 2));
+          drawRoundedRect(-baseW / 2, -baseH / 2, baseW, Math.max(8, baseH), Math.min(34, baseW / 2));
         }
       }
       ctx.restore();
     });
 
-    const mouthY = cy + Math.min(H * 0.15, 98) * behindScale;
+    const mouthY = cy + Math.min(H * 0.15, 98);
     if (currentExpr === "whistle") {
       ctx.beginPath();
       ctx.strokeStyle = color;
@@ -1465,24 +1267,28 @@
       ctx.arc(cx, mouthY - 4, wR, 0, Math.PI * 2);
       ctx.stroke();
     } else if (isSpeaking) {
-      const mH = (8 + Math.abs(Math.sin(t * 18)) * 18) * behindScale;
-      const mW = (46 + Math.sin(t * 10) * 8) * behindScale;
+      const mH = 8 + Math.abs(Math.sin(t * 18)) * 18;
+      const mW = 46 + Math.sin(t * 10) * 8;
       drawRoundedRect(cx - mW / 2, mouthY - mH / 2, mW, mH, mH / 2);
     } else if (["smiling", "ecstatic", "amazed", "cheeky", "playful_tease", "content", "relieved", "laughing", "welcoming", "proud", "celebrate", "wink", "shy"].includes(currentExpr)) {
       ctx.beginPath();
       ctx.strokeStyle = color;
-      ctx.lineWidth = Math.max(3, 5 * behindScale);
-      ctx.arc(cx, mouthY - 8 * behindScale, 22 * behindScale, 0.2 * Math.PI, 0.8 * Math.PI);
+      ctx.lineWidth = 5;
+      ctx.arc(cx, mouthY - 8, 22, 0.2 * Math.PI, 0.8 * Math.PI);
       ctx.stroke();
     }
 
-    if (mediaState.guitarActive) {
-      drawRealisticGuitar(cx - 18, mouthY + 28, t, !mediaState.guitarPausedForShy);
+    if (mediaState.mode === "sing" && mediaState.hasMic) {
+      drawHand(cx + gap + 48, cy + 84, t, "sing_mic", "#ff6b9d");
+    } else if (mediaState.changeBtnPulse > 0) {
+      drawHand(cx + gap + 52, cy + 82, t, "change_button", "#ffd43b");
+    } else if (mediaState.mode === "kid_cute") {
+      drawHand(cx + gap + 48, cy + 82, t, "kid_cute", "#ffd43b");
     } else if (["thinking", "focused", "storytelling", "suspicious", "celebrate", "stop_hand", "wave_hand", "goodbye_hand", "pointing", "whistle"].includes(currentExpr)) {
       drawHand(cx + gap + 48, cy + 82, t, currentExpr, color);
     }
 
-    drawTvPullingHands(t, mediaState.tvPullProgress, mediaState.knockPulse, mediaState.kickPulse, color);
+    drawGoldSpinningDisc(W / 2 + 125, H / 2 + 88, mediaState.discPull, t);
     drawPulseWave(t, color);
 
     ctx.restore();
@@ -1530,6 +1336,7 @@
           captionBar.textContent = blockComment;
           speakText(blockComment);
         }
+        // Slight pause so user sees their circle drawn first, then robot takes its turn
         scheduleRobotTurn(850, null);
       }
     }
@@ -1668,219 +1475,86 @@
     speakGoogleTts(spokenText, onDone);
   }
 
-  // ====== 9) SONGS, SINGING + SHYNESS & CLOUDINARY TV FLOW ======
-  function pickNextSongIndex(forceDifferent = true, queryText = "") {
-    const q = (queryText || "").toLowerCase();
-    if (q) {
-      const matched = TRACKS.songs.findIndex(s =>
-        s.title.toLowerCase().includes(q) || s.shortTitle.toLowerCase().includes(q)
-      );
-      if (matched !== -1) return matched;
+  // ====== 9) MEDIA TRIGGERS & COMPLETION FLOW ======
+  function pickNextSongIndex(preferredLang = null, forceDifferent = false) {
+    const list = TRACKS.songs;
+    if (preferredLang === "English") {
+      const engIdx = list.findIndex(s => s.lang === "English");
+      if (engIdx !== -1 && (engIdx !== mediaState.songIndex || !forceDifferent)) return engIdx;
     }
-    const candidates = TRACKS.songs
-      .map((_, idx) => idx)
-      .filter(idx => !forceDifferent || idx !== mediaState.currentSongIndex);
+    if (preferredLang === "Bhojpuri") {
+      const bList = list
+        .map((s, idx) => ({ s, idx }))
+        .filter(item => item.s.lang === "Bhojpuri" && (!forceDifferent || item.idx !== mediaState.songIndex))
+        .map(item => item.idx);
+      if (bList.length > 0) return bList[Math.floor(Math.random() * bList.length)];
+    }
+
+    if (!mediaState.hasStartedRandomSong) {
+      mediaState.hasStartedRandomSong = true;
+      const firstBhojpuri = list.findIndex(s => s.lang === "Bhojpuri");
+      return firstBhojpuri !== -1 ? firstBhojpuri : 0;
+    }
+
+    const candidates = list.map((_, idx) => idx).filter(idx => idx !== mediaState.songIndex);
     if (candidates.length === 0) return 0;
     return candidates[Math.floor(Math.random() * candidates.length)];
   }
 
-  function playSongByIndex(idx) {
-    const safeIdx = ((idx % TRACKS.songs.length) + TRACKS.songs.length) % TRACKS.songs.length;
-    const track = TRACKS.songs[safeIdx];
+  function playTrackWithAnnouncement(track, modeName, exprId, showDisc = false, extraPrefix = "") {
     const token = bumpSession();
-    clearMediaTimers();
-    hideTvOverlay(true);
-    mediaState.mode = "song";
-    mediaState.currentSongIndex = safeIdx;
-    mediaState.guitarActive = false;
-    mediaState.guitarPausedForShy = false;
-    setExpression("groovy");
+    if (ytReady && ytPlayer && typeof ytPlayer.stopVideo === "function") {
+      try { ytPlayer.stopVideo(); } catch (_) {}
+    }
+    mediaState.mode = modeName;
+    mediaState.currentTrack = track;
+    mediaState.hasMic = modeName === "sing";
+    mediaState.discTarget = showDisc ? 1 : 0;
+    setExpression(exprId);
 
-    const line = `ठीक है, मैं बजा दे रहा हूँ ${track.shortTitle}`;
+    const line = extraPrefix
+      ? `${extraPrefix} ${track.title}`
+      : `ठीक है, मैं चला दे रहा हूँ ${track.title}`;
     captionBar.textContent = line;
+
     speakText(line, () => {
-      if (mediaState.sessionToken !== token || mediaState.mode !== "song") return;
-      captionBar.textContent = `♪ ${track.shortTitle} (${track.lang})`;
+      if (mediaState.sessionToken !== token || mediaState.mode !== modeName) return;
+      captionBar.textContent = `♪ ${track.title} (${track.lang})`;
       playHiddenVideo(track.id);
     });
   }
 
-  function getShyPhrase() {
-    const variants = [
-      "सॉरी... मुझे शर्म आ रही है!",
-      "हाँ, सच में शर्म आ रही है, इसलिए रुक गया!",
-      "अरे बाप रे, सच में थोड़ी शर्म आ रही है!"
-    ];
-    const pick = variants[mediaState.shyCount % variants.length];
-    mediaState.shyCount += 1;
-    return pick;
-  }
-
-  function startSingingWithGuitar(resumeExisting = false, specificQuery = "") {
-    const token = bumpSession();
-    clearMediaTimers();
-    hideTvOverlay(true);
-    stopHiddenVideo();
-
-    if (resumeExisting && mediaState.guitarPausedForShy && mediaState.lastSungIndex >= 0) {
-      const track = TRACKS.songs[mediaState.lastSungIndex];
-      mediaState.mode = "singing_guitar";
-      mediaState.guitarActive = true;
-      mediaState.guitarPausedForShy = false;
-      setExpression("groovy");
-      const line = `अच्छा ठीक है, अब नहीं शर्माता—फिर से ${track.shortTitle} गाता हूँ!`;
-      captionBar.textContent = line;
-      speakText(line, () => {
-        if (mediaState.sessionToken !== token || mediaState.mode !== "singing_guitar") return;
-        captionBar.textContent = `🎸♪ ${track.shortTitle}`;
-        playHiddenVideo(track.id);
-      });
+  function startSong({ forceNext = false, preferredLang = null, specificTrack = null, showDisc = true } = {}) {
+    if (specificTrack) {
+      mediaState.hasStartedRandomSong = true;
+      if (forceNext) mediaState.changeBtnPulse = 1;
+      playTrackWithAnnouncement(specificTrack, "song", "groovy", showDisc);
       return;
     }
-
-    const idx = pickNextSongIndex(true, specificQuery);
-    const track = TRACKS.songs[idx];
-    mediaState.mode = "singing_guitar";
-    mediaState.currentSongIndex = idx;
-    mediaState.lastSungIndex = idx;
-    mediaState.hasSungOnce = true;
-    mediaState.guitarActive = true;
-    mediaState.guitarPausedForShy = false;
-    setExpression("smiling");
-
-    const intro = `अच्छा ठीक है, मैं थोड़ी अपनी आवाज़ को अच्छी करके ${track.shortTitle} गाता हूँ!`;
-    captionBar.textContent = intro;
-
-    speakText(intro, () => {
-      if (mediaState.sessionToken !== token || mediaState.mode !== "singing_guitar") return;
-      captionBar.textContent = `🎸♪ ${track.shortTitle}`;
-      playHiddenVideo(track.id);
-
-      // Occasionally get shy midway
-      if (Math.random() < 0.45) {
-        mediaState.guitarTimer = setTimeout(() => {
-          if (mediaState.sessionToken !== token || mediaState.mode !== "singing_guitar") return;
-          stopHiddenVideo();
-          mediaState.guitarPausedForShy = true;
-          setExpression("shy");
-          const shyLine = getShyPhrase();
-          captionBar.textContent = shyLine;
-          speakText(shyLine, () => {
-            if (mediaState.sessionToken === token && mediaState.guitarPausedForShy) {
-              setExpression("laughing");
-            }
-          });
-        }, 4200);
-      }
-    });
-  }
-
-  function startDudiTvPlayer() {
-    const token = bumpSession();
-    clearMediaTimers();
-    stopHiddenVideo();
-    mediaState.mode = "dudi_tv";
-    mediaState.guitarActive = false;
-    mediaState.tvPhase = "pulling";
-    mediaState.tvPullProgress = 0.05;
-    mediaState.robotHiddenBehindTv = true;
-    setExpression("excited");
-
-    const line = "लो, डूडी डूडी डम डम वाला टीवी प्लेयर सामने ले आया!";
-    captionBar.textContent = line;
-
-    speakText(line, () => {
-      if (mediaState.sessionToken !== token || mediaState.mode !== "dudi_tv") return;
-      mediaState.tvPhase = "playing";
-      captionBar.textContent = `📺 ${TRACKS.dudiClip.shortTitle}`;
-      playHiddenVideo(TRACKS.dudiClip.id);
-    });
-  }
-
-  function startCloudinaryTvVideo() {
-    const token = bumpSession();
-    clearMediaTimers();
-    stopHiddenVideo();
-    mediaState.mode = "cloud_tv";
-    mediaState.guitarActive = false;
-    mediaState.tvPhase = "pulling";
-    mediaState.tvPullProgress = 0.05;
-    mediaState.robotHiddenBehindTv = true;
-    setExpression("searching");
-
-    const line = "रुको, मैं टीवी खींचकर ला रहा हूँ...";
-    captionBar.textContent = line;
-
-    speakText(line, () => {
-      if (mediaState.sessionToken !== token || mediaState.mode !== "cloud_tv") return;
-      mediaState.tvPhase = "playing";
-      tvOverlay.style.display = "block";
-      tvOverlay.classList.remove("kicked");
-      requestAnimationFrame(() => tvOverlay.classList.add("visible"));
-
-      const offlineNow = !navigator.onLine;
-      tvNoSignal.classList.toggle("active", offlineNow);
-
-      tvVideo.src = CLOUDINARY_VIDEO_URL;
-      tvVideo.onended = () => {
-        if (mediaState.sessionToken !== token) return;
-        const byeLine = "लो, वीडियो खत्म, अब टीवी बाहर!";
-        captionBar.textContent = byeLine;
-        kickTvOverlayAway(() => {
-          speakText(byeLine);
-        });
-      };
-      tvVideo.onerror = () => {
-        if (mediaState.sessionToken !== token) return;
-        tvNoSignal.classList.add("active");
-        mediaState.knockPulse = 1;
-        setExpression("irritated");
-        captionBar.textContent = "सिग्नल/नेट में दिक्कत है... ठक-ठक!";
-      };
-
-      if (offlineNow) {
-        mediaState.knockPulse = 1;
-        setExpression("irritated");
-        captionBar.textContent = "नेट नहीं चल रहा... ठक-ठक!";
-        speakText("नेट नहीं चल रहा, ठक-ठक!");
-      } else {
-        captionBar.textContent = "📺 टीवी में वीडियो चल रहा है...";
-        tvVideo.play().catch(() => {
-          tvNoSignal.classList.add("active");
-          mediaState.knockPulse = 1;
-        });
-      }
-    });
+    const nextIdx = pickNextSongIndex(preferredLang, forceNext || Boolean(preferredLang));
+    const track = TRACKS.songs[nextIdx];
+    mediaState.songIndex = nextIdx;
+    if (forceNext) mediaState.changeBtnPulse = 1;
+    playTrackWithAnnouncement(track, "song", "groovy", showDisc);
   }
 
   function handleMediaEnded() {
     const token = bumpSession();
-    clearMediaTimers();
     const finishedMode = mediaState.mode;
-    stopHiddenVideo();
-    mediaState.guitarActive = false;
-
-    if (finishedMode === "dudi_tv") {
-      const doneLine = "अरे वाह, मज़ा आया! अब टीवी बाहर!";
-      captionBar.textContent = doneLine;
-      kickTvOverlayAway(() => {
-        if (mediaState.sessionToken === token) speakText(doneLine);
-      });
-      return;
-    }
-
-    if (finishedMode === "singing_guitar") {
-      mediaState.mode = "none";
-      setExpression("smiling");
-      const q = "गाना पूरा हो गया! फिर से गाना हो तो बोलना।";
+    stopHiddenVideo(true);
+    setExpression("curious");
+    if (finishedMode === "sing") {
+      const q = "कैसा लगा मेरा गाना?";
       captionBar.textContent = q;
       if (mediaState.sessionToken === token) speakText(q);
-      return;
+    } else if (["kid", "kid_cute"].includes(finishedMode)) {
+      const q = "कैसा लगा?";
+      captionBar.textContent = q;
+      if (mediaState.sessionToken === token) speakText(q);
+    } else {
+      setExpression("content");
+      captionBar.textContent = "गाना पूरा हो गया।";
     }
-
-    mediaState.mode = "none";
-    setExpression("content");
-    captionBar.textContent = "गाना पूरा हो गया।";
   }
 
   // ====== 10) COLOR, MODE, TIC-TAC-TOE & GEMINI ROUTING ======
@@ -2006,62 +1680,56 @@
       return;
     }
 
-    // Dudi Dudi Dum Dum TV clip
-    if (t.includes("डूडी") || t.includes("डम डम") || t.includes("dudi") || t.includes("dum dum")) {
-      startDudiTvPlayer();
+    // Media requests
+    if (t.includes("बादशाह") || t.includes("badshah") || t.includes("कोकैना") || t.includes("kokaina")) {
+      startSong({ forceNext: true, specificTrack: TRACKS.badshah, showDisc: true });
       return;
     }
-
-    // Cloudinary TV video trigger ("एक वीडियो चलाओ")
-    if (t.includes("एक वीडियो चलाओ") || t.includes("वीडियो चलाओ") || t.includes("video chalao") || t.includes("play video")) {
-      startCloudinaryTvVideo();
+    if (t.includes("फ़ोंक") || t.includes("phonk") || t.includes("ऑरा")) {
+      playTrackWithAnnouncement(TRACKS.phonk, "phonk", "groovy", true);
       return;
     }
-
-    // Lyrics continuation or replay after singing
-    if (t.includes("आगे भी गाओ") || t.includes("आगे गाओ") || t.includes("next lyrics")) {
-      setExpression("shy");
-      const line = "सॉरी, मुझे आगे का लिरिक्स नहीं आता।";
-      captionBar.textContent = line;
-      speakText(line);
+    if (t.includes("प्यारा सॉन्ग") || t.includes("प्यारा गाना") || t.includes("cute song")) {
+      startSong({ forceNext: true, specificTrack: TRACKS.cuteSong, showDisc: true });
       return;
     }
-    if (mediaState.guitarPausedForShy && (t.includes("गाओ ना") || t.includes("गाओ") || t.includes("शर्मा") || t.includes("चलो"))) {
-      startSingingWithGuitar(true);
+    if (t.includes("दूसरा सॉन्ग") || t.includes("दूसरा गाना") || t.includes("अगला गाना") || t.includes("गाना बदलो") || t.includes("next song")) {
+      startSong({ forceNext: true });
       return;
     }
-    if ((t.includes("फिर से गाओ") || t.includes("दोबारा गाओ")) && mediaState.lastSungIndex >= 0) {
-      startSingingWithGuitar(false, TRACKS.songs[mediaState.lastSungIndex].shortTitle);
+    if (t.includes("इंग्लिश") || t.includes("अंग्रेजी") || t.includes("english")) {
+      startSong({ forceNext: true, preferredLang: "English", showDisc: true });
       return;
     }
-
-    // Singing requests ("गाओ", "सॉन्ग गाओ", "दूसरा गाना गाओ", "गाना चेंज करो")
-    const isSingingRequest =
-      t.includes("गाओ") || t.includes("गाना चेंज") || t.includes("गाना बदलो") || t.includes("दूसरा गाना");
-    if (isSingingRequest && !t.includes("बजाओ") && !t.includes("चलाओ")) {
-      startSingingWithGuitar(false, t);
+    if (t.includes("भोजपुरी") || t.includes("bhojpuri")) {
+      startSong({ forceNext: true, preferredLang: "Bhojpuri", showDisc: true });
       return;
     }
-
-    // Playing songs ("सॉन्ग बजाओ", "गाना बजाओ", or specific song title)
-    const isSongFeedback =
-      t.includes("बकवास") || t.includes("खराब") || t.includes("गंदा") || t.includes("बेकार");
-    const matchedSongIdx = TRACKS.songs.findIndex(s =>
-      s.title.toLowerCase().includes(t) ||
-      s.shortTitle.toLowerCase().split("—")[0].trim().toLowerCase().includes(t)
-    );
-    if (!isSongFeedback && (t.includes("बजाओ") || t.includes("गाना") || t.includes("सॉन्ग") || t.includes("song") || matchedSongIdx !== -1)) {
-      const nextIdx = matchedSongIdx !== -1 ? matchedSongIdx : pickNextSongIndex(true, "");
-      playSongByIndex(nextIdx);
+    if (t.includes("गाना गा") || t.includes("सॉन्ग गा")) {
+      playTrackWithAnnouncement(TRACKS.singMic, "sing", "groovy", false, "ठीक है, मैं एक गाना गाता हूँ एक अच्छी आवाज़ में:");
       return;
     }
-
+    if (t.includes("बच्चे") || t.includes("बच्चों") || t.includes("नकल") || t.includes("हरकत")) {
+      if (t.includes("क्यूट") || t.includes("डांस") || t.includes("cute")) {
+        playTrackWithAnnouncement(TRACKS.kidCute, "kid_cute", "groovy", false);
+      } else {
+        playTrackWithAnnouncement(TRACKS.kidRandom, "kid", "mischievous", false);
+      }
+      return;
+    }
     if (t.includes("सीटी") || t.includes("whistle")) {
       setExpression("whistle");
-      mediaState.mode = "none";
+      mediaState.mode = "whistle";
       const line = "फ़्यू-फ़्यू! लो, सीटी बजा दी!";
       captionBar.textContent = line;
       speakText(line);
+      return;
+    }
+
+    const isSongFeedback =
+      t.includes("बकवास") || t.includes("खराब") || t.includes("गंदा") || t.includes("बेकार");
+    if (!isSongFeedback && (t.includes("गाना") || t.includes("सॉन्ग") || t.includes("song") || t.includes("music"))) {
+      startSong({ forceNext: mediaState.mode === "song" });
       return;
     }
 
@@ -2070,16 +1738,11 @@
 
   const chatHistory = [];
   const EXPR_IDS = EXPRESSIONS.map(e => e.id).join(", ");
-  const SONG_MAP_SUMMARY = TRACKS.songs.map((s, i) => `${i + 1}. ${s.shortTitle} (${s.lang})`).join(" | ");
 
   function buildSystemPrompt() {
     const toneRule = roastingMode
       ? "रोस्टिंग मोड ऑन है: हल्के-फुल्के मज़ाकिया रोस्टिंग अंदाज़ में जवाब दो, लेकिन किसी को अपमानित या नीचा मत दिखाओ।"
       : "नॉर्मल मोड ऑन है: विनम्र, दोस्ताना और सीधा जवाब दो; बिना कहे रोस्टिंग मत करो।";
-
-    const currentSongTitle = mediaState.currentSongIndex >= 0
-      ? TRACKS.songs[mediaState.currentSongIndex].shortTitle
-      : "कोई नहीं";
 
     const gameCtx = ttt.active
       ? `वर्तमान में सफ़ेद स्क्रीन पर Tic-Tac-Toe चल रहा है। बोर्ड (0-8): ${JSON.stringify(ttt.board)}, चाल संख्या: ${ttt.moveCount}, बारी: ${ttt.turn === "R" ? "रोबोट" : "यूज़र"}। खेल की स्थिति और चालों के अनुसार मज़ेदार व सटीक प्रतिक्रिया दो।`
@@ -2087,11 +1750,7 @@
 
     return `तुम एक क्यूट, समझदार रोबोट हो। ${toneRule}
 ${gameCtx}
-उपलब्ध गानों की लिस्ट: ${SONG_MAP_SUMMARY}।
-वर्तमान/पिछला गाना: ${currentSongTitle}।
-अगर यूज़र पूछे कि कौन-कौन से गाने हैं या बताए कि ये गाने हैं, तो इसी लिस्ट के हिसाब से बताओ और कहो कि इनमें से कोई भी गाना चला सकते हैं।
-अगर यूज़र लिस्ट से बाहर का कोई अनजान गाना मांगे या कहे कि और कोई गाना नहीं है, तो विनम्रता/मस्ती से कहो कि सॉरी, मेरे पास इतने ही गाने हैं।
-अगर यूज़र कहे कि आगे भी गाओ या आगे का लिरिक्स गाओ, तो कहो कि सॉरी, मुझे आगे का लिरिक्स नहीं आता।
+यूज़र की बात का असली इरादा (intent) समझकर जवाब दो—अगर यूज़र गाने की आलोचना करे (जैसे "गाना बकवास था"), तो नया गाना मत चलाओ, बल्कि उसी भाव से जवाब दो।
 जब यूज़र इंग्लिश में बात करे तो इंग्लिश में जवाब दो; बाकी सभी मामलों में शुद्ध और प्राकृतिक देवनागरी हिंदी में जवाब दो।
 जवाब में [EXPR:id] और [मुस्कुराते हुए], [उत्साह से], [शरारत भरे अंदाज़ में], [धीमे से हँसते हुए], [नरमी से], [कहानी सुनाना] जैसे ब्रैकेट टैग्स लगा सकते हो—ये केवल एनिमेशन के लिए हैं।
 उपलब्ध EXPR IDs: ${EXPR_IDS}`;
@@ -2225,12 +1884,7 @@ ${gameCtx}
     clearTttTimer();
     bumpSession();
     stopAllSpeech();
-    if (!ttt.active) {
-      clearMediaTimers();
-      stopHiddenVideo();
-      hideTvOverlay(true);
-      mediaState.guitarActive = false;
-    }
+    if (!ttt.active) stopHiddenVideo(true);
     finalTranscript = "";
     setExpression("listening");
     micBtn.classList.add("listening");
