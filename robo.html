@@ -1,162 +1,1496 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ESP32 Jungle Puzzle</title>
-<style>
-html,body{margin:0;height:100%;overflow:hidden;background:#9fc7d8;font-family:system-ui,'Noto Sans Devanagari',sans-serif}
-canvas{display:block}
-#cap{position:fixed;left:12px;right:12px;bottom:58px;text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 4px #000,0 0 10px #000}
-#code{position:fixed;top:12px;left:0;right:0;text-align:center;font:700 15px monospace;color:#fff;text-shadow:0 2px 6px #000}
-#bar{position:fixed;left:10px;right:10px;bottom:16px;display:flex;gap:8px}
-button{border:0;border-radius:8px;padding:6px 12px;background:#1d3b2a;color:#fff;font-size:12px}
-input{flex:1;min-width:0}
-</style></head><body>
-<div id="code"></div><div id="cap"></div>
-<div id="bar"><button id="pp">Play</button><button id="rs">Restart</button><input id="sk" type="range" min="0" max="140" step="0.1" value="0" aria-label="Time"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),cl=v=>Math.max(0,Math.min(1,v));
-const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;document.body.prepend(R.domElement);
-const S=new T.Scene();S.background=new T.Color(0x9fc7d8);S.fog=new T.Fog(0x9fc7d8,30,80);
-const C=new T.PerspectiveCamera(45,1,.1,200);
-function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.fov=C.aspect<1?65:45;C.updateProjectionMatrix()}
-onresize=size;size();
-S.add(new T.HemisphereLight(0xdff3ff,0x35522a,.75));
-const sun=new T.DirectionalLight(0xffe7b0,.8);sun.position.set(10,20,8);sun.castShadow=true;
-Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20});sun.shadow.mapSize.set(1024,1024);S.add(sun);
-const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.7,...o});
-function mesh(g,m,x=0,y=0,z=0,p=S){const o=new T.Mesh(g,typeof m=='number'?M(m):m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
-const box=(w,h,d,m,x,y,z,p)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,p);
-const cyl=(a,b,h,m,x,y,z,p,n=12)=>mesh(new T.CylinderGeometry(a,b,h,n),m,x,y,z,p);
-const ball=(r,m,x,y,z,p)=>mesh(new T.SphereGeometry(r,16,12),m,x,y,z,p);
-function tex(text,color,bg){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
-if(bg){g.fillStyle=bg;g.fillRect(0,0,512,128)}g.fillStyle=color;g.font='bold 64px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,66,500);return new T.CanvasTexture(c)}
-function sprite(text,color,bg,w,p=S){const s=new T.Sprite(new T.SpriteMaterial({map:tex(text,color,bg),depthTest:false}));s.scale.set(w,w/4,1);p.add(s);return s}
-function decal(text,color,w,d,x,y,z,p=S){const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:tex(text,color),transparent:true}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);p.add(m);return m}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jungle Drone Journey</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #16a34a;
+      cursor: pointer;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Screen Purely Visual Canvas (Zero Text Anywhere) -->
+  <canvas id="droneCanvas"></canvas>
 
-// ज़मीन, पत्थर, जंगल
-mesh(new T.CircleGeometry(90,48),0x5d7d39).rotation.x=-Math.PI/2;
-mesh(new T.CircleGeometry(9.5,48),0x9b7a4f,0,.01,1).rotation.x=-Math.PI/2;
-box(3.6,.2,1.6,0x8d8a80,0,.1,-.2);
-let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-const trunkM=M(0x6b4527),leafM=[0x2f6b2c,0x417f30,0x245a2e].map(c=>M(c,{flatShading:true}));
-const leafG=new T.IcosahedronGeometry(1,0),trunkG=new T.CylinderGeometry(.2,.35,1,7);
-function tree(x,z,s){const h=3*s;mesh(trunkG,trunkM,x,h/2,z).scale.set(s,h,s);
-for(let i=0;i<3;i++)mesh(leafG,leafM[(rnd()*3)|0],x+(rnd()-.5)*s*1.6,h+i*.6*s,z+(rnd()-.5)*s*1.6).scale.setScalar((1.5-i*.25)*s)}
-for(let i=0;i<260;i++){const a=rnd()*6.283,r=12+rnd()*38,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x+15,z+11)<4||z>8&&Math.abs(x)<10&&z<30)continue;tree(x,z,.7+rnd()*.8)}
-for(let i=0;i<140;i++){const a=rnd()*6.283,r=10+rnd()*22;ball(.3+rnd()*.5,leafM[i%3],Math.cos(a)*r,.2,Math.sin(a)*r)}
-tree(-2,-2.6,2.2);tree(-15,-11,1.3);
-for(let i=0;i<900;i++){const a=rnd()*6.283,d=3.5+rnd()*22;mesh(new T.ConeGeometry(.05,.2+rnd()*.25,4),leafM[i%3],Math.cos(a)*d,.12,Math.sin(a)*d).castShadow=false}
-const n0=S.children.length;
+  <script>
+    /**
+     * PURELY VISUAL HORIZONTAL JUNGLE DRONE EXPEDITION (ZERO TEXT)
+     * - Starts inside uniform flat green (#16a34a) bunker view
+     * - Single tap/click runs automated sequence across Stages 1 -> 2 -> 3 -> 4 and stops at Stage 4
+     * - Every stage monument is a sliding circular bunker hatch door with its original symbol
+     * - Opening doors reveal uniform flat green (#16a34a) with zero shading/vignette wash
+     * - Closing doors snap shut with heavy impact shake, shockwave, and particles
+     */
 
-// इलेक्ट्रॉनिक्स
-const gold=M(0xe0b43c,{metalness:.6,roughness:.3}),silver=M(0xc9ced3,{metalness:.7,roughness:.3});
-// ESP32
-box(1.5,.12,2.5,0x16191d,0,.38,0);box(1.05,.2,1.15,silver,0,.54,-.35);decal('ESP32','#111',1.05,.35,0,.65,-.35);decal('WROOM-32','#111',.9,.25,0,.65,0);
-for(let i=0;i<5;i++)box(i%2?.07:.25,.02,.07,gold,-.4+i*.2,.45,-1.08);
-for(let i=0;i<15;i++)for(const x of[-.66,.66])box(.1,.22,.07,gold,x,.48,-1+i*.145);
-box(.46,.18,.35,silver,0,.53,1.15);for(const x of[-.42,.42])cyl(.09,.09,.16,0xdddddd,x,.52,.95);
-// RC522
-box(1.9,.12,2.4,0x1553a5,3.2,.38,0);
-for(let i=0;i<3;i++){const w=1.6-i*.22,d=1.3-i*.22;for(const s of[-1,1]){box(w,.02,.04,gold,3.2,.45,-.45+s*d/2);box(.04,.02,d,gold,3.2+s*w/2,.45,-.45)}}
-box(.45,.1,.45,0x111111,3.2,.49,.5);for(let i=0;i<8;i++)box(.09,.3,.09,gold,2.57+i*.18,.52,1.05);
-decal('RFID-RC522','#fff',1.6,.4,3.2,.46,-.45);
-// पावर बैंक
-box(1.8,.55,2.7,M(0x2b2f36,{metalness:.4}),-3.4,.58,0);decal('POWER BANK','#fff',1.7,.45,-3.4,.87,-.2);decal('10000 mAh','#9fe',1.4,.35,-3.4,.87,.3);
-for(let i=0;i<4;i++)ball(.06,M(0x44aaff,{emissive:0x2288ff}),-3.75+i*.23,.87,.9);
-box(.5,.2,.08,silver,-3.4,.6,1.37);
-// LED
-const ledM=M(0xeeeeee,{transparent:true,opacity:.9});
-box(1.1,.1,.8,0x2d7a46,1.6,.35,-2.2);cyl(.33,.33,.5,ledM,1.6,.75,-2.2);ball(.33,ledM,1.6,1,-2.2);
-for(const x of[-.15,0,.15])cyl(.025,.025,.3,silver,1.6+x,.45,-2.2);
-const glow=new T.PointLight(0x00ff00,0,9);glow.position.set(1.6,1.5,-2.2);S.add(glow);
-const names=[['ESP32',0,0],['RFID Module',3.2,0],['Power Bank',-3.4,0],['LED',1.6,-2.2]].map(n=>{const s=sprite(n[0],'#fff','#1d3b2a',2);s.position.set(n[1],2,n[2]);return s});
+    const canvas = document.getElementById('droneCanvas');
+    const ctx = canvas.getContext('2d');
 
-// तार: [रंग, शुरू, अंत, ऊँचाई]
-const pin=(x,i)=>[x,.55,-1+i*.145],rp=i=>[2.57+i*.18,.65,1.05];
-const wires=[[0x111111,[-3.4,.6,1.4],[0,.53,1.33],.2,.09],
-[0xff3030,pin(.66,0),rp(7),2.2],[0x222222,pin(.66,2),rp(5),1.9],[0xffd000,pin(.66,4),rp(6),1.6],
-[0xff8800,pin(.66,6),rp(0),1.4],[0x9b4dff,pin(.66,8),rp(1),1.2],[0xffffff,pin(.66,10),rp(2),1],[0x8a5a2b,pin(.66,12),rp(3),.8],
-[0x22cc44,pin(.66,1),[1.75,.4,-2.2],1.5],[0x2266ff,pin(.66,3),[1.45,.4,-2.2],1.8],[0x222222,pin(-.66,2),[1.6,.4,-2.2],1.4]
-].map(([c,a,b,h,r=.035])=>{const A=V(...a),B=V(...b);const m=A.clone().lerp(B,.5);m.y+=h;if(r>.05)m.z+=2.2;
-return mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(A,m,B),60,r,6),M(c))});
+    // Strictly uniform flat green color requested (#16a34a)
+    const FLAT_GREEN = '#16a34a';
 
-const E=new T.Group();S.children.slice(n0).forEach(o=>E.add(o));E.scale.setScalar(.3);E.position.y=.105;S.add(E);glow.distance=5;
+    // Horizontal World Dimensions
+    const WORLD_W = 4200;
+    const WORLD_H = 1400;
 
-function person(shirt,pants,skin,label){const g=new T.Group(),body=new T.Group();g.add(body);S.add(g);
-const sm=M(shirt),pm=M(pants),k=M(skin);
-const limb=(x,y,len,c,r,end,er)=>{const j=new T.Group();j.position.set(x,y,0);body.add(j);cyl(r,r*.75,len,c,0,-len/2,0,j);ball(er,end,0,-len,0,j);return j};
-const u={body,sm,pm,legs:[-.2,.2].map(x=>limb(x,1.4,1.3,pm,.17,M(0x222222),.18)),arms:[-.47,.47].map(x=>limb(x,2.5,1.15,sm,.12,k,.11))};
-cyl(.38,.28,1.2,sm,0,2,0,body);ball(.38,sm,0,2.55,0,body).scale.set(1,.5,.7);cyl(.11,.11,.2,k,0,2.75,0,body);ball(.3,k,0,3.05,0,body);
-ball(.31,0x1c1008,0,3.12,-.05,body).scale.set(1,.9,1);for(const x of[-.1,.1])ball(.035,0x111111,x,3.08,.28,body);
-if(label){const l=sprite(label,'#fff','rgba(0,0,0,.55)',.65,g);l.position.y=3.65;u.tag=l}g.userData=u;return g}
-const BLUE=0x1f55c8,P=[1,2,3].map(i=>person(BLUE,0x163c8c,0xc98d68,'Player '+i)),J=person(0xffffff,0x151515,0xb57a55,'Judge');
-const wood=M(0x7a5230);box(1.1,.14,.9,wood,3.6,.5,-.9);box(1.1,1.4,.12,wood,3.6,1.2,-1.4).rotation.x=-.18;
-for(const x of[3.15,4.05])for(const z of[-1.25,-.55])box(.1,.5,.1,wood,x,.25,z);
+    // 4 Horizontal Stages (Left -> Right, Purely Visual, Zero Text)
+    const STAGES = [
+      {
+        id: 0,
+        x: 520,
+        y: 740,
+        zoom: 1.06,
+        accent: '#fb923c'
+      },
+      {
+        id: 1,
+        x: 1580,
+        y: 520,
+        zoom: 1.04,
+        accent: '#2dd4bf'
+      },
+      {
+        id: 2,
+        x: 2640,
+        y: 860,
+        zoom: 1.04,
+        accent: '#f8fafc'
+      },
+      {
+        id: 3,
+        x: 3680,
+        y: 620,
+        zoom: 1.02,
+        accent: '#facc15'
+      }
+    ];
 
-const tag=new T.Group();S.add(tag);cyl(.15,.15,.06,0x1e78ff,0,0,0,tag,20);mesh(new T.TorusGeometry(.08,.022,8,20),silver,0,0,-.2,tag).rotation.x=Math.PI/2;
-const tagName=sprite('RFID Tag','#003','#ffe45c',.6,tag);tagName.position.y=.35;
+    // Viewport & Simulation State
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-// handwriting scratched into the soil
-const dirt=new T.MeshBasicMaterial({color:0x2a1705});
-function script(str,x,z,times,sd,slant){let n=sd;const j=()=>((n=n*16807%2147483647)/2147483647-.5)*.08,out=[];
-[...str].forEach((d,i)=>{if(times[i]==null)return;
-const base=d=='1'?[[.15,.3],[.5,0],[.48,.5],[.5,1]]:Array.from({length:12},(_,k)=>{const a=k/11*6.4;return[.5+.35*Math.sin(a),.5-.5*Math.cos(a)]});
-const pts=base.map(([a,b])=>V(x+i*.45+(a+slant*(1-b)+j())*.32,.04,z+(b+j())*.6));
-for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k],o=box(.045,.02,a.distanceTo(b)+.03,dirt,0,0,0);o.position.copy(a).lerp(b,.5);o.lookAt(b);out.push({o,p:b,t0:times[i],t:times[i]+1.7*k/pts.length})}});return out}
-const W=[script('1010',.15,1.2,[24.4,26.8,29.2,31.6],5,0),script('1101',-1.8,1.2,[78.4,80.8,83.2,85.6],91,.35),script('1101',.15,2.1,[82,89],1234,-.25)];
-const pen=cyl(.025,.015,1,wood,0,0,0);
+    // Sequence states:
+    // 'idle_green'  -> Initial full-screen flat green before first tap
+    // 'running'     -> Automated one-tap sequence in progress
+    // 'completed'   -> Settled at Stage 4
+    let seqState = 'idle_green';
 
-const mark=new T.Group();P[2].userData.body.add(mark);mark.position.set(0,2.1,.43);
-for(const a of[.785,-.785])box(.42,.06,.03,new T.MeshBasicMaterial({color:0xff1010}),0,0,0,mark).rotation.z=a;
-const ok=[0,1].map(()=>sprite('✔ Correct','#fff','#138a36',1.1));
-for(const x of[-3,1])cyl(.15,.2,4.5,wood,x,2.25,17);box(4.4,.3,.3,wood,-1,4.5,17);sprite('NEXT LEVEL','#fff','#138a36',2.2).position.set(-1,5.1,17);
+    // Automated sub-steps:
+    // 0: Stage 1 pull-back + door closes with heavy impact -> fire arrow -> travel 0..1
+    // 1: Arrive Stage 2 -> door opens + zoom in to full flat green -> hold ~2s -> zoom out + door closes with impact -> travel 1..2
+    // 2: Arrive Stage 3 -> door opens + zoom in to full flat green -> hold ~2s -> zoom out + door closes with impact -> travel 2..3
+    // 3: Arrive Stage 4 -> door opens + settle cleanly at Stage 4 and stop
+    let stepIndex = 0;
+    let stepElapsed = 0;
+    let stepArrowFired = false;
 
-// [time,x,z,sit,faceX,faceZ]
-const H=V(-15,2.5,-10.45),out=[[116,0,0]];
-const path=[
-[[0,-9,6],[15,-9,6],[22,2.4,1.6],[23,2.4,1.6,1,.9,.9],[39,2.4,1.6],[43,3.4,.8,0,3.6,-.9],[50,3.4,.8],[53,3,5],[62,12,-7],[67,14,-13],[74,6,5],[77,3.8,2.6,0,0,1],[94,3.8,2.6],[97,2.6,.6,0,3.6,-.9],[101,2.6,.6],[104,.2,4,0,0,20],[116,.2,4],[134,-.2,17],[140,-.5,21]],
-[[0,-11,3],[45,-11,3],[52,-4,5],[58,-8,-14],[63,-13,-6],[67,-11,-7,1,-15,-11],[70,-11,-7],[77,-2.2,1.8,1,-1,1.5],[88,-2.2,1.8],[92,3.2,.7,0,3.6,-.9],[98,3.2,.7],[103,-2,4,0,0,20],[116,-2,4],[134,-1.8,17],[140,-1.5,21]],
-[[0,-12,8],[45,-12,8],[52,-2,6],[57,9,-12],[62,-2,-16],[66,-14.6,-9.5,0,-15,-11],[71,-14.6,-9.5],[77,2.4,2.4,1,1,2.3],[99,2.4,2.4,0,3.6,-.9],[140,2.4,2.4]]];
-function move(g,k,t){let i=0;while(i<k.length-2&&t>=k[i+1][0])i++;const a=k[i],b=k[i+1],f=cl((t-a[0])/(b[0]-a[0])),walk=(a[1]!=b[1]||a[2]!=b[2])&&f<1,u=g.userData;
-g.position.set(a[1]+(b[1]-a[1])*f,0,a[2]+(b[2]-a[2])*f);
-const face=walk?[b[1],b[2]]:[a[4]??0,a[5]??0];g.rotation.y=Math.atan2(face[0]-g.position.x,face[1]-g.position.z);
-const sit=!walk&&a[3],s=walk?Math.sin(t*8)*.65:0;u.body.position.y=sit?-1.1:walk?Math.abs(s)*.08:Math.sin(t*2)*.015;u.body.rotation.x=0;
-u.legs.forEach((l,j)=>l.rotation.x=sit?-1.5:(j?s:-s));u.arms.forEach((l,j)=>{l.rotation.set(sit?-.8:(j?-s:s),0,0)});return u}
+    let currentStage = 0;
+    let pathProgress = 0; // Continuous 0.0 -> 3.0 across 3 path segments
 
-const cam=[[0,0,2.6,3.6,0,.2,-.1],[5,-1.6,1.6,2.4,0,.2,-.2],[11,1.6,1.8,2.6,0,.2,-.2],[16,0,3,6,0,.8,0],[22,4,3,5,1,.8,.5],[24,1.6,2,3.2,.7,.2,.4],[29,0,3.4,4.4,.8,0,1.2],[37,1,4.2,3.8,1,0,1.4],[43,5,3,6,3.2,1.5,0],[45,2,3,6,.6,.5,0],[50,-8,5,0,-15,2.5,-11],[55,0,28,30,0,0,-6],[60,-2,5,-3,-8,2,-13],[63,3,5,-2,11,2,-9],[66,-12,3.5,-5,-15,2.3,-10.5],[71,-10,4,-3,-13,2,-9],[77,0,5,9,0,.8,1],[84,-.4,4.4,5,-.5,0,1.5],[92,5,3,6,3.2,1.5,0],[99,2,3,7,2.4,1.5,1.5],[103,3,2.6,6,2.4,1.7,2.2],[108,0,3,11,0,1.6,3],[116,0,4,13,0,1.5,4],[128,3,4,20,-1,1.5,13],[140,0,6,28,-1,2,17]];
-const caps=[[0,'ESP32, RFID module, power bank and LED'],[5,'Wiring everything to the ESP32…'],[11,'Circuit ready'],[16,'Player 1 brings the RFID tag'],[24,'Green light = 1, blue light = 0'],[34,'1010 = 8 + 0 + 2 + 0 = 10'],[39,'“The password is 10.” Correct!'],[45,'The tag is now hidden on a tree'],[55,'All three players search the jungle'],[66,'Player 3 found the tag and turns red!'],[70,'Player 2 follows secretly'],[78,'A new code. Who can decode it first?'],[88,'Player 2: 1101 = 13. Safe!'],[95,'Player 1: 13. Safe!'],[99,'Time up! Player 3 could not decode it'],[103,'Player 3 is eliminated'],[108,'Players 1 and 2 celebrate'],[116,'The safe players move ahead'],[135,'The End']];
-const $=id=>document.getElementById(id);
-function frame(t){
-names.forEach(n=>n.visible=t<16);
-wires.forEach((w,i)=>{const p=cl((t-5-i*.3)/2.5);w.visible=p>0;w.geometry.setDrawRange(0,Math.floor(60*p)*36)});
-const u=P.map((p,i)=>move(p,path[i],t));
-const ju=move(J,[[0,3.6,-.9,1,2,3],[999,3.6,-.9]],t);ju.body.position.y=-.85;ju.body.rotation.x=-.15;
-const red=t>=66;u[2].sm.color.setHex(red?0xd81f26:BLUE);u[2].pm.color.setHex(red?0x9c1217:0x163c8c);
-let col=0,txt='';
-for(const[start,bits]of[[24,'1010'],[78,'1101']]){const k=Math.floor((t-start)/2.4);if(k>=0&&k<4&&(t-start)%2.4<1.8)col=bits[k]=='1'?0x00ff44:0x1166ff;
-if(t>=start&&t<start+15)txt=[...bits].map((b,i)=>t>=start+i*2.4?b:'_').join(' ')}
-glow.color.setHex(col||0);glow.intensity=col?2:0;ledM.color.setHex(col||0xeeeeee);ledM.emissive.setHex(col);$('code').textContent=txt;
-pen.visible=false;
-W.forEach((w,i)=>{let tip;w.forEach(g=>{g.o.visible=t>=g.t&&(i>0||t<50)&&t<104;if(t>=g.t0&&t<g.t0+1.9&&t>=g.t)tip=g.p});
-if(tip){const a=u[i].arms[1];a.rotation.x=-1;P[i].updateMatrixWorld();const h=a.localToWorld(V(0,-1.15,0));pen.visible=true;pen.position.copy(h).lerp(tip,.5);pen.scale.y=h.distanceTo(tip);pen.quaternion.setFromUnitVectors(V(0,1,0),h.sub(tip).normalize())}});
-if(t>=68&&t<71)u[2].arms[1].rotation.x=-2.5;
-if(t>=108&&t<116)[0,1].forEach(i=>{u[i].body.position.y=Math.abs(Math.sin(t*6+i))*.5;u[i].arms.forEach((a,j)=>a.rotation.z=j?2.6:-2.6)});
-if(t>=103)u[2].body.rotation.x=.18;
-const hand=i=>{P[i].updateMatrixWorld(true);return u[i].arms[1].localToWorld(V(0,-1.15,0))},mod=V(.96,.34,0);
-tag.visible=t>=15;
-if(t<23)tag.position.copy(hand(0));else if(t<39)tag.position.copy(mod);else if(t<45)tag.position.copy(hand(0));
-else if(t<50){const f=(t-45)/5;tag.position.copy(hand(0)).lerp(H,f);tag.position.y+=Math.sin(f*3.14)*5}
-else if(t<69)tag.position.copy(H);else if(t<78)tag.position.copy(hand(2));else tag.position.copy(mod);
-tagName.visible=t<24||(t>=45&&t<78);
-ok[0].visible=t>43&&t<47;ok[0].position.set(3.6,3.6,-.9);ok[1].visible=(t>92&&t<95)||(t>97&&t<100);ok[1].position.set(3.6,3.6,-.9);
-mark.visible=t>=103;mark.scale.setScalar(cl(t-103)+.01);
-let i=0;while(i<cam.length-2&&t>=cam[i+1][0])i++;const a=cam[i],b=cam[i+1];let f=cl((t-a[0])/(b[0]-a[0]));f=f*f*(3-2*f);
-const c=a.map((v,j)=>v+(b[j]-v)*f),z=C.aspect<1?1.25:1;C.position.set(c[4]+(c[1]-c[4])*z,c[5]+(c[2]-c[5])*z,c[6]+(c[3]-c[6])*z);C.lookAt(c[4],c[5],c[6]);
-$('cap').textContent=caps.filter(x=>x[0]<=t).pop()[1];R.render(S,C)}
+    // Door openness per stage: 0.0 = closed shut, 1.0 = slid open revealing flat green
+    const doorOpen = [1.0, 0.0, 0.0, 0.0];
 
-let t=0,play=false,last=0;const sk=$('sk'),pp=$('pp');
-const set=v=>{play=v;pp.textContent=v?'Pause':'Play';$('bar').style.display=v?'none':'flex'};
-pp.onclick=()=>{if(t>=140)t=0;set(true)};$('rs').onclick=()=>{t=0;set(true)};
-R.domElement.onclick=()=>set(!play);sk.oninput=()=>{t=+sk.value;set(false)};
-requestAnimationFrame(function loop(n){if(play){t=Math.min(140,t+Math.min(.1,(n-last)/1000)*.85);sk.value=t;if(t>=140)set(false)}last=n;frame(t);requestAnimationFrame(loop)});
-</script></body></html>
+    // Golden dot/traveler visibility (0.0 = completely hidden, 1.0 = visible)
+    // Starts hidden while inside initial Stage 1 flat green bunker
+    let dotVisible = 0.0;
+
+    // Heavy impact feedback state
+    let impactShake = 0;
+    const impactShockwaves = [
+      { active: false, progress: 0, x: 0, y: 0, radius: 68 },
+      { active: false, progress: 0, x: 0, y: 0, radius: 68 },
+      { active: false, progress: 0, x: 0, y: 0, radius: 68 },
+      { active: false, progress: 0, x: 0, y: 0, radius: 76 }
+    ];
+
+    // Stage 1 Archery Shot State
+    const arrowAnim = {
+      active: false,
+      progress: 0,
+      hitFlash: 0,
+      stuckArrows: [
+        { ox: -3, oy: -4, angle: -0.06 },
+        { ox: 2, oy: 3, angle: 0.05 }
+      ]
+    };
+
+    // Drone Camera Physics
+    const camera = {
+      x: STAGES[0].x + 105,
+      y: STAGES[0].y,
+      zoom: 12.0, // Starts zoomed inside Stage 1 uniform flat green
+      swayX: 0,
+      swayY: 0,
+      bankAngle: 0
+    };
+
+    // Procedural Jungle Entities
+    let trackPoints = [];
+    let trees = [];
+    let ferns = [];
+    let fireflies = [];
+    let birds = [];
+    let mistClouds = [];
+    let sunbeams = [];
+    let particles = [];
+    let tapRipples = [];
+    let riverCurve = [];
+
+    function handleResize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    function cubicBezier(p0, p1, p2, p3, t) {
+      const u = 1 - t;
+      const tt = t * t;
+      const uu = u * u;
+      return {
+        x: uu * u * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + tt * t * p3.x,
+        y: uu * u * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + tt * t * p3.y
+      };
+    }
+
+    function easeInOutCubic(t) {
+      const c = Math.max(0, Math.min(1, t));
+      return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+    }
+
+    function easeInOutQuint(t) {
+      const c = Math.max(0, Math.min(1, t));
+      return c < 0.5 ? 16 * c * c * c * c * c : 1 - Math.pow(-2 * c + 2, 5) / 2;
+    }
+
+    function easeOutCubic(t) {
+      const c = Math.max(0, Math.min(1, t));
+      return 1 - Math.pow(1 - c, 3);
+    }
+
+    // Build Winding Horizontal S-Curve Path Left -> Right
+    function buildHorizontalTrack() {
+      const segments = [
+        // Stage 1 -> Stage 2
+        {
+          p0: { x: STAGES[0].x, y: STAGES[0].y },
+          p1: { x: 880, y: 920 },
+          p2: { x: 1180, y: 400 },
+          p3: { x: STAGES[1].x, y: STAGES[1].y }
+        },
+        // Stage 2 -> Stage 3
+        {
+          p0: { x: STAGES[1].x, y: STAGES[1].y },
+          p1: { x: 1960, y: 640 },
+          p2: { x: 2240, y: 980 },
+          p3: { x: STAGES[2].x, y: STAGES[2].y }
+        },
+        // Stage 3 -> Stage 4
+        {
+          p0: { x: STAGES[2].x, y: STAGES[2].y },
+          p1: { x: 3020, y: 740 },
+          p2: { x: 3300, y: 470 },
+          p3: { x: STAGES[3].x, y: STAGES[3].y }
+        }
+      ];
+
+      trackPoints = [];
+      const SAMPLES = 160;
+      segments.forEach((seg, sIdx) => {
+        for (let i = 0; i <= SAMPLES; i++) {
+          if (sIdx > 0 && i === 0) continue;
+          const t = i / SAMPLES;
+          const pt = cubicBezier(seg.p0, seg.p1, seg.p2, seg.p3, t);
+          trackPoints.push({ x: pt.x, y: pt.y });
+        }
+      });
+    }
+
+    function getTrackPoint(progress) {
+      const clamped = Math.max(0, Math.min(3, progress));
+      const exactIdx = (clamped / 3) * (trackPoints.length - 1);
+      const i0 = Math.floor(exactIdx);
+      const i1 = Math.min(trackPoints.length - 1, i0 + 1);
+      const frac = exactIdx - i0;
+      const p0 = trackPoints[i0];
+      const p1 = trackPoints[i1];
+      return {
+        x: p0.x + (p1.x - p0.x) * frac,
+        y: p0.y + (p1.y - p0.y) * frac,
+        angle: Math.atan2(p1.y - p0.y, p1.x - p0.x),
+        index: exactIdx
+      };
+    }
+
+    function distToPathOrNodes(x, y) {
+      let minD = Infinity;
+      for (let i = 0; i < trackPoints.length; i += 3) {
+        const d = Math.hypot(x - trackPoints[i].x, y - trackPoints[i].y);
+        if (d < minD) minD = d;
+      }
+      for (const st of STAGES) {
+        const d = Math.hypot(x - st.x, y - st.y);
+        if (d < minD) minD = d;
+      }
+      const dTarget = Math.hypot(x - (STAGES[0].x + 210), y - (STAGES[0].y - 105));
+      if (dTarget < minD) minD = dTarget;
+      return minD;
+    }
+
+    // Seeded Deterministic PRNG
+    let seed = 49157;
+    function rand() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+
+    function initJungle() {
+      buildHorizontalTrack();
+
+      riverCurve = [
+        { x: 1320, y: 0 },
+        { x: 1580, y: 520 },
+        { x: 1840, y: 980 },
+        { x: 2050, y: WORLD_H }
+      ];
+
+      ferns = [];
+      for (let i = 0; i < 310; i++) {
+        ferns.push({
+          x: rand() * WORLD_W,
+          y: rand() * WORLD_H,
+          rx: 50 + rand() * 105,
+          ry: 32 + rand() * 70,
+          rot: rand() * Math.PI,
+          color: rand() > 0.5 ? 'rgba(14, 58, 33, 0.48)' : 'rgba(22, 82, 46, 0.36)'
+        });
+      }
+
+      const palettes = [
+        { base: '#072213', mid: '#104426', top: '#1c6e3d', rim: '#4ade80' },
+        { base: '#0a2b18', mid: '#15512e', top: '#227e46', rim: '#86efac' },
+        { base: '#0c331d', mid: '#1a6037', top: '#298f51', rim: '#a3e635' },
+        { base: '#0f3018', mid: '#1e562b', top: '#307c3f', rim: '#bef264' }
+      ];
+
+      trees = [];
+      for (let i = 0; i < 520; i++) {
+        const tx = rand() * WORLD_W;
+        const ty = rand() * WORLD_H;
+        if (distToPathOrNodes(tx, ty) < 126) continue;
+
+        const scale = 0.72 + rand() * 0.78;
+        const pal = palettes[Math.floor(rand() * palettes.length)];
+        const lobes = [];
+        const count = 5 + Math.floor(rand() * 3);
+        for (let l = 0; l < count; l++) {
+          const a = (l / count) * Math.PI * 2 + rand() * 0.4;
+          const dist = (13 + rand() * 14) * scale;
+          lobes.push({
+            ox: Math.cos(a) * dist,
+            oy: Math.sin(a) * dist * 0.85,
+            r: (21 + rand() * 13) * scale
+          });
+        }
+
+        trees.push({
+          x: tx,
+          y: ty,
+          scale,
+          radius: 37 * scale,
+          pal,
+          lobes,
+          swayPhase: rand() * Math.PI * 2,
+          swaySpeed: 0.85 + rand() * 0.85,
+          isPalm: rand() > 0.8
+        });
+      }
+      trees.sort((a, b) => a.y - b.y);
+
+      sunbeams = [];
+      for (let i = 0; i < 14; i++) {
+        sunbeams.push({
+          x: 250 + i * 310 + rand() * 90,
+          y: 120 + rand() * 450,
+          w: 90 + rand() * 110,
+          h: 650 + rand() * 350,
+          phase: rand() * Math.PI * 2
+        });
+      }
+
+      fireflies = [];
+      for (let i = 0; i < 150; i++) {
+        fireflies.push({
+          x: rand() * WORLD_W,
+          y: rand() * WORLD_H,
+          r: 1.6 + rand() * 2.4,
+          phase: rand() * Math.PI * 2,
+          vx: 8 + rand() * 16,
+          vy: (rand() - 0.5) * 14,
+          color: rand() > 0.35 ? '#fde047' : '#86efac'
+        });
+      }
+
+      birds = [];
+      for (let i = 0; i < 10; i++) {
+        birds.push({
+          x: rand() * WORLD_W,
+          y: 180 + rand() * (WORLD_H - 360),
+          vx: 46 + rand() * 32,
+          vy: (rand() - 0.5) * 16,
+          wingPhase: rand() * Math.PI * 2,
+          scale: 0.75 + rand() * 0.45
+        });
+      }
+
+      mistClouds = [];
+      for (let i = 0; i < 14; i++) {
+        mistClouds.push({
+          x: rand() * WORLD_W,
+          y: rand() * WORLD_H,
+          rx: 240 + rand() * 190,
+          ry: 140 + rand() * 110,
+          vx: 16 + rand() * 15,
+          vy: (rand() - 0.5) * 6,
+          isMist: i % 2 === 0
+        });
+      }
+    }
+
+    function spawnCelebration(x, y, accentColor) {
+      for (let i = 0; i < 44; i++) {
+        const ang = (Math.PI * 2 * i) / 44 + (Math.random() - 0.5) * 0.25;
+        const spd = 55 + Math.random() * 165;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1.0,
+          decay: 0.55 + Math.random() * 0.45,
+          size: 3 + Math.random() * 4.5,
+          color: i % 2 === 0 ? '#fde047' : accentColor
+        });
+      }
+    }
+
+    function spawnHeavyImpact(stageIdx) {
+      const st = STAGES[stageIdx];
+      impactShake = 1.0;
+      impactShockwaves[stageIdx].active = true;
+      impactShockwaves[stageIdx].progress = 0;
+      impactShockwaves[stageIdx].x = st.x;
+      impactShockwaves[stageIdx].y = st.y;
+      impactShockwaves[stageIdx].radius = stageIdx === 3 ? 76 : 68;
+
+      for (let i = 0; i < 36; i++) {
+        const ang = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.2;
+        const spd = 75 + Math.random() * 190;
+        particles.push({
+          x: st.x,
+          y: st.y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1.0,
+          decay: 0.85 + Math.random() * 0.45,
+          size: 3.5 + Math.random() * 4.5,
+          color: i % 3 === 0 ? '#fde047' : (i % 2 === 0 ? '#fb923c' : '#cbd5e1')
+        });
+      }
+    }
+
+    function triggerArcheryShot() {
+      arrowAnim.active = true;
+      arrowAnim.progress = 0;
+    }
+
+    // Single tap starts the automated sequence once and runs to Stage 4
+    function handleScreenInteraction(clientX, clientY) {
+      tapRipples.push({
+        x: clientX,
+        y: clientY,
+        progress: 0
+      });
+
+      if (seqState === 'idle_green') {
+        seqState = 'running';
+        stepIndex = 0;
+        stepElapsed = 0;
+        stepArrowFired = false;
+        currentStage = 0;
+        pathProgress = 0;
+        doorOpen[0] = 1.0;
+        doorOpen[1] = 0.0;
+        doorOpen[2] = 0.0;
+        doorOpen[3] = 0.0;
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      handleScreenInteraction(e.clientX, e.clientY);
+    });
+
+    // =========================================================================
+    // WORLD RENDERING LAYERS (ZERO TEXT)
+    // =========================================================================
+
+    function drawJungleGroundAndRiver(time) {
+      const bg = ctx.createLinearGradient(0, 0, WORLD_W, WORLD_H);
+      bg.addColorStop(0, '#082213');
+      bg.addColorStop(0.35, '#0d321c');
+      bg.addColorStop(0.7, '#0f3920');
+      bg.addColorStop(1, '#183f22');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      for (const f of ferns) {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.fillStyle = f.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, f.rx, f.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      STAGES.forEach((st, idx) => {
+        const rad = idx === 3 ? 280 : 220;
+        const glow = ctx.createRadialGradient(st.x, st.y, 20, st.x, st.y, rad);
+        glow.addColorStop(0, idx === 3 ? 'rgba(253, 224, 71, 0.22)' : 'rgba(134, 239, 172, 0.18)');
+        glow.addColorStop(0.6, 'rgba(34, 115, 62, 0.1)');
+        glow.addColorStop(1, 'rgba(14, 52, 30, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, rad, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(riverCurve[0].x, riverCurve[0].y);
+      for (let i = 1; i < riverCurve.length - 1; i++) {
+        const mx = (riverCurve[i].x + riverCurve[i + 1].x) / 2;
+        const my = (riverCurve[i].y + riverCurve[i + 1].y) / 2;
+        ctx.quadraticCurveTo(riverCurve[i].x, riverCurve[i].y, mx, my);
+      }
+      ctx.lineTo(riverCurve[riverCurve.length - 1].x, riverCurve[riverCurve.length - 1].y);
+
+      ctx.strokeStyle = '#193f2b';
+      ctx.lineWidth = 92;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 64;
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+      ctx.lineWidth = 20;
+      ctx.setLineDash([42, 64]);
+      ctx.lineDashOffset = -time * 62;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    function drawPathAndGoldenFill() {
+      if (trackPoints.length < 2) return;
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(trackPoints[0].x, trackPoints[0].y);
+      for (let i = 1; i < trackPoints.length; i++) {
+        ctx.lineTo(trackPoints[i].x, trackPoints[i].y);
+      }
+      ctx.strokeStyle = 'rgba(3, 14, 8, 0.8)';
+      ctx.lineWidth = 38;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#3b4b40';
+      ctx.lineWidth = 25;
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.24)';
+      ctx.lineWidth = 13;
+      ctx.setLineDash([13, 19]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (pathProgress > 0.001) {
+        const head = getTrackPoint(pathProgress);
+        const maxIdx = Math.floor(head.index);
+
+        ctx.beginPath();
+        ctx.moveTo(trackPoints[0].x, trackPoints[0].y);
+        for (let i = 1; i <= maxIdx; i++) {
+          ctx.lineTo(trackPoints[i].x, trackPoints[i].y);
+        }
+        ctx.lineTo(head.x, head.y);
+
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 30;
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.48)';
+        ctx.lineWidth = 32;
+        ctx.stroke();
+
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 15;
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#fef9c3';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawStage1TargetAndArrow() {
+      const s1 = STAGES[0];
+      const tx = s1.x + 210;
+      const ty = s1.y - 105;
+
+      ctx.save();
+
+      ctx.beginPath();
+      ctx.moveTo(s1.x + 48, s1.y - 24);
+      ctx.lineTo(tx - 24, ty + 12);
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 8]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.save();
+      ctx.translate(tx, ty);
+
+      ctx.fillStyle = 'rgba(2, 10, 5, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(6, 36, 28, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-16, 34); ctx.lineTo(0, -10);
+      ctx.moveTo(16, 34); ctx.lineTo(0, -10);
+      ctx.moveTo(0, 38); ctx.lineTo(0, -10);
+      ctx.stroke();
+
+      const rings = [
+        { r: 28, color: '#f8fafc' },
+        { r: 21, color: '#0284c7' },
+        { r: 14, color: '#ef4444' },
+        { r: 7, color: '#facc15' }
+      ];
+      for (const ring of rings) {
+        ctx.beginPath();
+        ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
+        ctx.fillStyle = ring.color;
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+        ctx.stroke();
+      }
+
+      if (arrowAnim.hitFlash > 0) {
+        const ringR = 28 + (1 - arrowAnim.hitFlash) * 46;
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(253, 224, 71, ${arrowAnim.hitFlash})`;
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+      }
+
+      for (const sa of arrowAnim.stuckArrows) {
+        ctx.save();
+        ctx.translate(sa.ox, sa.oy);
+        ctx.rotate(-0.46 + sa.angle);
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-26, 0);
+        ctx.stroke();
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-22, 0); ctx.lineTo(-27, -5);
+        ctx.moveTo(-22, 0); ctx.lineTo(-27, 5);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      if (arrowAnim.active) {
+        const sx = s1.x + 30;
+        const sy = s1.y - 15;
+        const t = arrowAnim.progress;
+        const ax = sx + (tx - sx) * t;
+        const ay = sy + (ty - sy) * t - Math.sin(t * Math.PI) * 26;
+        const ang = Math.atan2(ty - sy, tx - sx);
+
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(ang);
+
+        const trail = ctx.createLinearGradient(-55, 0, 12, 0);
+        trail.addColorStop(0, 'rgba(251, 191, 36, 0)');
+        trail.addColorStop(1, 'rgba(254, 240, 138, 0.95)');
+        ctx.strokeStyle = trail;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-55, 0);
+        ctx.lineTo(10, 0);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-22, 0);
+        ctx.lineTo(14, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(18, 0);
+        ctx.lineTo(8, -5);
+        ctx.lineTo(8, 5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // Draws each stage's original symbol on the sliding circular bunker door
+    function drawStageSymbol(idx, time) {
+      ctx.save();
+      if (idx === 0) {
+        // STAGE 1: BOW AND ARROW ICON
+        ctx.rotate(-0.35);
+        ctx.beginPath();
+        ctx.moveTo(-10, -32);
+        ctx.quadraticCurveTo(18, 0, -10, 32);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 5.5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-10, -32);
+        ctx.lineTo(-24, 0);
+        ctx.lineTo(-10, 32);
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-28, 0);
+        ctx.lineTo(35, 0);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3.8;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(40, 0);
+        ctx.lineTo(25, -8);
+        ctx.lineTo(28, 0);
+        ctx.lineTo(25, 8);
+        ctx.closePath();
+        ctx.fillStyle = '#f97316';
+        ctx.fill();
+
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-25, 0); ctx.lineTo(-31, -7);
+        ctx.moveTo(-19, 0); ctx.lineTo(-25, -7);
+        ctx.moveTo(-25, 0); ctx.lineTo(-31, 7);
+        ctx.moveTo(-19, 0); ctx.lineTo(-25, 7);
+        ctx.stroke();
+      } else if (idx === 1) {
+        // STAGE 2: ARDUINO PUZZLE ICON
+        ctx.fillStyle = '#0d9488';
+        ctx.strokeStyle = '#5eead4';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-30, -21, 60, 42, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(-35, -14, 9, 11);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-34, 5, 8, 9);
+
+        ctx.fillStyle = '#fde047';
+        for (let px = -18; px <= 20; px += 7) {
+          ctx.fillRect(px, -18, 4, 3);
+          ctx.fillRect(px, 15, 4, 3);
+        }
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-11, 0);
+        ctx.bezierCurveTo(-11, -8, -1, -8, 2, 0);
+        ctx.bezierCurveTo(5, 8, 15, 8, 15, 0);
+        ctx.bezierCurveTo(15, -8, 5, -8, 2, 0);
+        ctx.bezierCurveTo(-1, 8, -11, 8, -11, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = Math.sin(time * 6) > 0 ? '#4ade80' : '#166534';
+        ctx.beginPath();
+        ctx.arc(21, -8, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (idx === 2) {
+        // STAGE 3: FIND BLACK FLAG ICON
+        const radar = (time * 0.7) % 1;
+        ctx.beginPath();
+        ctx.arc(4, -4, 14 + radar * 30, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(248, 250, 252, ${(1 - radar) * 0.35})`;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(74, 222, 128, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(-12, 30, 14, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(-14, -30);
+        ctx.lineTo(-14, 30);
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(-14, -32, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        const wave = Math.sin(time * 4.5) * 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-12, -28);
+        ctx.bezierCurveTo(0, -32 + wave, 12, -22 - wave, 26, -27 + wave);
+        ctx.lineTo(26, -2 + wave);
+        ctx.bezierCurveTo(12, 3 - wave, 0, -7 + wave, -12, -3);
+        ctx.closePath();
+
+        ctx.fillStyle = '#060911';
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.45)';
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = '#f8fafc';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(3, -26);
+        ctx.lineTo(3, -3);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else if (idx === 3) {
+        // STAGE 4: FRIEND VS. ENEMY CHOICE + BOW & ARROW / FIGHTING DUEL ICON
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, -34);
+        ctx.lineTo(0, 34);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(-20, -14, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(-27, -5, 14, 22, 5);
+        ctx.fill();
+
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-11, -14);
+        ctx.quadraticCurveTo(-2, 0, -11, 14);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-16, 0);
+        ctx.lineTo(-2, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(20, -14, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(13, -5, 14, 22, 5);
+        ctx.fill();
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-10, 26);
+        ctx.lineTo(12, 6);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(10, 26);
+        ctx.lineTo(-12, 6);
+        ctx.stroke();
+
+        const clash = 1 + Math.sin(time * 7) * 0.2;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(0, 16, 4.5 * clash, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Draw the 4 Circular Bunker Hatch Doors + Uniform Flat Green (#16a34a) Interior
+    function drawStageMonuments(time) {
+      drawStage1TargetAndArrow();
+
+      STAGES.forEach((st, idx) => {
+        const radius = idx === 3 ? 76 : 68;
+        const openAmt = doorOpen[idx]; // 0 = shut, 1 = slid open
+        const slideOffset = openAmt * (radius * 1.15);
+
+        ctx.save();
+        ctx.translate(st.x, st.y);
+
+        // 1. Circular Bunker Hatch Frame & Uniform Flat Green (#16a34a) Interior
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Pure uniform flat green interior (#16a34a) with zero shading/gradient
+        ctx.fillStyle = FLAT_GREEN;
+        ctx.fillRect(-radius - 4, -radius - 4, (radius + 4) * 2, (radius + 4) * 2);
+        ctx.restore();
+
+        // Outer hatch rim ring
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.lineWidth = 4.2;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.stroke();
+
+        // 2. Heavy Impact Shockwave Ring when door slams shut
+        const sw = impactShockwaves[idx];
+        if (sw.active) {
+          const rNow = radius + sw.progress * 68;
+          ctx.beginPath();
+          ctx.arc(0, 0, rNow, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - sw.progress) * 0.9})`;
+          ctx.lineWidth = 4.5 * (1 - sw.progress * 0.6);
+          ctx.stroke();
+        }
+
+        // 3. Sliding Circular Bunker Door Disc (slides sideways to reveal flat green inside)
+        ctx.save();
+        ctx.translate(slideOffset, 0);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius - 2, 0, Math.PI * 2);
+        ctx.fillStyle = '#0b2315';
+        ctx.fill();
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.stroke();
+
+        // Inner Carved Ring on Door Face
+        ctx.beginPath();
+        ctx.arc(0, 0, radius - 13, 0, Math.PI * 2);
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.36)';
+        ctx.stroke();
+
+        // Door Latch Bolts along perimeter
+        const bolts = 6;
+        for (let b = 0; b < bolts; b++) {
+          const a = (b / bolts) * Math.PI * 2;
+          const bx = Math.cos(a) * (radius - 7);
+          const by = Math.sin(a) * (radius - 7);
+          ctx.beginPath();
+          ctx.arc(bx, by, 2.3, 0, Math.PI * 2);
+          ctx.fillStyle = '#eab308';
+          ctx.fill();
+        }
+
+        // Stage Symbol on the Bunker Door
+        drawStageSymbol(idx, time);
+
+        ctx.restore();
+        ctx.restore();
+      });
+    }
+
+    function drawDroneTraveler(time) {
+      if (dotVisible <= 0.001) return;
+
+      const pt = getTrackPoint(pathProgress);
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, dotVisible));
+      ctx.translate(pt.x, pt.y);
+
+      const beam = ctx.createRadialGradient(0, 0, 4, 0, 0, 88);
+      beam.addColorStop(0, 'rgba(254, 240, 138, 0.92)');
+      beam.addColorStop(0.42, 'rgba(245, 158, 11, 0.36)');
+      beam.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.arc(0, 0, 88, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(time * 2.5);
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 10.5 + Math.sin(time * 6) * 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 18;
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawJungleTrees(time) {
+      for (const tree of trees) {
+        const swayX = Math.sin(time * tree.swaySpeed + tree.swayPhase) * 4.8 * tree.scale;
+        const swayY = Math.cos(time * tree.swaySpeed * 0.8 + tree.swayPhase) * 2.5 * tree.scale;
+
+        ctx.save();
+        ctx.translate(tree.x, tree.y);
+
+        ctx.fillStyle = 'rgba(2, 10, 5, 0.44)';
+        ctx.beginPath();
+        ctx.arc(15 * tree.scale, 16 * tree.scale, tree.radius * 1.05, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.translate(swayX, swayY);
+
+        if (tree.isPalm) {
+          const fronds = 7;
+          for (let f = 0; f < fronds; f++) {
+            const ang = (f / fronds) * Math.PI * 2 + tree.swayPhase;
+            ctx.save();
+            ctx.rotate(ang);
+            ctx.beginPath();
+            ctx.ellipse(22 * tree.scale, 0, 24 * tree.scale, 7 * tree.scale, 0, 0, Math.PI * 2);
+            ctx.fillStyle = f % 2 === 0 ? tree.pal.top : tree.pal.mid;
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.beginPath();
+          ctx.arc(0, 0, 7 * tree.scale, 0, Math.PI * 2);
+          ctx.fillStyle = '#a3e635';
+          ctx.fill();
+        } else {
+          ctx.fillStyle = tree.pal.base;
+          for (const lobe of tree.lobes) {
+            ctx.beginPath();
+            ctx.arc(lobe.ox, lobe.oy + 4, lobe.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = tree.pal.mid;
+          for (const lobe of tree.lobes) {
+            ctx.beginPath();
+            ctx.arc(lobe.ox * 0.85, lobe.oy * 0.85, lobe.r * 0.88, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = tree.pal.top;
+          ctx.beginPath();
+          ctx.arc(-4 * tree.scale, -4 * tree.scale, tree.radius * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = tree.pal.rim;
+          ctx.globalAlpha = 0.24;
+          ctx.beginPath();
+          ctx.arc(-9 * tree.scale, -9 * tree.scale, tree.radius * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.restore();
+      }
+    }
+
+    function drawAtmosphere(time, dt) {
+      for (const sb of sunbeams) {
+        const pulse = 0.04 + 0.025 * Math.sin(time * 0.7 + sb.phase);
+        ctx.save();
+        ctx.translate(sb.x, sb.y);
+        ctx.rotate(0.45);
+        const grad = ctx.createLinearGradient(0, 0, 0, sb.h);
+        grad.addColorStop(0, `rgba(254, 240, 138, ${pulse})`);
+        grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(-sb.w / 2, 0, sb.w, sb.h);
+        ctx.restore();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= 0.96;
+        p.vy *= 0.96;
+        p.life -= p.decay * dt;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const f of fireflies) {
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        if (f.x < 0) f.x += WORLD_W;
+        if (f.x > WORLD_W) f.x -= WORLD_W;
+        if (f.y < 0) f.y += WORLD_H;
+        if (f.y > WORLD_H) f.y -= WORLD_H;
+
+        const alpha = 0.3 + 0.7 * Math.abs(Math.sin(time * 2.3 + f.phase));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = f.color;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const b of birds) {
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        if (b.x > WORLD_W + 80) b.x = -80;
+        if (b.y < 80) b.y = WORLD_H - 120;
+        if (b.y > WORLD_H - 80) b.y = 120;
+
+        const flap = Math.sin(time * 9 + b.wingPhase) * 7;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.scale(b.scale, b.scale);
+
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-12, flap);
+        ctx.quadraticCurveTo(-5, -4, 0, 0);
+        ctx.quadraticCurveTo(5, -4, 12, flap);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const c of mistClouds) {
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        if (c.x - c.rx > WORLD_W) c.x = -c.rx;
+        if (c.y - c.ry > WORLD_H) c.y = -c.ry;
+
+        const grad = ctx.createRadialGradient(c.x, c.y, 10, c.x, c.y, c.rx);
+        if (c.isMist) {
+          grad.addColorStop(0, 'rgba(186, 230, 253, 0.08)');
+          grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+        } else {
+          grad.addColorStop(0, 'rgba(2, 10, 5, 0.24)');
+          grad.addColorStop(1, 'rgba(2, 10, 5, 0)');
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(c.x, c.y, c.rx, c.ry, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawTapRipples(dt) {
+      for (let i = tapRipples.length - 1; i >= 0; i--) {
+        const r = tapRipples[i];
+        r.progress += dt * 1.9;
+        if (r.progress >= 1) {
+          tapRipples.splice(i, 1);
+          continue;
+        }
+        const radius = 14 + r.progress * 64;
+        const alpha = (1 - r.progress) * 0.75;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(253, 224, 71, ${alpha})`;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Determines if full-screen uniform flat green (#16a34a) is active
+    function isFullScreenFlatGreenActive() {
+      if (seqState === 'idle_green') return true;
+      if (seqState === 'running') {
+        if (stepIndex === 0 && stepElapsed < 0.08) return true;
+        // During Stage 2 (stepIndex === 1) or Stage 3 (stepIndex === 2) full-screen hold (~1.8s)
+        if ((stepIndex === 1 || stepIndex === 2) && stepElapsed >= 2.25 && stepElapsed <= 4.05) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // MAIN 60FPS ANIMATION LOOP
+    // =========================================================================
+    let lastTime = performance.now();
+
+    function animate(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const time = now / 1000;
+
+      // 1. Update Stage 1 Arrow Shot Animation
+      if (arrowAnim.active) {
+        arrowAnim.progress += dt * 2.8;
+        if (arrowAnim.progress >= 1) {
+          arrowAnim.active = false;
+          arrowAnim.progress = 0;
+          arrowAnim.hitFlash = 1.0;
+          const tx = STAGES[0].x + 210;
+          const ty = STAGES[0].y - 105;
+          arrowAnim.stuckArrows.push({
+            ox: (Math.random() - 0.5) * 6,
+            oy: (Math.random() - 0.5) * 6,
+            angle: (Math.random() - 0.5) * 0.14
+          });
+          if (arrowAnim.stuckArrows.length > 5) arrowAnim.stuckArrows.shift();
+          spawnCelebration(tx, ty, '#fb923c');
+        }
+      }
+      if (arrowAnim.hitFlash > 0) {
+        arrowAnim.hitFlash = Math.max(0, arrowAnim.hitFlash - dt * 1.5);
+      }
+
+      // 2. Update Heavy Impact Shake & Shockwaves
+      if (impactShake > 0) {
+        impactShake = Math.max(0, impactShake - dt * 2.8);
+      }
+      for (const sw of impactShockwaves) {
+        if (sw.active) {
+          sw.progress += dt * 2.0;
+          if (sw.progress >= 1) {
+            sw.active = false;
+            sw.progress = 0;
+          }
+        }
+      }
+
+      // 3. Automated Sequence State Machine (Strict Sequential Phasing)
+      const responsiveFactor = width < 768 ? 0.78 : Math.min(1.18, Math.max(0.88, width / 1380));
+      const fullScreenZoom = Math.max(width, height) / 42;
+
+      let desiredX = STAGES[0].x + 105;
+      let desiredY = STAGES[0].y;
+      let desiredZoom = fullScreenZoom;
+      let movingAlongPath = false;
+      let targetDotVisible = 0.0;
+
+      if (seqState === 'idle_green') {
+        doorOpen[0] = 1.0;
+        targetDotVisible = 0.0;
+        desiredX = STAGES[0].x;
+        desiredY = STAGES[0].y;
+        desiredZoom = fullScreenZoom;
+      } else if (seqState === 'running') {
+        stepElapsed += dt;
+
+        if (stepIndex === 0) {
+          // STEP 0 (Stage 1 -> Stage 2):
+          // 0.00..1.45s: Smoothly pull out / zoom out clear of Stage 1 bunker (dot still hidden)
+          // 1.45..2.35s: Slide Stage 1 door shut AFTER pulling clear (dot still hidden while closing)
+          // 2.35s+: Door finishes closing + heavy impact -> golden dot becomes visible & fires arrow
+          // 2.65..4.95s: Smoothly travel along path 0 -> 1 with golden dot visible
+          const pullT = easeInOutQuint(stepElapsed / 1.45);
+          desiredX = STAGES[0].x + pullT * 105;
+          desiredY = STAGES[0].y;
+          desiredZoom = fullScreenZoom + (STAGES[0].zoom * responsiveFactor - fullScreenZoom) * pullT;
+
+          if (stepElapsed < 1.45) {
+            doorOpen[0] = 1.0;
+            targetDotVisible = 0.0;
+          } else if (stepElapsed < 2.35) {
+            const closeT = easeInOutQuint((stepElapsed - 1.45) / 0.9);
+            doorOpen[0] = 1 - closeT;
+            targetDotVisible = 0.0;
+          } else {
+            doorOpen[0] = 0.0;
+            targetDotVisible = 1.0;
+            if (!stepArrowFired) {
+              stepArrowFired = true;
+              spawnHeavyImpact(0);
+              triggerArcheryShot();
+            }
+          }
+
+          if (stepElapsed >= 2.65) {
+            const moveT = easeInOutCubic((stepElapsed - 2.65) / 2.3);
+            pathProgress = moveT;
+            movingAlongPath = moveT < 1;
+            targetDotVisible = 1.0;
+            const pt = getTrackPoint(pathProgress);
+            desiredX = pt.x + Math.cos(pt.angle) * (movingAlongPath ? 85 : 0);
+            desiredY = pt.y + Math.sin(pt.angle) * (movingAlongPath ? 55 : 0);
+            desiredZoom = STAGES[0].zoom * responsiveFactor;
+
+            if (stepElapsed >= 4.95) {
+              pathProgress = 1;
+              currentStage = 1;
+              stepIndex = 1;
+              stepElapsed = 0;
+              stepArrowFired = false;
+            }
+          }
+        } else if (stepIndex === 1 || stepIndex === 2) {
+          // STEP 1 (Stage 2 Arduino) & STEP 2 (Stage 3 Black Flag):
+          // 0.00..1.10s: Door starts opening -> golden dot disappears completely (targetDotVisible = 0)
+          // 1.10..2.35s: Smoothly zoom/dive inside until flat green fills screen
+          // 2.35..4.15s: Hold full-screen uniform flat green (~1.8s)
+          // 4.15..5.40s: Smoothly zoom/pull back out clear of opening (dot still hidden)
+          // 5.40..6.30s: Door slides shut AFTER pulling clear (dot still hidden while closing)
+          // 6.30s+: Door finishes closing + heavy impact -> golden dot becomes visible again
+          // 6.60..8.80s: Travel smoothly along path to next stage
+          const stIdx = stepIndex;
+          const st = STAGES[stIdx];
+          const baseZoom = st.zoom * responsiveFactor;
+
+          if (stepElapsed < 1.10) {
+            const openT = easeInOutQuint(stepElapsed / 1.10);
+            doorOpen[stIdx] = openT;
+            targetDotVisible = 0.0;
+            desiredX = st.x;
+            desiredY = st.y;
+            desiredZoom = baseZoom;
+          } else if (stepElapsed < 2.35) {
+            const diveT = easeInOutQuint((stepElapsed - 1.10) / 1.25);
+            doorOpen[stIdx] = 1.0;
+            targetDotVisible = 0.0;
+            desiredX = st.x;
+            desiredY = st.y;
+            desiredZoom = baseZoom + (fullScreenZoom - baseZoom) * diveT;
+          } else if (stepElapsed < 4.15) {
+            doorOpen[stIdx] = 1.0;
+            targetDotVisible = 0.0;
+            desiredX = st.x;
+            desiredY = st.y;
+            desiredZoom = fullScreenZoom;
+          } else if (stepElapsed < 5.40) {
+            const exitT = easeInOutQuint((stepElapsed - 4.15) / 1.25);
+            doorOpen[stIdx] = 1.0;
+            targetDotVisible = 0.0;
+            desiredX = st.x;
+            desiredY = st.y;
+            desiredZoom = fullScreenZoom + (baseZoom - fullScreenZoom) * exitT;
+          } else if (stepElapsed < 6.30) {
+            const closeT = easeInOutQuint((stepElapsed - 5.40) / 0.9);
+            doorOpen[stIdx] = 1 - closeT;
+            targetDotVisible = 0.0;
+            desiredX = st.x;
+            desiredY = st.y;
+            desiredZoom = baseZoom;
+          } else {
+            doorOpen[stIdx] = 0.0;
+            targetDotVisible = 1.0;
+            if (!stepArrowFired) {
+              stepArrowFired = true;
+              spawnHeavyImpact(stIdx);
+            }
+          }
+
+          if (stepElapsed >= 6.60) {
+            if (!stepArrowFired) {
+              stepArrowFired = true;
+              doorOpen[stIdx] = 0.0;
+              spawnHeavyImpact(stIdx);
+            }
+            const moveT = easeInOutCubic((stepElapsed - 6.60) / 2.2);
+            pathProgress = stIdx + moveT;
+            movingAlongPath = moveT < 1;
+            targetDotVisible = 1.0;
+            const pt = getTrackPoint(pathProgress);
+            desiredX = pt.x + Math.cos(pt.angle) * (movingAlongPath ? 85 : 0);
+            desiredY = pt.y + Math.sin(pt.angle) * (movingAlongPath ? 55 : 0);
+            desiredZoom = baseZoom;
+
+            if (stepElapsed >= 8.80) {
+              pathProgress = stIdx + 1;
+              currentStage = stIdx + 1;
+              stepIndex = stIdx + 1;
+              stepElapsed = 0;
+              stepArrowFired = false;
+            }
+          }
+        } else if (stepIndex === 3) {
+          // STEP 3: Final Stage 4 (Ally vs Rival Duel) — door opens & golden dot disappears completely
+          const st4 = STAGES[3];
+          const openT = easeInOutQuint(Math.min(1, stepElapsed / 1.15));
+          doorOpen[3] = openT;
+          targetDotVisible = 0.0;
+          pathProgress = 3;
+          currentStage = 3;
+          desiredX = st4.x;
+          desiredY = st4.y;
+          desiredZoom = st4.zoom * responsiveFactor;
+
+          if (stepElapsed >= 1.15) {
+            doorOpen[3] = 1.0;
+            targetDotVisible = 0.0;
+            seqState = 'completed';
+            spawnCelebration(st4.x, st4.y, st4.accent);
+          }
+        }
+      } else if (seqState === 'completed') {
+        const st4 = STAGES[3];
+        pathProgress = 3;
+        currentStage = 3;
+        doorOpen[3] = 1.0;
+        targetDotVisible = 0.0;
+        desiredX = st4.x;
+        desiredY = st4.y;
+        desiredZoom = st4.zoom * responsiveFactor;
+      }
+
+      // Snap dotVisible to 0 immediately when hidden; fade/appear right after door finishes closing
+      if (targetDotVisible === 0) {
+        dotVisible = 0;
+      } else {
+        dotVisible = Math.min(1, dotVisible + dt * 4.5);
+      }
+
+      // 4. Smooth Camera Interpolation + Drone Hover & Impact Shake
+      const lerpRate = 1 - Math.exp(-5.0 * dt);
+      camera.x += (desiredX - camera.x) * lerpRate;
+      camera.y += (desiredY - camera.y) * lerpRate;
+      camera.zoom += (desiredZoom - camera.zoom) * (1 - Math.exp(-4.4 * dt));
+
+      const flatGreenNow = isFullScreenFlatGreenActive();
+      const swayScale = flatGreenNow ? 0 : 1;
+      camera.swayX = (Math.sin(time * 0.85) * 14 + Math.cos(time * 0.42) * 7) * swayScale;
+      camera.swayY = Math.cos(time * 0.75) * 11 * swayScale;
+
+      const shakeMag = impactShake * impactShake * 22;
+      const shakeX = (Math.random() - 0.5) * 2 * shakeMag;
+      const shakeY = (Math.random() - 0.5) * 2 * shakeMag;
+
+      const desiredBank = movingAlongPath ? Math.sin(time * 2.5) * 0.011 : Math.sin(time * 0.6) * 0.004 * swayScale;
+      camera.bankAngle += (desiredBank - camera.bankAngle) * 0.08;
+
+      // 5. Render Frame
+      ctx.save();
+      ctx.clearRect(0, 0, width, height);
+
+      if (flatGreenNow) {
+        // Strictly uniform flat green (#16a34a) filling full screen with zero shading/vignette
+        ctx.fillStyle = FLAT_GREEN;
+        ctx.fillRect(0, 0, width, height);
+      } else {
+        ctx.translate(width / 2, height / 2);
+        ctx.rotate(camera.bankAngle);
+        ctx.scale(camera.zoom, camera.zoom);
+        ctx.translate(-(camera.x + camera.swayX + shakeX), -(camera.y + camera.swayY + shakeY));
+
+        drawJungleGroundAndRiver(time);
+        drawPathAndGoldenFill();
+        drawStageMonuments(time);
+        drawDroneTraveler(time);
+        drawJungleTrees(time);
+        drawAtmosphere(time, dt);
+
+        ctx.restore();
+
+        // Cinematic Edge Vignette (only outside full-screen flat green)
+        const vignette = ctx.createRadialGradient(
+          width / 2, height / 2, Math.min(width, height) * 0.36,
+          width / 2, height / 2, Math.max(width, height) * 0.8
+        );
+        vignette.addColorStop(0, 'rgba(0,0,0,0)');
+        vignette.addColorStop(1, 'rgba(2, 10, 5, 0.5)');
+        ctx.fillStyle = vignette;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.save();
+      }
+
+      ctx.restore();
+
+      // Tap ripple feedback
+      drawTapRipples(dt);
+
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      initJungle();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
