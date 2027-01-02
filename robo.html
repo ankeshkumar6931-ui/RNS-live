@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Jungle Drone Journey</title>
+  <title>Jungle Bunker Expedition</title>
   <style>
     * {
       box-sizing: border-box;
@@ -13,146 +13,92 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
       overflow: hidden;
-      background-color: #16a34a;
+      background-color: #04120a;
       cursor: pointer;
     }
     canvas {
       display: block;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
     }
   </style>
 </head>
 <body>
-  <!-- Full-Screen Purely Visual Canvas (Zero Text Anywhere) -->
   <canvas id="droneCanvas"></canvas>
 
   <script>
-    /**
-     * PURELY VISUAL HORIZONTAL JUNGLE DRONE EXPEDITION (ZERO TEXT)
-     * - Starts inside uniform flat green (#16a34a) bunker view
-     * - Single tap/click runs automated sequence across Stages 1 -> 2 -> 3 -> 4 and stops at Stage 4
-     * - Every stage monument is a sliding circular bunker hatch door with its original symbol
-     * - Opening doors reveal uniform flat green (#16a34a) with zero shading/vignette wash
-     * - Closing doors snap shut with heavy impact shake, shockwave, and particles
-     */
-
     const canvas = document.getElementById('droneCanvas');
     const ctx = canvas.getContext('2d');
 
-    // Strictly uniform flat green color requested (#16a34a)
-    const FLAT_GREEN = '#16a34a';
+    // Compact World Dimensions so ALL 4 stages fit on screen together
+    const WORLD_W = 1400;
+    const WORLD_H = 760;
 
-    // Horizontal World Dimensions
-    const WORLD_W = 4200;
-    const WORLD_H = 1400;
-
-    // 4 Horizontal Stages (Left -> Right, Purely Visual, Zero Text)
+    // 4 Stages placed closely so all 4 are visible simultaneously
     const STAGES = [
-      {
-        id: 0,
-        x: 520,
-        y: 740,
-        zoom: 1.06,
-        accent: '#fb923c'
-      },
-      {
-        id: 1,
-        x: 1580,
-        y: 520,
-        zoom: 1.04,
-        accent: '#2dd4bf'
-      },
-      {
-        id: 2,
-        x: 2640,
-        y: 860,
-        zoom: 1.04,
-        accent: '#f8fafc'
-      },
-      {
-        id: 3,
-        x: 3680,
-        y: 620,
-        zoom: 1.02,
-        accent: '#facc15'
-      }
+      { id: 0, x: 220,  y: 410, radius: 68, accent: '#fb923c' },
+      { id: 1, x: 540,  y: 290, radius: 68, accent: '#2dd4bf' },
+      { id: 2, x: 860,  y: 470, radius: 68, accent: '#f8fafc' },
+      { id: 3, x: 1180, y: 340, radius: 74, accent: '#facc15' }
     ];
 
-    // Viewport & Simulation State
+    const FLAT_GREEN = '#16a34a';
+
     let width = window.innerWidth;
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Sequence states:
-    // 'idle_green'  -> Initial full-screen flat green before first tap
-    // 'running'     -> Automated one-tap sequence in progress
-    // 'completed'   -> Settled at Stage 4
-    let seqState = 'idle_green';
+    // State Machine:
+    // 'start_green' -> starts zoomed inside Stage 0 flat green bunker
+    // 'idle_wait'   -> waiting for first tap
+    // 'zoom_out'    -> smoothly pulls back out clear of the bunker
+    // 'door_close'  -> circular hatch slides all the way back with heavy impact
+    // 'travel'      -> golden dot moves smoothly to next stage
+    // 'door_open'   -> circular hatch slides FULLY away revealing flat green circle
+    // 'zoom_in'     -> smoothly zooms into the flat green circle
+    // 'green_hold'  -> holds flat green screen
+    // 'done'        -> finished at Stage 4
+    let phase = 'start_green';
+    let phaseTimer = 0;
+    let activeStage = 0;
+    let hasStarted = false;
 
-    // Automated sub-steps:
-    // 0: Stage 1 pull-back + door closes with heavy impact -> fire arrow -> travel 0..1
-    // 1: Arrive Stage 2 -> door opens + zoom in to full flat green -> hold ~2s -> zoom out + door closes with impact -> travel 1..2
-    // 2: Arrive Stage 3 -> door opens + zoom in to full flat green -> hold ~2s -> zoom out + door closes with impact -> travel 2..3
-    // 3: Arrive Stage 4 -> door opens + settle cleanly at Stage 4 and stop
-    let stepIndex = 0;
-    let stepElapsed = 0;
-    let stepArrowFired = false;
+    // Door slide states: 0 = fully closed, 1 = fully open (clear of hole)
+    const doorOpen = [1, 0, 0, 0];
+    const impactFlash = [0, 0, 0, 0];
 
-    let currentStage = 0;
-    let pathProgress = 0; // Continuous 0.0 -> 3.0 across 3 path segments
+    // Golden dot visibility & path progress
+    let pathProgress = 0;
+    let dotVisible = false;
 
-    // Door openness per stage: 0.0 = closed shut, 1.0 = slid open revealing flat green
-    const doorOpen = [1.0, 0.0, 0.0, 0.0];
+    // Camera state
+    const camera = {
+      x: STAGES[0].x,
+      y: STAGES[0].y,
+      zoom: 16,
+      shake: 0
+    };
 
-    // Golden dot/traveler visibility (0.0 = completely hidden, 1.0 = visible)
-    // Starts hidden while inside initial Stage 1 flat green bunker
-    let dotVisible = 0.0;
-
-    // Heavy impact feedback state
-    let impactShake = 0;
-    const impactShockwaves = [
-      { active: false, progress: 0, x: 0, y: 0, radius: 68 },
-      { active: false, progress: 0, x: 0, y: 0, radius: 68 },
-      { active: false, progress: 0, x: 0, y: 0, radius: 68 },
-      { active: false, progress: 0, x: 0, y: 0, radius: 76 }
-    ];
-
-    // Stage 1 Archery Shot State
-    const arrowAnim = {
+    // Archery target animation (Stage 1)
+    let arrowAnim = {
       active: false,
       progress: 0,
       hitFlash: 0,
       stuckArrows: [
-        { ox: -3, oy: -4, angle: -0.06 },
-        { ox: 2, oy: 3, angle: 0.05 }
+        { ox: -3, oy: -4, angle: -0.06 }
       ]
     };
 
-    // Drone Camera Physics
-    const camera = {
-      x: STAGES[0].x + 105,
-      y: STAGES[0].y,
-      zoom: 12.0, // Starts zoomed inside Stage 1 uniform flat green
-      swayX: 0,
-      swayY: 0,
-      bankAngle: 0
-    };
-
-    // Procedural Jungle Entities
+    // World Entities
     let trackPoints = [];
     let trees = [];
     let ferns = [];
     let fireflies = [];
-    let birds = [];
-    let mistClouds = [];
-    let sunbeams = [];
     let particles = [];
     let tapRipples = [];
-    let riverCurve = [];
 
     function handleResize() {
       width = window.innerWidth;
@@ -165,6 +111,20 @@
     window.addEventListener('resize', handleResize);
     handleResize();
 
+    function getOverviewZoom() {
+      const zx = width / 1380;
+      const zy = height / 680;
+      return Math.min(zx, zy) * 0.96;
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function easeInCubic(t) {
+      return t * t * t;
+    }
+
     function cubicBezier(p0, p1, p2, p3, t) {
       const u = 1 - t;
       const tt = t * t;
@@ -175,55 +135,35 @@
       };
     }
 
-    function easeInOutCubic(t) {
-      const c = Math.max(0, Math.min(1, t));
-      return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
-    }
-
-    function easeInOutQuint(t) {
-      const c = Math.max(0, Math.min(1, t));
-      return c < 0.5 ? 16 * c * c * c * c * c : 1 - Math.pow(-2 * c + 2, 5) / 2;
-    }
-
-    function easeOutCubic(t) {
-      const c = Math.max(0, Math.min(1, t));
-      return 1 - Math.pow(1 - c, 3);
-    }
-
-    // Build Winding Horizontal S-Curve Path Left -> Right
-    function buildHorizontalTrack() {
+    function buildTrack() {
       const segments = [
-        // Stage 1 -> Stage 2
         {
           p0: { x: STAGES[0].x, y: STAGES[0].y },
-          p1: { x: 880, y: 920 },
-          p2: { x: 1180, y: 400 },
+          p1: { x: 330, y: 470 },
+          p2: { x: 430, y: 240 },
           p3: { x: STAGES[1].x, y: STAGES[1].y }
         },
-        // Stage 2 -> Stage 3
         {
           p0: { x: STAGES[1].x, y: STAGES[1].y },
-          p1: { x: 1960, y: 640 },
-          p2: { x: 2240, y: 980 },
+          p1: { x: 650, y: 340 },
+          p2: { x: 750, y: 520 },
           p3: { x: STAGES[2].x, y: STAGES[2].y }
         },
-        // Stage 3 -> Stage 4
         {
           p0: { x: STAGES[2].x, y: STAGES[2].y },
-          p1: { x: 3020, y: 740 },
-          p2: { x: 3300, y: 470 },
+          p1: { x: 970, y: 420 },
+          p2: { x: 1070, y: 290 },
           p3: { x: STAGES[3].x, y: STAGES[3].y }
         }
       ];
 
       trackPoints = [];
-      const SAMPLES = 160;
+      const SAMPLES = 100;
       segments.forEach((seg, sIdx) => {
         for (let i = 0; i <= SAMPLES; i++) {
           if (sIdx > 0 && i === 0) continue;
-          const t = i / SAMPLES;
-          const pt = cubicBezier(seg.p0, seg.p1, seg.p2, seg.p3, t);
-          trackPoints.push({ x: pt.x, y: pt.y });
+          const pt = cubicBezier(seg.p0, seg.p1, seg.p2, seg.p3, i / SAMPLES);
+          trackPoints.push(pt);
         }
       });
     }
@@ -239,14 +179,19 @@
       return {
         x: p0.x + (p1.x - p0.x) * frac,
         y: p0.y + (p1.y - p0.y) * frac,
-        angle: Math.atan2(p1.y - p0.y, p1.x - p0.x),
         index: exactIdx
       };
     }
 
+    let seed = 49157;
+    function rand() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+
     function distToPathOrNodes(x, y) {
       let minD = Infinity;
-      for (let i = 0; i < trackPoints.length; i += 3) {
+      for (let i = 0; i < trackPoints.length; i += 4) {
         const d = Math.hypot(x - trackPoints[i].x, y - trackPoints[i].y);
         if (d < minD) minD = d;
       }
@@ -254,215 +199,123 @@
         const d = Math.hypot(x - st.x, y - st.y);
         if (d < minD) minD = d;
       }
-      const dTarget = Math.hypot(x - (STAGES[0].x + 210), y - (STAGES[0].y - 105));
+      const dTarget = Math.hypot(x - (STAGES[0].x + 115), y - (STAGES[0].y - 88));
       if (dTarget < minD) minD = dTarget;
       return minD;
     }
 
-    // Seeded Deterministic PRNG
-    let seed = 49157;
-    function rand() {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    }
-
-    function initJungle() {
-      buildHorizontalTrack();
-
-      riverCurve = [
-        { x: 1320, y: 0 },
-        { x: 1580, y: 520 },
-        { x: 1840, y: 980 },
-        { x: 2050, y: WORLD_H }
-      ];
+    function initWorld() {
+      buildTrack();
 
       ferns = [];
-      for (let i = 0; i < 310; i++) {
+      for (let i = 0; i < 120; i++) {
         ferns.push({
           x: rand() * WORLD_W,
           y: rand() * WORLD_H,
-          rx: 50 + rand() * 105,
-          ry: 32 + rand() * 70,
+          rx: 32 + rand() * 55,
+          ry: 20 + rand() * 36,
           rot: rand() * Math.PI,
-          color: rand() > 0.5 ? 'rgba(14, 58, 33, 0.48)' : 'rgba(22, 82, 46, 0.36)'
+          color: rand() > 0.5 ? 'rgba(14, 58, 33, 0.45)' : 'rgba(22, 82, 46, 0.32)'
         });
       }
 
       const palettes = [
-        { base: '#072213', mid: '#104426', top: '#1c6e3d', rim: '#4ade80' },
-        { base: '#0a2b18', mid: '#15512e', top: '#227e46', rim: '#86efac' },
-        { base: '#0c331d', mid: '#1a6037', top: '#298f51', rim: '#a3e635' },
-        { base: '#0f3018', mid: '#1e562b', top: '#307c3f', rim: '#bef264' }
+        { base: '#072213', mid: '#104426', top: '#1c6e3d' },
+        { base: '#0a2b18', mid: '#15512e', top: '#227e46' },
+        { base: '#0c331d', mid: '#1a6037', top: '#298f51' }
       ];
 
       trees = [];
-      for (let i = 0; i < 520; i++) {
+      for (let i = 0; i < 180; i++) {
         const tx = rand() * WORLD_W;
         const ty = rand() * WORLD_H;
-        if (distToPathOrNodes(tx, ty) < 126) continue;
+        // Keep extra clearance so fully slid doors remain clearly visible
+        if (distToPathOrNodes(tx, ty) < 120) continue;
 
-        const scale = 0.72 + rand() * 0.78;
+        const scale = 0.55 + rand() * 0.45;
         const pal = palettes[Math.floor(rand() * palettes.length)];
-        const lobes = [];
-        const count = 5 + Math.floor(rand() * 3);
-        for (let l = 0; l < count; l++) {
-          const a = (l / count) * Math.PI * 2 + rand() * 0.4;
-          const dist = (13 + rand() * 14) * scale;
-          lobes.push({
-            ox: Math.cos(a) * dist,
-            oy: Math.sin(a) * dist * 0.85,
-            r: (21 + rand() * 13) * scale
-          });
-        }
-
         trees.push({
           x: tx,
           y: ty,
-          scale,
-          radius: 37 * scale,
+          r: 26 * scale,
           pal,
-          lobes,
-          swayPhase: rand() * Math.PI * 2,
-          swaySpeed: 0.85 + rand() * 0.85,
-          isPalm: rand() > 0.8
-        });
-      }
-      trees.sort((a, b) => a.y - b.y);
-
-      sunbeams = [];
-      for (let i = 0; i < 14; i++) {
-        sunbeams.push({
-          x: 250 + i * 310 + rand() * 90,
-          y: 120 + rand() * 450,
-          w: 90 + rand() * 110,
-          h: 650 + rand() * 350,
           phase: rand() * Math.PI * 2
         });
       }
 
       fireflies = [];
-      for (let i = 0; i < 150; i++) {
+      for (let i = 0; i < 60; i++) {
         fireflies.push({
           x: rand() * WORLD_W,
           y: rand() * WORLD_H,
-          r: 1.6 + rand() * 2.4,
+          r: 1.5 + rand() * 2,
           phase: rand() * Math.PI * 2,
-          vx: 8 + rand() * 16,
-          vy: (rand() - 0.5) * 14,
-          color: rand() > 0.35 ? '#fde047' : '#86efac'
-        });
-      }
-
-      birds = [];
-      for (let i = 0; i < 10; i++) {
-        birds.push({
-          x: rand() * WORLD_W,
-          y: 180 + rand() * (WORLD_H - 360),
-          vx: 46 + rand() * 32,
-          vy: (rand() - 0.5) * 16,
-          wingPhase: rand() * Math.PI * 2,
-          scale: 0.75 + rand() * 0.45
-        });
-      }
-
-      mistClouds = [];
-      for (let i = 0; i < 14; i++) {
-        mistClouds.push({
-          x: rand() * WORLD_W,
-          y: rand() * WORLD_H,
-          rx: 240 + rand() * 190,
-          ry: 140 + rand() * 110,
-          vx: 16 + rand() * 15,
-          vy: (rand() - 0.5) * 6,
-          isMist: i % 2 === 0
+          vx: (rand() - 0.5) * 18,
+          vy: (rand() - 0.5) * 14
         });
       }
     }
 
-    function spawnCelebration(x, y, accentColor) {
-      for (let i = 0; i < 44; i++) {
-        const ang = (Math.PI * 2 * i) / 44 + (Math.random() - 0.5) * 0.25;
-        const spd = 55 + Math.random() * 165;
+    function spawnParticles(x, y, color, count = 32) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const spd = 45 + Math.random() * 140;
         particles.push({
-          x,
-          y,
+          x, y,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
-          life: 1.0,
-          decay: 0.55 + Math.random() * 0.45,
-          size: 3 + Math.random() * 4.5,
-          color: i % 2 === 0 ? '#fde047' : accentColor
+          life: 1,
+          decay: 0.9 + Math.random() * 0.6,
+          size: 3 + Math.random() * 4,
+          color: i % 2 === 0 ? '#fde047' : color
         });
       }
     }
 
-    function spawnHeavyImpact(stageIdx) {
+    function triggerHeavyImpact(stageIdx) {
+      camera.shake = 18;
+      impactFlash[stageIdx] = 1.0;
       const st = STAGES[stageIdx];
-      impactShake = 1.0;
-      impactShockwaves[stageIdx].active = true;
-      impactShockwaves[stageIdx].progress = 0;
-      impactShockwaves[stageIdx].x = st.x;
-      impactShockwaves[stageIdx].y = st.y;
-      impactShockwaves[stageIdx].radius = stageIdx === 3 ? 76 : 68;
-
-      for (let i = 0; i < 36; i++) {
-        const ang = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.2;
-        const spd = 75 + Math.random() * 190;
-        particles.push({
-          x: st.x,
-          y: st.y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          life: 1.0,
-          decay: 0.85 + Math.random() * 0.45,
-          size: 3.5 + Math.random() * 4.5,
-          color: i % 3 === 0 ? '#fde047' : (i % 2 === 0 ? '#fb923c' : '#cbd5e1')
-        });
-      }
-    }
-
-    function triggerArcheryShot() {
-      arrowAnim.active = true;
-      arrowAnim.progress = 0;
-    }
-
-    // Single tap starts the automated sequence once and runs to Stage 4
-    function handleScreenInteraction(clientX, clientY) {
-      tapRipples.push({
-        x: clientX,
-        y: clientY,
-        progress: 0
-      });
-
-      if (seqState === 'idle_green') {
-        seqState = 'running';
-        stepIndex = 0;
-        stepElapsed = 0;
-        stepArrowFired = false;
-        currentStage = 0;
-        pathProgress = 0;
-        doorOpen[0] = 1.0;
-        doorOpen[1] = 0.0;
-        doorOpen[2] = 0.0;
-        doorOpen[3] = 0.0;
+      spawnParticles(st.x, st.y, st.accent, 38);
+      if (stageIdx === 0) {
+        arrowAnim.active = true;
+        arrowAnim.progress = 0;
       }
     }
 
     canvas.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      handleScreenInteraction(e.clientX, e.clientY);
+      tapRipples.push({ x: e.clientX, y: e.clientY, progress: 0 });
+
+      if (!hasStarted || phase === 'start_green') {
+        hasStarted = true;
+        phase = 'zoom_out';
+        phaseTimer = 0;
+        dotVisible = false;
+      } else if (phase === 'done') {
+        // Restart cleanly from Stage 1 flat green
+        activeStage = 0;
+        pathProgress = 0;
+        doorOpen[0] = 1; doorOpen[1] = 0; doorOpen[2] = 0; doorOpen[3] = 0;
+        dotVisible = false;
+        hasStarted = true;
+        phase = 'zoom_out';
+        phaseTimer = 0;
+        camera.x = STAGES[0].x;
+        camera.y = STAGES[0].y;
+        camera.zoom = 16;
+      }
     });
 
     // =========================================================================
-    // WORLD RENDERING LAYERS (ZERO TEXT)
+    // DRAWING FUNCTIONS
     // =========================================================================
 
-    function drawJungleGroundAndRiver(time) {
+    function drawGround() {
       const bg = ctx.createLinearGradient(0, 0, WORLD_W, WORLD_H);
       bg.addColorStop(0, '#082213');
-      bg.addColorStop(0.35, '#0d321c');
-      bg.addColorStop(0.7, '#0f3920');
-      bg.addColorStop(1, '#183f22');
+      bg.addColorStop(0.5, '#0d321c');
+      bg.addColorStop(1, '#143d22');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
@@ -476,177 +329,107 @@
         ctx.fill();
         ctx.restore();
       }
-
-      STAGES.forEach((st, idx) => {
-        const rad = idx === 3 ? 280 : 220;
-        const glow = ctx.createRadialGradient(st.x, st.y, 20, st.x, st.y, rad);
-        glow.addColorStop(0, idx === 3 ? 'rgba(253, 224, 71, 0.22)' : 'rgba(134, 239, 172, 0.18)');
-        glow.addColorStop(0.6, 'rgba(34, 115, 62, 0.1)');
-        glow.addColorStop(1, 'rgba(14, 52, 30, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(st.x, st.y, rad, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(riverCurve[0].x, riverCurve[0].y);
-      for (let i = 1; i < riverCurve.length - 1; i++) {
-        const mx = (riverCurve[i].x + riverCurve[i + 1].x) / 2;
-        const my = (riverCurve[i].y + riverCurve[i + 1].y) / 2;
-        ctx.quadraticCurveTo(riverCurve[i].x, riverCurve[i].y, mx, my);
-      }
-      ctx.lineTo(riverCurve[riverCurve.length - 1].x, riverCurve[riverCurve.length - 1].y);
-
-      ctx.strokeStyle = '#193f2b';
-      ctx.lineWidth = 92;
-      ctx.stroke();
-
-      ctx.strokeStyle = '#0284c7';
-      ctx.lineWidth = 64;
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
-      ctx.lineWidth = 20;
-      ctx.setLineDash([42, 64]);
-      ctx.lineDashOffset = -time * 62;
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
     }
 
-    function drawPathAndGoldenFill() {
+    function drawPath() {
       if (trackPoints.length < 2) return;
-
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
       ctx.beginPath();
       ctx.moveTo(trackPoints[0].x, trackPoints[0].y);
-      for (let i = 1; i < trackPoints.length; i++) {
-        ctx.lineTo(trackPoints[i].x, trackPoints[i].y);
-      }
+      for (let i = 1; i < trackPoints.length; i++) ctx.lineTo(trackPoints[i].x, trackPoints[i].y);
       ctx.strokeStyle = 'rgba(3, 14, 8, 0.8)';
-      ctx.lineWidth = 38;
+      ctx.lineWidth = 28;
       ctx.stroke();
 
       ctx.strokeStyle = '#3b4b40';
-      ctx.lineWidth = 25;
+      ctx.lineWidth = 18;
       ctx.stroke();
 
-      ctx.strokeStyle = 'rgba(203, 213, 225, 0.24)';
-      ctx.lineWidth = 13;
-      ctx.setLineDash([13, 19]);
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.25)';
+      ctx.lineWidth = 9;
+      ctx.setLineDash([10, 14]);
       ctx.stroke();
       ctx.setLineDash([]);
 
       if (pathProgress > 0.001) {
         const head = getTrackPoint(pathProgress);
         const maxIdx = Math.floor(head.index);
-
         ctx.beginPath();
         ctx.moveTo(trackPoints[0].x, trackPoints[0].y);
-        for (let i = 1; i <= maxIdx; i++) {
-          ctx.lineTo(trackPoints[i].x, trackPoints[i].y);
-        }
+        for (let i = 1; i <= maxIdx; i++) ctx.lineTo(trackPoints[i].x, trackPoints[i].y);
         ctx.lineTo(head.x, head.y);
 
         ctx.shadowColor = '#f59e0b';
-        ctx.shadowBlur = 30;
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.48)';
-        ctx.lineWidth = 32;
+        ctx.shadowBlur = 22;
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+        ctx.lineWidth = 22;
         ctx.stroke();
 
-        ctx.shadowBlur = 14;
+        ctx.shadowBlur = 8;
         ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 15;
+        ctx.lineWidth = 10;
         ctx.stroke();
 
         ctx.shadowBlur = 0;
         ctx.strokeStyle = '#fef9c3';
-        ctx.lineWidth = 5;
+        ctx.lineWidth = 4;
         ctx.stroke();
       }
-
       ctx.restore();
     }
 
-    function drawStage1TargetAndArrow() {
+    function drawStage1Target() {
       const s1 = STAGES[0];
-      const tx = s1.x + 210;
-      const ty = s1.y - 105;
-
-      ctx.save();
-
-      ctx.beginPath();
-      ctx.moveTo(s1.x + 48, s1.y - 24);
-      ctx.lineTo(tx - 24, ty + 12);
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.22)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 8]);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      const tx = s1.x + 115;
+      const ty = s1.y - 88;
 
       ctx.save();
       ctx.translate(tx, ty);
 
       ctx.fillStyle = 'rgba(2, 10, 5, 0.45)';
       ctx.beginPath();
-      ctx.ellipse(6, 36, 28, 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(4, 24, 18, 6, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = '#78350f';
-      ctx.lineWidth = 4.5;
-      ctx.lineCap = 'round';
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(-16, 34); ctx.lineTo(0, -10);
-      ctx.moveTo(16, 34); ctx.lineTo(0, -10);
-      ctx.moveTo(0, 38); ctx.lineTo(0, -10);
+      ctx.moveTo(-10, 22); ctx.lineTo(0, -6);
+      ctx.moveTo(10, 22); ctx.lineTo(0, -6);
       ctx.stroke();
 
       const rings = [
-        { r: 28, color: '#f8fafc' },
-        { r: 21, color: '#0284c7' },
-        { r: 14, color: '#ef4444' },
-        { r: 7, color: '#facc15' }
+        { r: 19, c: '#f8fafc' },
+        { r: 14, c: '#0284c7' },
+        { r: 9,  c: '#ef4444' },
+        { r: 4.5, c: '#facc15' }
       ];
       for (const ring of rings) {
         ctx.beginPath();
         ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
-        ctx.fillStyle = ring.color;
+        ctx.fillStyle = ring.c;
         ctx.fill();
-        ctx.lineWidth = 1.2;
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
-        ctx.stroke();
       }
 
       if (arrowAnim.hitFlash > 0) {
-        const ringR = 28 + (1 - arrowAnim.hitFlash) * 46;
         ctx.beginPath();
-        ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+        ctx.arc(0, 0, 19 + (1 - arrowAnim.hitFlash) * 32, 0, Math.PI * 2);
         ctx.strokeStyle = `rgba(253, 224, 71, ${arrowAnim.hitFlash})`;
-        ctx.lineWidth = 3.5;
+        ctx.lineWidth = 3;
         ctx.stroke();
       }
 
       for (const sa of arrowAnim.stuckArrows) {
         ctx.save();
         ctx.translate(sa.ox, sa.oy);
-        ctx.rotate(-0.46 + sa.angle);
+        ctx.rotate(-0.62 + sa.angle);
         ctx.strokeStyle = '#fef3c7';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(-26, 0);
-        ctx.stroke();
-        ctx.strokeStyle = '#fb923c';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(-22, 0); ctx.lineTo(-27, -5);
-        ctx.moveTo(-22, 0); ctx.lineTo(-27, 5);
+        ctx.moveTo(0, 0); ctx.lineTo(-18, 0);
         ctx.stroke();
         ctx.restore();
       }
@@ -654,53 +437,33 @@
       ctx.restore();
 
       if (arrowAnim.active) {
-        const sx = s1.x + 30;
-        const sy = s1.y - 15;
+        const sx = s1.x + 15;
+        const sy = s1.y - 12;
         const t = arrowAnim.progress;
         const ax = sx + (tx - sx) * t;
-        const ay = sy + (ty - sy) * t - Math.sin(t * Math.PI) * 26;
+        const ay = sy + (ty - sy) * t - Math.sin(t * Math.PI) * 18;
         const ang = Math.atan2(ty - sy, tx - sx);
 
         ctx.save();
         ctx.translate(ax, ay);
         ctx.rotate(ang);
-
-        const trail = ctx.createLinearGradient(-55, 0, 12, 0);
-        trail.addColorStop(0, 'rgba(251, 191, 36, 0)');
-        trail.addColorStop(1, 'rgba(254, 240, 138, 0.95)');
-        ctx.strokeStyle = trail;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(-55, 0);
-        ctx.lineTo(10, 0);
-        ctx.stroke();
-
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(-22, 0);
-        ctx.lineTo(14, 0);
+        ctx.moveTo(-16, 0); ctx.lineTo(10, 0);
         ctx.stroke();
-
         ctx.fillStyle = '#f97316';
         ctx.beginPath();
-        ctx.moveTo(18, 0);
-        ctx.lineTo(8, -5);
-        ctx.lineTo(8, 5);
+        ctx.moveTo(14, 0); ctx.lineTo(6, -4); ctx.lineTo(6, 4);
         ctx.closePath();
         ctx.fill();
-
         ctx.restore();
       }
-
-      ctx.restore();
     }
 
-    // Draws each stage's original symbol on the sliding circular bunker door
-    function drawStageSymbol(idx, time) {
-      ctx.save();
+    function drawStageIcon(idx, time) {
       if (idx === 0) {
-        // STAGE 1: BOW AND ARROW ICON
+        // Bow & Arrow
         ctx.rotate(-0.35);
         ctx.beginPath();
         ctx.moveTo(-10, -32);
@@ -723,28 +486,15 @@
         ctx.lineTo(35, 0);
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 3.8;
-        ctx.lineCap = 'round';
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.moveTo(40, 0);
-        ctx.lineTo(25, -8);
-        ctx.lineTo(28, 0);
-        ctx.lineTo(25, 8);
+        ctx.moveTo(40, 0); ctx.lineTo(25, -8); ctx.lineTo(28, 0); ctx.lineTo(25, 8);
         ctx.closePath();
         ctx.fillStyle = '#f97316';
         ctx.fill();
-
-        ctx.strokeStyle = '#4ade80';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(-25, 0); ctx.lineTo(-31, -7);
-        ctx.moveTo(-19, 0); ctx.lineTo(-25, -7);
-        ctx.moveTo(-25, 0); ctx.lineTo(-31, 7);
-        ctx.moveTo(-19, 0); ctx.lineTo(-25, 7);
-        ctx.stroke();
       } else if (idx === 1) {
-        // STAGE 2: ARDUINO PUZZLE ICON
+        // Arduino Circuit
         ctx.fillStyle = '#0d9488';
         ctx.strokeStyle = '#5eead4';
         ctx.lineWidth = 2.5;
@@ -765,7 +515,7 @@
         }
 
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(-11, 0);
         ctx.bezierCurveTo(-11, -8, -1, -8, 2, 0);
@@ -773,25 +523,8 @@
         ctx.bezierCurveTo(15, -8, 5, -8, 2, 0);
         ctx.bezierCurveTo(-1, 8, -11, 8, -11, 0);
         ctx.stroke();
-
-        ctx.fillStyle = Math.sin(time * 6) > 0 ? '#4ade80' : '#166534';
-        ctx.beginPath();
-        ctx.arc(21, -8, 3, 0, Math.PI * 2);
-        ctx.fill();
       } else if (idx === 2) {
-        // STAGE 3: FIND BLACK FLAG ICON
-        const radar = (time * 0.7) % 1;
-        ctx.beginPath();
-        ctx.arc(4, -4, 14 + radar * 30, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(248, 250, 252, ${(1 - radar) * 0.35})`;
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-
-        ctx.fillStyle = 'rgba(74, 222, 128, 0.35)';
-        ctx.beginPath();
-        ctx.ellipse(-12, 30, 14, 4.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
+        // Black Flag
         ctx.beginPath();
         ctx.moveTo(-14, -30);
         ctx.lineTo(-14, 30);
@@ -805,37 +538,25 @@
         ctx.fillStyle = '#fbbf24';
         ctx.fill();
 
-        const wave = Math.sin(time * 4.5) * 2.6;
+        const wave = Math.sin(time * 4.5) * 2.5;
         ctx.beginPath();
         ctx.moveTo(-12, -28);
         ctx.bezierCurveTo(0, -32 + wave, 12, -22 - wave, 26, -27 + wave);
         ctx.lineTo(26, -2 + wave);
         ctx.bezierCurveTo(12, 3 - wave, 0, -7 + wave, -12, -3);
         ctx.closePath();
-
         ctx.fillStyle = '#060911';
-        ctx.shadowColor = 'rgba(255, 255, 255, 0.45)';
-        ctx.shadowBlur = 10;
         ctx.fill();
-        ctx.shadowBlur = 0;
         ctx.lineWidth = 2.4;
         ctx.strokeStyle = '#f8fafc';
         ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(3, -26);
-        ctx.lineTo(3, -3);
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
       } else if (idx === 3) {
-        // STAGE 4: FRIEND VS. ENEMY CHOICE + BOW & ARROW / FIGHTING DUEL ICON
+        // Friend vs Rival Duel
         ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
         ctx.lineWidth = 1.6;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
-        ctx.moveTo(0, -34);
-        ctx.lineTo(0, 34);
+        ctx.moveTo(0, -34); ctx.lineTo(0, 34);
         ctx.stroke();
         ctx.setLineDash([]);
 
@@ -847,19 +568,6 @@
         ctx.roundRect(-27, -5, 14, 22, 5);
         ctx.fill();
 
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(-11, -14);
-        ctx.quadraticCurveTo(-2, 0, -11, 14);
-        ctx.stroke();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(-16, 0);
-        ctx.lineTo(-2, 0);
-        ctx.stroke();
-
         ctx.fillStyle = '#f43f5e';
         ctx.beginPath();
         ctx.arc(20, -14, 6.5, 0, Math.PI * 2);
@@ -869,224 +577,137 @@
         ctx.fill();
 
         ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 3.2;
-        ctx.lineCap = 'round';
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(-10, 26);
-        ctx.lineTo(12, 6);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(10, 26);
-        ctx.lineTo(-12, 6);
+        ctx.moveTo(-10, 26); ctx.lineTo(12, 6);
+        ctx.moveTo(10, 26); ctx.lineTo(-12, 6);
         ctx.stroke();
 
-        const clash = 1 + Math.sin(time * 7) * 0.2;
         ctx.fillStyle = '#fde047';
         ctx.beginPath();
-        ctx.arc(0, 16, 4.5 * clash, 0, Math.PI * 2);
+        ctx.arc(0, 16, 4.5, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.restore();
     }
 
-    // Draw the 4 Circular Bunker Hatch Doors + Uniform Flat Green (#16a34a) Interior
-    function drawStageMonuments(time) {
-      drawStage1TargetAndArrow();
+    function drawBunkerStages(time) {
+      drawStage1Target();
 
       STAGES.forEach((st, idx) => {
-        const radius = idx === 3 ? 76 : 68;
-        const openAmt = doorOpen[idx]; // 0 = shut, 1 = slid open
-        const slideOffset = openAmt * (radius * 1.15);
+        const r = st.radius;
+        const openAmt = doorOpen[idx]; // 0 = closed, 1 = fully slid aside
 
         ctx.save();
         ctx.translate(st.x, st.y);
 
-        // 1. Circular Bunker Hatch Frame & Uniform Flat Green (#16a34a) Interior
-        ctx.save();
+        // 1. Uniform Flat Green Bunker Opening (NO gradients, NO shading)
         ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, Math.PI * 2);
-        ctx.clip();
-
-        // Pure uniform flat green interior (#16a34a) with zero shading/gradient
+        ctx.arc(0, 0, r - 2, 0, Math.PI * 2);
         ctx.fillStyle = FLAT_GREEN;
-        ctx.fillRect(-radius - 4, -radius - 4, (radius + 4) * 2, (radius + 4) * 2);
-        ctx.restore();
+        ctx.fill();
 
-        // Outer hatch rim ring
+        // Outer metallic bunker rim around the circular hole
         ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#334155';
+        ctx.stroke();
+
+        // Impact shockwave ring when door slams shut
+        if (impactFlash[idx] > 0) {
+          const ringR = r + (1 - impactFlash[idx]) * 58;
+          ctx.beginPath();
+          ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(253, 224, 71, ${impactFlash[idx]})`;
+          ctx.lineWidth = 5 * impactFlash[idx];
+          ctx.stroke();
+        }
+
+        // 2. Sliding Circular Hatch Door (slides FULLY off the circle so the entire green circle is visible)
+        const slideOffset = openAmt * (r * 2.15);
+        ctx.save();
+        ctx.translate(slideOffset, -slideOffset * 0.22);
+
+        // Hatch base circle
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#0b2315';
+        ctx.fill();
         ctx.lineWidth = 4.2;
         ctx.strokeStyle = '#fbbf24';
         ctx.stroke();
 
-        // 2. Heavy Impact Shockwave Ring when door slams shut
-        const sw = impactShockwaves[idx];
-        if (sw.active) {
-          const rNow = radius + sw.progress * 68;
-          ctx.beginPath();
-          ctx.arc(0, 0, rNow, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - sw.progress) * 0.9})`;
-          ctx.lineWidth = 4.5 * (1 - sw.progress * 0.6);
-          ctx.stroke();
-        }
-
-        // 3. Sliding Circular Bunker Door Disc (slides sideways to reveal flat green inside)
-        ctx.save();
-        ctx.translate(slideOffset, 0);
-
+        // Inner carved ring
         ctx.beginPath();
-        ctx.arc(0, 0, radius - 2, 0, Math.PI * 2);
-        ctx.fillStyle = '#0b2315';
-        ctx.fill();
-        ctx.lineWidth = 3.2;
-        ctx.strokeStyle = '#fbbf24';
-        ctx.stroke();
-
-        // Inner Carved Ring on Door Face
-        ctx.beginPath();
-        ctx.arc(0, 0, radius - 13, 0, Math.PI * 2);
+        ctx.arc(0, 0, r - 10, 0, Math.PI * 2);
         ctx.lineWidth = 1.6;
         ctx.strokeStyle = 'rgba(253, 224, 71, 0.36)';
         ctx.stroke();
 
-        // Door Latch Bolts along perimeter
-        const bolts = 6;
-        for (let b = 0; b < bolts; b++) {
-          const a = (b / bolts) * Math.PI * 2;
-          const bx = Math.cos(a) * (radius - 7);
-          const by = Math.sin(a) * (radius - 7);
-          ctx.beginPath();
-          ctx.arc(bx, by, 2.3, 0, Math.PI * 2);
-          ctx.fillStyle = '#eab308';
-          ctx.fill();
-        }
-
-        // Stage Symbol on the Bunker Door
-        drawStageSymbol(idx, time);
+        // Original stage icon on the door
+        ctx.save();
+        drawStageIcon(idx, time);
+        ctx.restore();
 
         ctx.restore();
         ctx.restore();
       });
     }
 
-    function drawDroneTraveler(time) {
-      if (dotVisible <= 0.001) return;
-
+    function drawGoldenDot(time) {
+      if (!dotVisible) return;
       const pt = getTrackPoint(pathProgress);
 
       ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(1, dotVisible));
       ctx.translate(pt.x, pt.y);
 
-      const beam = ctx.createRadialGradient(0, 0, 4, 0, 0, 88);
-      beam.addColorStop(0, 'rgba(254, 240, 138, 0.92)');
-      beam.addColorStop(0.42, 'rgba(245, 158, 11, 0.36)');
+      const beam = ctx.createRadialGradient(0, 0, 2, 0, 0, 42);
+      beam.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+      beam.addColorStop(0.5, 'rgba(245, 158, 11, 0.35)');
       beam.addColorStop(1, 'rgba(245, 158, 11, 0)');
       ctx.fillStyle = beam;
       ctx.beginPath();
-      ctx.arc(0, 0, 88, 0, Math.PI * 2);
+      ctx.arc(0, 0, 42, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.rotate(time * 2.5);
-      ctx.strokeStyle = '#fef08a';
-      ctx.lineWidth = 2.6;
-      ctx.setLineDash([10, 8]);
       ctx.beginPath();
-      ctx.arc(0, 0, 24, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.beginPath();
-      ctx.arc(0, 0, 10.5 + Math.sin(time * 6) * 1.5, 0, Math.PI * 2);
+      ctx.arc(0, 0, 9 + Math.sin(time * 7) * 1.2, 0, Math.PI * 2);
       ctx.fillStyle = '#ffffff';
       ctx.shadowColor = '#fbbf24';
-      ctx.shadowBlur = 18;
+      ctx.shadowBlur = 14;
       ctx.fill();
 
       ctx.restore();
     }
 
-    function drawJungleTrees(time) {
+    function drawTrees(time) {
       for (const tree of trees) {
-        const swayX = Math.sin(time * tree.swaySpeed + tree.swayPhase) * 4.8 * tree.scale;
-        const swayY = Math.cos(time * tree.swaySpeed * 0.8 + tree.swayPhase) * 2.5 * tree.scale;
-
+        const swayX = Math.sin(time * 1.2 + tree.phase) * 2.5;
         ctx.save();
-        ctx.translate(tree.x, tree.y);
-
-        ctx.fillStyle = 'rgba(2, 10, 5, 0.44)';
+        ctx.translate(tree.x + swayX, tree.y);
+        ctx.fillStyle = tree.pal.base;
         ctx.beginPath();
-        ctx.arc(15 * tree.scale, 16 * tree.scale, tree.radius * 1.05, 0, Math.PI * 2);
+        ctx.arc(0, 3, tree.r, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.translate(swayX, swayY);
-
-        if (tree.isPalm) {
-          const fronds = 7;
-          for (let f = 0; f < fronds; f++) {
-            const ang = (f / fronds) * Math.PI * 2 + tree.swayPhase;
-            ctx.save();
-            ctx.rotate(ang);
-            ctx.beginPath();
-            ctx.ellipse(22 * tree.scale, 0, 24 * tree.scale, 7 * tree.scale, 0, 0, Math.PI * 2);
-            ctx.fillStyle = f % 2 === 0 ? tree.pal.top : tree.pal.mid;
-            ctx.fill();
-            ctx.restore();
-          }
-          ctx.beginPath();
-          ctx.arc(0, 0, 7 * tree.scale, 0, Math.PI * 2);
-          ctx.fillStyle = '#a3e635';
-          ctx.fill();
-        } else {
-          ctx.fillStyle = tree.pal.base;
-          for (const lobe of tree.lobes) {
-            ctx.beginPath();
-            ctx.arc(lobe.ox, lobe.oy + 4, lobe.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.fillStyle = tree.pal.mid;
-          for (const lobe of tree.lobes) {
-            ctx.beginPath();
-            ctx.arc(lobe.ox * 0.85, lobe.oy * 0.85, lobe.r * 0.88, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.fillStyle = tree.pal.top;
-          ctx.beginPath();
-          ctx.arc(-4 * tree.scale, -4 * tree.scale, tree.radius * 0.72, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = tree.pal.rim;
-          ctx.globalAlpha = 0.24;
-          ctx.beginPath();
-          ctx.arc(-9 * tree.scale, -9 * tree.scale, tree.radius * 0.36, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.globalAlpha = 1;
-        }
-
+        ctx.fillStyle = tree.pal.mid;
+        ctx.beginPath();
+        ctx.arc(-2, -1, tree.r * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = tree.pal.top;
+        ctx.beginPath();
+        ctx.arc(-4, -4, tree.r * 0.58, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
     }
 
     function drawAtmosphere(time, dt) {
-      for (const sb of sunbeams) {
-        const pulse = 0.04 + 0.025 * Math.sin(time * 0.7 + sb.phase);
-        ctx.save();
-        ctx.translate(sb.x, sb.y);
-        ctx.rotate(0.45);
-        const grad = ctx.createLinearGradient(0, 0, 0, sb.h);
-        grad.addColorStop(0, `rgba(254, 240, 138, ${pulse})`);
-        grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(-sb.w / 2, 0, sb.w, sb.h);
-        ctx.restore();
-      }
-
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.vx *= 0.96;
-        p.vy *= 0.96;
+        p.vx *= 0.94;
+        p.vy *= 0.94;
         p.life -= p.decay * dt;
         if (p.life <= 0) {
           particles.splice(i, 1);
@@ -1095,8 +716,6 @@
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.life);
         ctx.fillStyle = p.color;
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = 10;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
         ctx.fill();
@@ -1110,96 +729,19 @@
         if (f.x > WORLD_W) f.x -= WORLD_W;
         if (f.y < 0) f.y += WORLD_H;
         if (f.y > WORLD_H) f.y -= WORLD_H;
-
-        const alpha = 0.3 + 0.7 * Math.abs(Math.sin(time * 2.3 + f.phase));
+        const alpha = 0.25 + 0.65 * Math.abs(Math.sin(time * 2.5 + f.phase));
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = f.color;
+        ctx.fillStyle = '#fde047';
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
-
-      for (const b of birds) {
-        b.x += b.vx * dt;
-        b.y += b.vy * dt;
-        if (b.x > WORLD_W + 80) b.x = -80;
-        if (b.y < 80) b.y = WORLD_H - 120;
-        if (b.y > WORLD_H - 80) b.y = 120;
-
-        const flap = Math.sin(time * 9 + b.wingPhase) * 7;
-        ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.scale(b.scale, b.scale);
-
-        ctx.strokeStyle = '#fef3c7';
-        ctx.lineWidth = 2.4;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-12, flap);
-        ctx.quadraticCurveTo(-5, -4, 0, 0);
-        ctx.quadraticCurveTo(5, -4, 12, flap);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      for (const c of mistClouds) {
-        c.x += c.vx * dt;
-        c.y += c.vy * dt;
-        if (c.x - c.rx > WORLD_W) c.x = -c.rx;
-        if (c.y - c.ry > WORLD_H) c.y = -c.ry;
-
-        const grad = ctx.createRadialGradient(c.x, c.y, 10, c.x, c.y, c.rx);
-        if (c.isMist) {
-          grad.addColorStop(0, 'rgba(186, 230, 253, 0.08)');
-          grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
-        } else {
-          grad.addColorStop(0, 'rgba(2, 10, 5, 0.24)');
-          grad.addColorStop(1, 'rgba(2, 10, 5, 0)');
-        }
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.ellipse(c.x, c.y, c.rx, c.ry, 0.25, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    function drawTapRipples(dt) {
-      for (let i = tapRipples.length - 1; i >= 0; i--) {
-        const r = tapRipples[i];
-        r.progress += dt * 1.9;
-        if (r.progress >= 1) {
-          tapRipples.splice(i, 1);
-          continue;
-        }
-        const radius = 14 + r.progress * 64;
-        const alpha = (1 - r.progress) * 0.75;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(r.x, r.y, radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(253, 224, 71, ${alpha})`;
-        ctx.lineWidth = 2.6;
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
-
-    // Determines if full-screen uniform flat green (#16a34a) is active
-    function isFullScreenFlatGreenActive() {
-      if (seqState === 'idle_green') return true;
-      if (seqState === 'running') {
-        if (stepIndex === 0 && stepElapsed < 0.08) return true;
-        // During Stage 2 (stepIndex === 1) or Stage 3 (stepIndex === 2) full-screen hold (~1.8s)
-        if ((stepIndex === 1 || stepIndex === 2) && stepElapsed >= 2.25 && stepElapsed <= 4.05) {
-          return true;
-        }
-      }
-      return false;
     }
 
     // =========================================================================
-    // MAIN 60FPS ANIMATION LOOP
+    // MAIN LOOP & PHASED TIMING
     // =========================================================================
     let lastTime = performance.now();
 
@@ -1208,289 +750,175 @@
       lastTime = now;
       const time = now / 1000;
 
-      // 1. Update Stage 1 Arrow Shot Animation
+      const overviewZoom = getOverviewZoom();
+      const overviewX = WORLD_W / 2;
+      const overviewY = WORLD_H / 2;
+
+      // Update arrow shot
       if (arrowAnim.active) {
-        arrowAnim.progress += dt * 2.8;
+        arrowAnim.progress += dt * 3.0;
         if (arrowAnim.progress >= 1) {
           arrowAnim.active = false;
-          arrowAnim.progress = 0;
           arrowAnim.hitFlash = 1.0;
-          const tx = STAGES[0].x + 210;
-          const ty = STAGES[0].y - 105;
           arrowAnim.stuckArrows.push({
-            ox: (Math.random() - 0.5) * 6,
-            oy: (Math.random() - 0.5) * 6,
-            angle: (Math.random() - 0.5) * 0.14
+            ox: (Math.random() - 0.5) * 5,
+            oy: (Math.random() - 0.5) * 5,
+            angle: (Math.random() - 0.5) * 0.12
           });
-          if (arrowAnim.stuckArrows.length > 5) arrowAnim.stuckArrows.shift();
-          spawnCelebration(tx, ty, '#fb923c');
+          if (arrowAnim.stuckArrows.length > 4) arrowAnim.stuckArrows.shift();
+          spawnParticles(STAGES[0].x + 115, STAGES[0].y - 88, '#fb923c', 22);
         }
       }
-      if (arrowAnim.hitFlash > 0) {
-        arrowAnim.hitFlash = Math.max(0, arrowAnim.hitFlash - dt * 1.5);
+      if (arrowAnim.hitFlash > 0) arrowAnim.hitFlash = Math.max(0, arrowAnim.hitFlash - dt * 1.8);
+      for (let i = 0; i < 4; i++) {
+        if (impactFlash[i] > 0) impactFlash[i] = Math.max(0, impactFlash[i] - dt * 1.6);
       }
+      if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 38);
 
-      // 2. Update Heavy Impact Shake & Shockwaves
-      if (impactShake > 0) {
-        impactShake = Math.max(0, impactShake - dt * 2.8);
-      }
-      for (const sw of impactShockwaves) {
-        if (sw.active) {
-          sw.progress += dt * 2.0;
-          if (sw.progress >= 1) {
-            sw.active = false;
-            sw.progress = 0;
-          }
+      // State Machine Transitions
+      phaseTimer += dt;
+      const st = STAGES[activeStage];
+
+      if (phase === 'start_green') {
+        camera.x = st.x;
+        camera.y = st.y;
+        camera.zoom = 16;
+        doorOpen[0] = 1;
+        dotVisible = false;
+      } else if (phase === 'zoom_out') {
+        // Phase 1: Smoothly pull camera OUT completely so all 4 stages are visible
+        const dur = 1.45;
+        const t = Math.min(1, phaseTimer / dur);
+        const e = easeInOutCubic(t);
+        camera.x = st.x + (overviewX - st.x) * e;
+        camera.y = st.y + (overviewY - st.y) * e;
+        camera.zoom = 16 + (overviewZoom - 16) * e;
+        dotVisible = false;
+
+        if (t >= 1) {
+          phase = 'door_close';
+          phaseTimer = 0;
         }
-      }
+      } else if (phase === 'door_close') {
+        // Phase 2: Door slides shut smoothly then slams with HEAVY IMPACT
+        const dur = 0.58;
+        const t = Math.min(1, phaseTimer / dur);
+        doorOpen[activeStage] = 1 - easeInCubic(t);
+        dotVisible = false;
 
-      // 3. Automated Sequence State Machine (Strict Sequential Phasing)
-      const responsiveFactor = width < 768 ? 0.78 : Math.min(1.18, Math.max(0.88, width / 1380));
-      const fullScreenZoom = Math.max(width, height) / 42;
-
-      let desiredX = STAGES[0].x + 105;
-      let desiredY = STAGES[0].y;
-      let desiredZoom = fullScreenZoom;
-      let movingAlongPath = false;
-      let targetDotVisible = 0.0;
-
-      if (seqState === 'idle_green') {
-        doorOpen[0] = 1.0;
-        targetDotVisible = 0.0;
-        desiredX = STAGES[0].x;
-        desiredY = STAGES[0].y;
-        desiredZoom = fullScreenZoom;
-      } else if (seqState === 'running') {
-        stepElapsed += dt;
-
-        if (stepIndex === 0) {
-          // STEP 0 (Stage 1 -> Stage 2):
-          // 0.00..1.45s: Smoothly pull out / zoom out clear of Stage 1 bunker (dot still hidden)
-          // 1.45..2.35s: Slide Stage 1 door shut AFTER pulling clear (dot still hidden while closing)
-          // 2.35s+: Door finishes closing + heavy impact -> golden dot becomes visible & fires arrow
-          // 2.65..4.95s: Smoothly travel along path 0 -> 1 with golden dot visible
-          const pullT = easeInOutQuint(stepElapsed / 1.45);
-          desiredX = STAGES[0].x + pullT * 105;
-          desiredY = STAGES[0].y;
-          desiredZoom = fullScreenZoom + (STAGES[0].zoom * responsiveFactor - fullScreenZoom) * pullT;
-
-          if (stepElapsed < 1.45) {
-            doorOpen[0] = 1.0;
-            targetDotVisible = 0.0;
-          } else if (stepElapsed < 2.35) {
-            const closeT = easeInOutQuint((stepElapsed - 1.45) / 0.9);
-            doorOpen[0] = 1 - closeT;
-            targetDotVisible = 0.0;
+        if (t >= 1) {
+          doorOpen[activeStage] = 0;
+          triggerHeavyImpact(activeStage);
+          if (activeStage < STAGES.length - 1) {
+            phase = 'travel';
+            phaseTimer = 0;
+            dotVisible = true; // Reappears ONLY after heavy impact!
           } else {
-            doorOpen[0] = 0.0;
-            targetDotVisible = 1.0;
-            if (!stepArrowFired) {
-              stepArrowFired = true;
-              spawnHeavyImpact(0);
-              triggerArcheryShot();
-            }
-          }
-
-          if (stepElapsed >= 2.65) {
-            const moveT = easeInOutCubic((stepElapsed - 2.65) / 2.3);
-            pathProgress = moveT;
-            movingAlongPath = moveT < 1;
-            targetDotVisible = 1.0;
-            const pt = getTrackPoint(pathProgress);
-            desiredX = pt.x + Math.cos(pt.angle) * (movingAlongPath ? 85 : 0);
-            desiredY = pt.y + Math.sin(pt.angle) * (movingAlongPath ? 55 : 0);
-            desiredZoom = STAGES[0].zoom * responsiveFactor;
-
-            if (stepElapsed >= 4.95) {
-              pathProgress = 1;
-              currentStage = 1;
-              stepIndex = 1;
-              stepElapsed = 0;
-              stepArrowFired = false;
-            }
-          }
-        } else if (stepIndex === 1 || stepIndex === 2) {
-          // STEP 1 (Stage 2 Arduino) & STEP 2 (Stage 3 Black Flag):
-          // 0.00..1.10s: Door starts opening -> golden dot disappears completely (targetDotVisible = 0)
-          // 1.10..2.35s: Smoothly zoom/dive inside until flat green fills screen
-          // 2.35..4.15s: Hold full-screen uniform flat green (~1.8s)
-          // 4.15..5.40s: Smoothly zoom/pull back out clear of opening (dot still hidden)
-          // 5.40..6.30s: Door slides shut AFTER pulling clear (dot still hidden while closing)
-          // 6.30s+: Door finishes closing + heavy impact -> golden dot becomes visible again
-          // 6.60..8.80s: Travel smoothly along path to next stage
-          const stIdx = stepIndex;
-          const st = STAGES[stIdx];
-          const baseZoom = st.zoom * responsiveFactor;
-
-          if (stepElapsed < 1.10) {
-            const openT = easeInOutQuint(stepElapsed / 1.10);
-            doorOpen[stIdx] = openT;
-            targetDotVisible = 0.0;
-            desiredX = st.x;
-            desiredY = st.y;
-            desiredZoom = baseZoom;
-          } else if (stepElapsed < 2.35) {
-            const diveT = easeInOutQuint((stepElapsed - 1.10) / 1.25);
-            doorOpen[stIdx] = 1.0;
-            targetDotVisible = 0.0;
-            desiredX = st.x;
-            desiredY = st.y;
-            desiredZoom = baseZoom + (fullScreenZoom - baseZoom) * diveT;
-          } else if (stepElapsed < 4.15) {
-            doorOpen[stIdx] = 1.0;
-            targetDotVisible = 0.0;
-            desiredX = st.x;
-            desiredY = st.y;
-            desiredZoom = fullScreenZoom;
-          } else if (stepElapsed < 5.40) {
-            const exitT = easeInOutQuint((stepElapsed - 4.15) / 1.25);
-            doorOpen[stIdx] = 1.0;
-            targetDotVisible = 0.0;
-            desiredX = st.x;
-            desiredY = st.y;
-            desiredZoom = fullScreenZoom + (baseZoom - fullScreenZoom) * exitT;
-          } else if (stepElapsed < 6.30) {
-            const closeT = easeInOutQuint((stepElapsed - 5.40) / 0.9);
-            doorOpen[stIdx] = 1 - closeT;
-            targetDotVisible = 0.0;
-            desiredX = st.x;
-            desiredY = st.y;
-            desiredZoom = baseZoom;
-          } else {
-            doorOpen[stIdx] = 0.0;
-            targetDotVisible = 1.0;
-            if (!stepArrowFired) {
-              stepArrowFired = true;
-              spawnHeavyImpact(stIdx);
-            }
-          }
-
-          if (stepElapsed >= 6.60) {
-            if (!stepArrowFired) {
-              stepArrowFired = true;
-              doorOpen[stIdx] = 0.0;
-              spawnHeavyImpact(stIdx);
-            }
-            const moveT = easeInOutCubic((stepElapsed - 6.60) / 2.2);
-            pathProgress = stIdx + moveT;
-            movingAlongPath = moveT < 1;
-            targetDotVisible = 1.0;
-            const pt = getTrackPoint(pathProgress);
-            desiredX = pt.x + Math.cos(pt.angle) * (movingAlongPath ? 85 : 0);
-            desiredY = pt.y + Math.sin(pt.angle) * (movingAlongPath ? 55 : 0);
-            desiredZoom = baseZoom;
-
-            if (stepElapsed >= 8.80) {
-              pathProgress = stIdx + 1;
-              currentStage = stIdx + 1;
-              stepIndex = stIdx + 1;
-              stepElapsed = 0;
-              stepArrowFired = false;
-            }
-          }
-        } else if (stepIndex === 3) {
-          // STEP 3: Final Stage 4 (Ally vs Rival Duel) — door opens & golden dot disappears completely
-          const st4 = STAGES[3];
-          const openT = easeInOutQuint(Math.min(1, stepElapsed / 1.15));
-          doorOpen[3] = openT;
-          targetDotVisible = 0.0;
-          pathProgress = 3;
-          currentStage = 3;
-          desiredX = st4.x;
-          desiredY = st4.y;
-          desiredZoom = st4.zoom * responsiveFactor;
-
-          if (stepElapsed >= 1.15) {
-            doorOpen[3] = 1.0;
-            targetDotVisible = 0.0;
-            seqState = 'completed';
-            spawnCelebration(st4.x, st4.y, st4.accent);
+            phase = 'done';
+            phaseTimer = 0;
+            dotVisible = false;
           }
         }
-      } else if (seqState === 'completed') {
-        const st4 = STAGES[3];
-        pathProgress = 3;
-        currentStage = 3;
-        doorOpen[3] = 1.0;
-        targetDotVisible = 0.0;
-        desiredX = st4.x;
-        desiredY = st4.y;
-        desiredZoom = st4.zoom * responsiveFactor;
+      } else if (phase === 'travel') {
+        // Phase 3: Golden dot travels along the path to the next stage
+        const dur = 1.8;
+        const t = Math.min(1, phaseTimer / dur);
+        const e = easeInOutCubic(t);
+        pathProgress = activeStage + e;
+        dotVisible = true;
+
+        if (t >= 1) {
+          activeStage += 1;
+          pathProgress = activeStage;
+          dotVisible = false; // Completely disappears as soon as door starts opening
+          phase = 'door_open';
+          phaseTimer = 0;
+        }
+      } else if (phase === 'door_open') {
+        // Phase 4: Door slides FULLY open FIRST revealing the entire flat green circle
+        const dur = 0.9;
+        const t = Math.min(1, phaseTimer / dur);
+        doorOpen[activeStage] = easeInOutCubic(t);
+        dotVisible = false;
+
+        if (t >= 1) {
+          doorOpen[activeStage] = 1;
+          phase = 'zoom_in';
+          phaseTimer = 0;
+        }
+      } else if (phase === 'zoom_in') {
+        // Phase 5: Camera smoothly zooms INTO the flat green circle
+        const dur = 1.4;
+        const t = Math.min(1, phaseTimer / dur);
+        const e = easeInOutCubic(t);
+        camera.x = overviewX + (st.x - overviewX) * e;
+        camera.y = overviewY + (st.y - overviewY) * e;
+        camera.zoom = overviewZoom + (16 - overviewZoom) * e;
+        dotVisible = false;
+
+        if (t >= 1) {
+          phase = 'green_hold';
+          phaseTimer = 0;
+        }
+      } else if (phase === 'green_hold') {
+        // Phase 6: Hold uniform flat green screen for 2 seconds
+        camera.x = st.x;
+        camera.y = st.y;
+        camera.zoom = 16;
+        dotVisible = false;
+
+        if (phaseTimer >= 2.0) {
+          phase = 'zoom_out';
+          phaseTimer = 0;
+        }
+      } else if (phase === 'done') {
+        camera.x += (overviewX - camera.x) * (1 - Math.exp(-4 * dt));
+        camera.y += (overviewY - camera.y) * (1 - Math.exp(-4 * dt));
+        camera.zoom += (overviewZoom - camera.zoom) * (1 - Math.exp(-4 * dt));
       }
 
-      // Snap dotVisible to 0 immediately when hidden; fade/appear right after door finishes closing
-      if (targetDotVisible === 0) {
-        dotVisible = 0;
-      } else {
-        dotVisible = Math.min(1, dotVisible + dt * 4.5);
-      }
-
-      // 4. Smooth Camera Interpolation + Drone Hover & Impact Shake
-      const lerpRate = 1 - Math.exp(-5.0 * dt);
-      camera.x += (desiredX - camera.x) * lerpRate;
-      camera.y += (desiredY - camera.y) * lerpRate;
-      camera.zoom += (desiredZoom - camera.zoom) * (1 - Math.exp(-4.4 * dt));
-
-      const flatGreenNow = isFullScreenFlatGreenActive();
-      const swayScale = flatGreenNow ? 0 : 1;
-      camera.swayX = (Math.sin(time * 0.85) * 14 + Math.cos(time * 0.42) * 7) * swayScale;
-      camera.swayY = Math.cos(time * 0.75) * 11 * swayScale;
-
-      const shakeMag = impactShake * impactShake * 22;
-      const shakeX = (Math.random() - 0.5) * 2 * shakeMag;
-      const shakeY = (Math.random() - 0.5) * 2 * shakeMag;
-
-      const desiredBank = movingAlongPath ? Math.sin(time * 2.5) * 0.011 : Math.sin(time * 0.6) * 0.004 * swayScale;
-      camera.bankAngle += (desiredBank - camera.bankAngle) * 0.08;
-
-      // 5. Render Frame
+      // Render
       ctx.save();
       ctx.clearRect(0, 0, width, height);
 
-      if (flatGreenNow) {
-        // Strictly uniform flat green (#16a34a) filling full screen with zero shading/vignette
-        ctx.fillStyle = FLAT_GREEN;
-        ctx.fillRect(0, 0, width, height);
-      } else {
-        ctx.translate(width / 2, height / 2);
-        ctx.rotate(camera.bankAngle);
-        ctx.scale(camera.zoom, camera.zoom);
-        ctx.translate(-(camera.x + camera.swayX + shakeX), -(camera.y + camera.swayY + shakeY));
+      const shakeX = camera.shake > 0 ? (Math.random() - 0.5) * camera.shake : 0;
+      const shakeY = camera.shake > 0 ? (Math.random() - 0.5) * camera.shake : 0;
 
-        drawJungleGroundAndRiver(time);
-        drawPathAndGoldenFill();
-        drawStageMonuments(time);
-        drawDroneTraveler(time);
-        drawJungleTrees(time);
-        drawAtmosphere(time, dt);
+      ctx.translate(width / 2 + shakeX, height / 2 + shakeY);
+      ctx.scale(camera.zoom, camera.zoom);
+      ctx.translate(-camera.x, -camera.y);
 
-        ctx.restore();
-
-        // Cinematic Edge Vignette (only outside full-screen flat green)
-        const vignette = ctx.createRadialGradient(
-          width / 2, height / 2, Math.min(width, height) * 0.36,
-          width / 2, height / 2, Math.max(width, height) * 0.8
-        );
-        vignette.addColorStop(0, 'rgba(0,0,0,0)');
-        vignette.addColorStop(1, 'rgba(2, 10, 5, 0.5)');
-        ctx.fillStyle = vignette;
-        ctx.fillRect(0, 0, width, height);
-
-        ctx.save();
-      }
+      drawGround();
+      drawPath();
+      drawBunkerStages(time);
+      drawGoldenDot(time);
+      drawTrees(time);
+      drawAtmosphere(time, dt);
 
       ctx.restore();
 
-      // Tap ripple feedback
-      drawTapRipples(dt);
+      // Tap ripples
+      for (let i = tapRipples.length - 1; i >= 0; i--) {
+        const r = tapRipples[i];
+        r.progress += dt * 2;
+        if (r.progress >= 1) {
+          tapRipples.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 12 + r.progress * 55, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - r.progress) * 0.7})`;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+      }
 
       requestAnimationFrame(animate);
     }
 
-    window.onload = function () {
-      initJungle();
-      requestAnimationFrame(animate);
-    };
+    initWorld();
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
