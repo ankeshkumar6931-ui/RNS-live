@@ -4,7 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>गोलू का घर — 3D AI & Multi-Mode</title>
-  <meta name="claude:search" content="A 3D cartoon character in a furnished room. Tap the dot to pick actions and expressions, play with the TV, sofa and radio, or play tic-tac-toe." />
   <style>
     :root {
       --p: #fff8ee;
@@ -222,7 +221,7 @@
   </style>
 </head>
 <body>
-  <div id="say">नमस्ते! मैं गोलू हूँ — माइक दबाएँ या डॉट टैप करें।</div>
+  <div id="say">ठीक है भाई, कर देता हूं।</div>
 
   <div class="hud-group">
     <button id="openKeyBtn">🔑 Key</button>
@@ -240,7 +239,7 @@
   </div>
 
   <div id="menu">
-    <input id="q" placeholder="एक्सप्रेशन या कमांड खोजें, जैसे: दौड़ना, कुर्सी पर बैठना, खुश..." />
+    <input id="q" placeholder="एक्सप्रेशन या कमांड खोजें..." />
     <div id="list"></div>
   </div>
 
@@ -284,7 +283,6 @@
   <script>
     const GEMINI_MODEL = "gemini-3.5-flash-lite";
     const CLOUDINARY_TV_URL = "https://res.cloudinary.com/vijvpsmy/video/upload/v1797093388/vawzqj2vjp6o5ytsd0qs.mp4";
-    const ANTIVIRUS_LINK = "";
 
     const RADIO_SONGS = [
       { id: "2Vv-BfVoq4g", title: "Perfect — Ed Sheeran", aliases: ["perfect", "ed sheeran", "परफेक्ट"] },
@@ -323,11 +321,11 @@
     };
 
     const STORAGE = {
-      gemKey: "golu_3d_gemini_key_v3",
-      elKey: "golu_3d_eleven_key_v3",
-      elVoice: "golu_3d_eleven_voice_v3",
-      ttsEngine: "golu_3d_tts_engine_v3",
-      tone: "golu_3d_voice_tone_v3"
+      gemKey: "golu_3d_gemini_key_v4",
+      elKey: "golu_3d_eleven_key_v4",
+      elVoice: "golu_3d_eleven_voice_v4",
+      ttsEngine: "golu_3d_tts_engine_v4",
+      tone: "golu_3d_voice_tone_v4"
     };
 
     const getGemKey = () => (localStorage.getItem(STORAGE.gemKey) || "").trim();
@@ -567,6 +565,7 @@
     let activeTrackMode = "none";
     let currentSingIndex = 0, currentRadioIndex = 0, currentPoemIndex = 0;
     let interruptedByMic = false;
+    let lastPlayedTitle = "";
 
     function ensureAudioCtx() {
       if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -651,11 +650,11 @@
         radioOn = false;
         cur = null;
         Object.values(prop).forEach((x) => (x.visible = false));
-        $("say").textContent = "गाना खत्म हो गया, रेडियो बंद।";
+        $("say").textContent = "ठीक है भाई, कर देता हूं।";
       } else if (mode === "singing" || mode === "poem" || mode === "bachkana" || mode === "papa") {
         prop.guitar.visible = false;
         prop.poemMic.visible = false;
-        $("say").textContent = "पूरा हो गया!";
+        $("say").textContent = "ठीक है भाई, कर देता हूं।";
       }
     }
 
@@ -945,7 +944,6 @@
     add("बेड के नीचे छुपना", (p) => { p.rx = -PI / 2; p.y = 0.2; p.ey = 1.3; p.sm = 0; }, { at: "under", small: true, d: 6 });
     add("डरकर छुपना", (p, t) => { p.rx = -PI / 2; p.y = 0.2; p.ey = 1.4; p.hz = S(t * 14) * 0.12; p.sm = -0.6; }, { at: "under", small: true, d: 6 });
 
-    // सोफ़ा व टीवी उठाना, रखना और फेंकना
     add("सोफ़ा उठाना", (p) => { both(p, 0, 2.9, -0.2); p.ba = 0.4; p.sm = -0.5; }, {
       at: "sofa",
       d: 3.5,
@@ -1015,12 +1013,12 @@
       d: 1.8,
       off: () => {
         if (!broken) playCloudinaryOnTv(() => {
-          enqueueSteps([{ action: "टीवी उठाना", sayText: "वीडियो खत्म हो गया, टीवी उठा देता हूँ!" }]);
+          enqueueSteps([{ action: "टीवी उठाना", sayText: "ठीक है भाई, कर देता हूं।" }]);
         });
       }
     });
     add("टीवी बंद करना", (p) => { p.aR = [-1.5, 0.1, 0]; }, { at: "tv", d: 1.5, off: () => stopMediaPlayback() });
-    add("रेडियो चालू करना", (p) => { p.aR = [-1.2, 0.1, -0.3]; }, { at: "radio", d: 1.5, off: () => { radioOn = true; } });
+    add("रेडियो चालू करना", (p) => { p.aR = [-1.2, 0.1, -0.3]; }, { at: "radio", d: 1.2, off: () => { radioOn = true; } });
     add("रेडियो बंद करना", (p) => { p.aR = [-1.2, 0.1, -0.3]; }, { at: "radio", d: 1.5, off: () => { radioOn = false; stopMediaPlayback(); } });
     add("रेडियो पर डांस", multiDanceLoop, { at: "radio", d: 1e9, loopWhileTrack: true });
 
@@ -1141,7 +1139,6 @@
       });
     });
 
-    // Task Queue
     const taskQueue = [];
     let runningStep = null;
     let cur = null, t = 0, walking = false, blink = 2;
@@ -1195,7 +1192,7 @@
         staySleepingPose = !!cur.holdSleeping;
         t = 0;
         note = 0;
-        walking = !cur.skipWalk;
+        walking = !step.skipWalk && !cur.skipWalk;
         cur._onComplete = finishStep;
       };
 
@@ -1210,7 +1207,7 @@
     }
 
     function runSingleAction(name, sayOverride = null) {
-      if (A[name]) enqueueSteps([{ action: name, sayText: sayOverride || name }]);
+      if (A[name]) enqueueSteps([{ action: name, sayText: sayOverride || "ठीक है भाई, कर देता हूं।" }]);
     }
 
     // =========================================================================
@@ -1250,14 +1247,13 @@
       const w = W.find((w) => B[w[0]] && B[w[0]] === B[w[1]] && B[w[1]] === B[w[2]]);
       over = !!w || [...Array(9)].every((_, j) => B[j]);
       const msg = w
-        ? (s === "X" ? "आप जीत गए! वाह!" : "गोलू जीत गया! 😎")
+        ? (s === "X" ? "आप जीत गए!" : "गोलू जीत गया!")
         : over
-          ? "मैच बराबर रहा!"
+          ? "मैच बराबर!"
           : s === "X"
             ? "गोलू सोच रहा है…"
-            : "आपकी बारी: खाने पर टैप करें";
+            : "आपकी बारी";
       $("st").textContent = msg;
-      if (w) speak(msg);
     }
 
     function openGame() {
@@ -1270,9 +1266,7 @@
       gb.visible = true;
       tpaper.visible = false;
       $("game").style.display = "block";
-      const msg = "टिक टैक टो शुरू! आपकी बारी है।";
-      $("st").textContent = msg;
-      speak(msg);
+      $("st").textContent = "आपकी बारी";
     }
 
     function humanMove(i) {
@@ -1294,7 +1288,7 @@
       const m = find("O") ?? find("X") ?? (B[4] ? free[(Math.random() * free.length) | 0] : 4);
       if (!tttCommented && B.filter(Boolean).length >= 3) {
         tttCommented = true;
-        speak("भाई तुम तो चालाक निकले! देखता हूँ अगली चाल में।");
+        speak("भाई तुम तो चालाक निकले!");
       }
       setTimeout(() => { if (id === gid) hand = m; }, 800);
       setTimeout(() => { if (id === gid) place(m, "O"); }, 1600);
@@ -1320,7 +1314,7 @@
     $("keep").onclick = () => {
       if (A["टिक टैक टो"].off) A["टिक टैक टो"].off();
       cur = null;
-      speak("पेपर रख दिया, अगला कमांड दो।");
+      $("say").textContent = "ठीक है भाई, कर देता हूं।";
     };
 
     const ray = new T.Raycaster();
@@ -1341,60 +1335,47 @@
       const safeIdx = ((idx % RADIO_SONGS.length) + RADIO_SONGS.length) % RADIO_SONGS.length;
       currentRadioIndex = safeIdx;
       const song = RADIO_SONGS[safeIdx];
+      lastPlayedTitle = song.title;
       activeTrackMode = "radio";
 
       enqueueSteps([
         {
           action: "रेडियो चालू करना",
-          sayText: `रेडियो के पास जाकर "${song.title}" बजा रहा हूँ।`,
-          waitForSpeech: true,
+          sayText: "ठीक है भाई, कर देता हूं।",
           after: () => {
             radioOn = true;
             playYouTubeId(song.id);
           }
         },
         {
-          action: "रेडियो पर डांस",
-          sayText: `♪ ${song.title}`
+          action: "रेडियो पर डांस"
         }
       ]);
     }
 
     function startSingingClip(songObj, modeName = "singing", actionName = "गाना गाना") {
+      lastPlayedTitle = songObj.title;
       activeTrackMode = modeName;
-      const walkStep = {
-        action: "टहलना",
-        sayText: "ठीक है, पहले मुझे बैठने दो।",
-        after: () => { hero.position.set(...spots.sofa); }
-      };
-      walkStep.after = () => {
-        hero.position.set(...spots.sofa);
-        enqueueSteps([
-          {
-            action: "गाना गाना",
-            skipWalk: true,
-            sayText: "बस दो मिनट रुक जाओ, गिटार को अच्छे से पकड़ने दो…",
-            after: () => {
-              prop.guitar.visible = true;
-              playYouTubeId(songObj.id);
-            }
-          }
-        ], true);
-      };
-      // पहले सोफ़े की ओर चलते हुए बोलें, फिर बैठकर गिटार पकड़ें और गाना शुरू करें
       enqueueSteps([
         {
-          action: "सोफ़े पर बैठना",
-          sayText: "ठीक है, पहले मुझे बैठने दो।"
+          action: "टहलना",
+          sayText: "रुको, पहले सोफे में बैठने दो।",
+          after: () => {
+            hero.position.set(...spots.sofa);
+          }
         },
         {
-          action: actionName,
+          action: "सोफ़े पर बैठना",
           skipWalk: true,
-          sayText: "बस दो मिनट रुक जाओ, गिटार को अच्छे से पकड़ने दो…",
+          sayText: "बस थोड़ा रुक जाओ, गिटार अच्छे से लेने दो।",
           after: () => {
             prop.guitar.visible = true;
             playYouTubeId(songObj.id);
           }
+        },
+        {
+          action: actionName,
+          skipWalk: true
         }
       ], true);
     }
@@ -1402,17 +1383,18 @@
     function tellSongListFromPaper() {
       const radioList = RADIO_SONGS.map((s, i) => `${i + 1}. ${s.title}`).join(", ");
       const singList = SINGING_SONGS.map((s, i) => `${i + 1}. ${s.title}`).join(", ");
-      const msg = `कागज़ देखकर बता रहा हूँ—रेडियो पर बजाने के गाने: ${radioList}। गिटार लेकर गाने के गाने: ${singList}। इनमें से जो नाम बोलोगे, वही चला दूँगा।`;
+      const msg = `कागज़ देखकर बता रहा हूँ—रेडियो गाने: ${radioList}। गाने वाले गाने: ${singList}। पिछला चलाया गया गाना: ${lastPlayedTitle || "कोई नहीं"}।`;
       enqueueSteps([{ action: "कागज़ देखकर बताना", sayText: msg }]);
     }
 
     function buildSystemPrompt() {
       const radioNames = RADIO_SONGS.map((s, i) => `${i + 1}. ${s.title}`).join(" | ");
       const singNames = SINGING_SONGS.map((s, i) => `${i + 1}. ${s.title}`).join(" | ");
-      return `तुम एक 3D वर्ल्ड ("गोलू का घर") का कैरेक्टर 'गोलू' हो। तुम लोगों से बात करते हो, भाव दिखाते हो और 3D एक्शन से मनोरंजन करते हो।
-- जब तुम जवाब ढूँढ रहे हो या सोच रहे हो, तो [ACTION:सोचना] दो।
-- जब तुम बोल रहे हो, तो बोलने वाला भाव दो।
-- जो एक्शन या भाव ज़रूरी है, केवल वही [ACTION:नाम] टैग दो; बिना कहे कोई दूसरा एक्शन मत चलाओ।
+      return `तुम एक 3D कैरेक्टर ('गोलू') के कंट्रोलर हो।
+नियम:
+1. कभी खुद से गाना मत गाओ और "हे हे हू" या काल्पनिक हरकत जैसा फ़ालतू टेक्स्ट मत लिखो। गाने, कविता या बचकाना हरकत के लिए हमेशा लिंक और एक्शन टैग दो।
+2. टेक्स्ट छोटा और सीधा रखो (जैसे "ठीक है भाई, कर देता हूं।")। जो 3D में नहीं हो सकता, उसका वादा मत करो।
+3. केवल ज़रूरी [ACTION:नाम] टैग दो।
 - रेडियो गाने: ${radioNames}।
 - गाने वाले गाने: ${singNames}।
 - उपलब्ध एक्शन: ${actionNames.join(", ")}।`;
@@ -1427,11 +1409,11 @@
         const found = actionNames.find((n) => n === target) || actionNames.find((n) => n.includes(target));
         if (found) steps.push({ action: found });
       }
-      const clean = rawText.replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
+      const clean = rawText.replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim() || "ठीक है भाई, कर देता हूं।";
       if (steps.length > 0) {
-        if (clean) steps[0].sayText = clean;
+        steps[0].sayText = clean;
         enqueueSteps(steps);
-      } else if (clean) {
+      } else {
         enqueueSteps([{ action: "बोलना", sayText: clean }]);
       }
     }
@@ -1439,10 +1421,10 @@
     async function askGemini(userText) {
       const key = getGemKey();
       if (!key) {
-        enqueueSteps([{ action: "उलझन", sayText: "कृपया 🔑 Key बटन से Gemini API Key डालें।" }]);
+        enqueueSteps([{ action: "उलझन", sayText: "ठीक है भाई, Key डाल दो।" }]);
         return;
       }
-      enqueueSteps([{ action: "सोचना", sayText: "सोच रहा हूँ…" }]);
+      enqueueSteps([{ action: "सोचना", sayText: "ठीक है भाई, कर देता हूं।" }]);
       chatHistory.push({ role: "user", parts: [{ text: userText }] });
       if (chatHistory.length > 10) chatHistory.splice(0, chatHistory.length - 10);
 
@@ -1458,11 +1440,11 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error?.message || "API Error");
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "मुझे समझ नहीं आया।";
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "ठीक है भाई, कर देता हूं।";
         chatHistory.push({ role: "model", parts: [{ text: reply }] });
         runParsedGeminiResponse(reply);
       } catch (_) {
-        enqueueSteps([{ action: "उलझन", sayText: "कनेक्शन या API key चेक करें।" }]);
+        enqueueSteps([{ action: "उलझन", sayText: "ठीक है भाई, कर देता हूं।" }]);
       }
     }
 
@@ -1472,88 +1454,87 @@
       ensureAudioCtx();
       const t = text.toLowerCase();
 
-      // 1) लिस्ट बताना
       if (t.includes("लिस्ट") || t.includes("कौन-कौन") || t.includes("कौन कौन") || t.includes("गाने बता")) {
         tellSongListFromPaper();
         return;
       }
 
-      // 2) दौड़ना / टहलना / कुर्सी / सोफ़ा / सोना / छुपना
       if (t.includes("दौड़") || t.includes("run")) {
-        runSingleAction("दौड़ना", "लो, दौड़ लगा रहा हूँ!");
+        runSingleAction("दौड़ना", "ठीक है भाई, कर देता हूं।");
         return;
       }
       if (t.includes("टहल") || t.includes("walk")) {
-        runSingleAction("टहलना", "ठीक है, टहल रहा हूँ।");
+        runSingleAction("टहलना", "ठीक है भाई, कर देता हूं।");
         return;
       }
       if (t.includes("कुर्सी")) {
-        runSingleAction("कुर्सी पर बैठना", "ठीक है, कुर्सी पर बैठ जाता हूँ।");
+        runSingleAction("कुर्सी पर बैठना", "ठीक है भाई, कर देता हूं।");
         return;
       }
       if (t.includes("सोफा") && t.includes("फेंक")) {
-        runSingleAction("सोफ़ा फेंकना", sofaHeld ? "लो, उठाया हुआ सोफ़ा फेंक दिया!" : "लो, सोफ़ा फेंक दिया!");
+        runSingleAction("सोफ़ा फेंकना", "ठीक है भाई, कर देता हूं।");
         return;
       }
       if (t.includes("सोफा") && t.includes("उठा")) {
-        runSingleAction("सोफ़ा उठाना", "सोफ़ा उठाकर पकड़े रखा है!");
+        runSingleAction("सोफ़ा उठाना", "ठीक है भाई, कर देता हूं।");
         return;
       }
       if (t.includes("टीवी") && t.includes("फेंक")) {
-        runSingleAction("टीवी फेंकना", tvHeld ? "लो, उठाया हुआ टीवी फेंक दिया!" : "लो, टीवी फेंक दिया!");
+        runSingleAction("टीवी फेंकना", "ठीक है भाई, कर देता हूं।");
         return;
       }
       if (t.includes("टीवी") && t.includes("दौड़")) {
-        runSingleAction("टीवी लेकर दौड़ना", "टीवी लेकर दौड़ रहा हूँ!");
+        runSingleAction("टीवी लेकर दौड़ना", "ठीक है भाई, कर देता हूं।");
         return;
       }
       if (t.includes("टीवी") && t.includes("तोड़")) {
-        runSingleAction("टीवी तोड़ना", "लो, टीवी तोड़ दिया!");
+        runSingleAction("टीवी तोड़ना", "ठीक है भाई, कर देता हूं।");
         return;
       }
       if (t.includes("टीवी") && t.includes("उठा")) {
-        runSingleAction("टीवी उठाना", "टीवी उठाकर पकड़े रखा है!");
+        runSingleAction("टीवी उठाना", "ठीक है भाई, कर देता हूं।");
         return;
       }
       if (t.includes("वीडियो") || (t.includes("टीवी") && (t.includes("चालू") || t.includes("दिखा")))) {
-        runSingleAction("टीवी चालू करना", "टीवी चालू करके वीडियो चला रहा हूँ!");
+        runSingleAction("टीवी चालू करना", "ठीक है भाई, कर देता हूं।");
         return;
       }
       if (t.includes("डरा") || t.includes("डर")) {
-        runSingleAction("डरकर छुपना", "अरे बाप रे! डर लग गया, छुप रहा हूँ!");
+        runSingleAction("डरकर छुपना", "ठीक है भाई, कर देता हूं।");
         return;
       }
       if (t.includes("सो जा") || t.includes("सोना")) {
-        runSingleAction("बेड पर सोना", "बेड पर सो जाता हूँ…");
+        runSingleAction("बेड पर सोना", "ठीक है भाई, कर देता हूं।");
         return;
       }
 
-      // 3) कविता / पापा / बचकाना
       if (t.includes("कविता") || t.includes("poem") || t.includes("पोएम")) {
         currentPoemIndex = (currentPoemIndex + 1) % SPECIAL_CLIPS.poems.length;
         const pClip = SPECIAL_CLIPS.poems[currentPoemIndex];
+        lastPlayedTitle = pClip.title;
         activeTrackMode = "poem";
         enqueueSteps([
-          { action: "कविता सुनाना", sayText: `लो, माइक से "${pClip.title}" सुनाता हूँ!`, after: () => playYouTubeId(pClip.id) }
+          { action: "कविता सुनाना", sayText: "ठीक है भाई, कर देता हूं।", after: () => playYouTubeId(pClip.id) }
         ]);
         return;
       }
       if (t.includes("पापा") || t.includes("papa")) {
+        lastPlayedTitle = SPECIAL_CLIPS.papaClip.title;
         activeTrackMode = "papa";
         enqueueSteps([
-          { action: "पापा बोलना", sayText: "लो, पापा बोलकर दिखाता हूँ!", after: () => playYouTubeId(SPECIAL_CLIPS.papaClip.id) }
+          { action: "पापा बोलना", sayText: "ठीक है भाई, कर देता हूं।", after: () => playYouTubeId(SPECIAL_CLIPS.papaClip.id) }
         ]);
         return;
       }
       if (t.includes("बचकाना")) {
+        lastPlayedTitle = SPECIAL_CLIPS.bachkanaClip.title;
         activeTrackMode = "bachkana";
         enqueueSteps([
-          { action: "बचकाना हरकत", sayText: "हीहीही! बचकाना हरकत शुरू!", after: () => playYouTubeId(SPECIAL_CLIPS.bachkanaClip.id) }
+          { action: "बचकाना हरकत", sayText: "ठीक है भाई, कर देता हूं।", after: () => playYouTubeId(SPECIAL_CLIPS.bachkanaClip.id) }
         ]);
         return;
       }
 
-      // 4) गाने वाले लिंक्स (जो गाना बोलेंगे गाने के लिए, वही गाएगा)
       const matchedSing = SINGING_SONGS.find((s) => t.includes(s.title.toLowerCase()));
       if (matchedSing) {
         startSingingClip(matchedSing, "singing", "गाना गाना");
@@ -1573,10 +1554,9 @@
         return;
       }
 
-      // 5) रेडियो से बजाने वाले गाने (जो गाना बोलेंगे वही रेडियो से बजाएगा)
       const matchedRadioIdx = RADIO_SONGS.findIndex((s) =>
         t.includes(s.title.toLowerCase()) ||
-        s.title.toLowerCase().split("—")[0].trim().length > 2 && t.includes(s.title.toLowerCase().split("—")[0].trim()) ||
+        (s.title.toLowerCase().split("—")[0].trim().length > 2 && t.includes(s.title.toLowerCase().split("—")[0].trim())) ||
         s.aliases.some((a) => t.includes(a.toLowerCase()))
       );
       if (matchedRadioIdx !== -1 || t.includes("गाना बजा") || t.includes("रेडियो") || t.includes("बजा दो")) {
@@ -1585,13 +1565,11 @@
         return;
       }
 
-      // 6) टिक-टैक-टो
       if (t.includes("टिक") || t.includes("tic")) {
-        runSingleAction("टिक टैक टो");
+        runSingleAction("टिक टैक टो", "ठीक है भाई, कर देता हूं।");
         return;
       }
 
-      // 7) जेमिनाई
       askGemini(text);
     }
 
@@ -1627,7 +1605,7 @@
       const next = getTtsEngine() === "google" ? "elevenlabs" : "google";
       localStorage.setItem(STORAGE.ttsEngine, next);
       refreshTtsBtn();
-      speak(next === "elevenlabs" ? "इलेवनलैब्स टीटीएस चुना गया है।" : "गूगल टीटीएस चुना गया है।");
+      speak("ठीक है भाई, कर देता हूं।");
     };
 
     $("openKeyBtn").onclick = () => {
@@ -1647,7 +1625,7 @@
       if (ev) localStorage.setItem(STORAGE.elVoice, ev); else localStorage.removeItem(STORAGE.elVoice);
       localStorage.setItem(STORAGE.tone, $("toneSelect").value);
       $("modal").classList.remove("open");
-      speak("सेटिंग्स सेव हो गई हैं।");
+      speak("ठीक है भाई, कर देता हूं।");
     };
 
     function fillMenu(q = "") {
@@ -1687,7 +1665,7 @@
           if (ev.results[i].isFinal) finalTxt += chunk;
           else interim += chunk;
         }
-        $("say").textContent = (finalTxt + interim) || "सुन रहा हूँ…";
+        $("say").textContent = (finalTxt + interim) || "ठीक है भाई, कर देता हूं।";
       };
       rec.onend = () => {
         $("mic").classList.remove("listening");
@@ -1702,7 +1680,6 @@
           enqueueSteps([{ action: "बोलना", sayText: q }]);
         } else {
           interruptedByMic = false;
-          $("say").textContent = "सुन रहा हूँ…";
         }
       };
     }
@@ -1718,7 +1695,6 @@
       stopMediaPlayback();
       finalTxt = "";
       micBtn.classList.add("listening");
-      $("say").textContent = "सुन रहा हूँ…";
       try { if (rec) rec.start(); } catch (_) {}
     });
     const releaseMic = (e) => {
